@@ -24,6 +24,13 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 .date{color:var(--muted);font-size:.82rem;margin-top:4px}
 .go{flex:none;color:var(--accent);font-weight:700;font-size:1.3rem}
 .empty{color:var(--muted)}
+.body{display:flex;flex-direction:column;align-items:flex-start}
+.msg{display:inline-block;margin-top:8px;font-weight:700;font-size:.92rem;padding:4px 12px;border-radius:999px;border:1.5px solid}
+.msg.due{color:#b3261e;background:#fbe5e3;border-color:#b3261e}
+.msg.note{color:#9a5b00;background:#fbecd2;border-color:#9a5b00}
+@media (prefers-color-scheme:dark){.msg.due{color:#ff8a80;background:#3d1f22;border-color:#ff8a80}.msg.note{color:#f0b45a;background:#3b2e14;border-color:#f0b45a}}
+@media (prefers-reduced-motion:no-preference){.msg.due{animation:pulse 1.4s ease-in-out infinite}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.55);opacity:1}50%{box-shadow:0 0 0 7px rgba(179,38,30,0);opacity:.72}}
 @media (max-width:520px){.icon{width:42px;height:42px;font-size:1.3rem}.item a{padding:14px}}
 </style>
 </head>
@@ -39,7 +46,9 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 // ---------- TEACHER: add or edit pages here ----------
 // To add a page: copy one line, change the file name, title, description, and date (YYYY-MM-DD).
 // The newest date shows first, and pages from the last 7 days get a "New" tag.
+// Optional messages on a card:  due: "Due for 12/3"  (red, pulsing)   note: "Complete at least 20 problems"  (calm yellow)
 var PAGES = [
+  { file: "6-2.html", icon: "\uD83E\uDE81", title: "12/3 - 6-2 Kites and Trapezoids", desc: "Kites and trapezoids: find lengths and angles, explain an error, and write two-column proofs. Exercises 12\u201320.", date: "2026-12-01", due: "Due for 12/3" },
   { file: "6-1.html", icon: "\uD83D\uDCD0", title: "6\u20131", desc: "Interior and exterior angles of polygons, and finding x. 8 exercises.", date: "2026-11-22" }
 ];
 // -----------------------------------------------------
@@ -52,7 +61,7 @@ var PAGES = [
   if (!sorted.length) { list.innerHTML = '<li class="empty">No pages yet.</li>'; return; }
   list.innerHTML = sorted.map(function (p) {
     var d = parse(p.date), fresh = (now - d) / 864e5 <= 7 && now >= d;
-    return '<li class="item"><a href="' + esc(p.file) + '"><span class="icon" aria-hidden="true">' + p.icon + '</span><span class="body"><span class="title">' + esc(p.title) + (fresh ? '<span class="new">New</span>' : "") + '</span><span class="desc">' + esc(p.desc) + '</span><span class="date">Added ' + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '</span></span><span class="go" aria-hidden="true">\u203A</span></a></li>';
+    return '<li class="item"><a href="' + esc(p.file) + '"><span class="icon" aria-hidden="true">' + p.icon + '</span><span class="body"><span class="title">' + esc(p.title) + (fresh ? '<span class="new">New</span>' : "") + '</span><span class="desc">' + esc(p.desc) + '</span><span class="date">Added ' + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '</span>' + (p.due ? '<span class="msg due">' + esc(p.due) + "</span>" : "") + (p.note ? '<span class="msg note">' + esc(p.note) + "</span>" : "") + '</span><span class="go" aria-hidden="true">\u203A</span></a></li>';
   }).join("");
 })();
 </script>
