@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12/4 - 6-3 Properties of Parallelograms</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-soft:#e3ebfb;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--warn:#9a5b00;--warn-soft:#fbecd2;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-soft:#1f2e55;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;--warn:#f0b45a;--warn-soft:#3b2e14;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.shell{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0}
+.top h1{font-size:clamp(1.5rem,2.4vw + 1rem,2.1rem);line-height:1.1}
+.top p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card.right{border-color:var(--good);background:var(--good-soft)}
+.card.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px}
+.who label{font-weight:600}
+.who input{font:500 1rem var(--font);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 180px;max-width:280px;min-width:0}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin-bottom:6px}
+.qnum{font-weight:700;font-size:1.1rem}
+.level{font-size:.78rem;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;font-weight:600}
+.level.tg{color:var(--warn);background:var(--warn-soft)}
+.prompt{font-size:1.1rem;font-weight:600;margin:0 0 8px}
+.gp{margin:4px 0 8px;font-size:1rem}
+.gp div{margin:2px 0}
+.ov{text-decoration:overline}
+.fig{display:block;width:100%;max-width:380px;margin:4px auto 4px}
+.fig .poly{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.fig .dash{stroke:var(--warn);stroke-width:2;stroke-dasharray:6 5;fill:none}
+.fig .tk{stroke:var(--bad);stroke-width:2.2}
+.fig .ar{fill:var(--bad)}
+.fig .dot{fill:var(--accent)}
+.fig text{fill:var(--ink);font:700 15px var(--font)}
+.fig text.m{fill:var(--bad);font:700 14px var(--font)}
+.note{font-size:.8rem;color:var(--muted);text-align:center;margin:0 0 6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.inrow input{flex:1 1 140px;max-width:200px;min-width:0;font:600 1.1rem var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.inrow input:focus{border-color:var(--accent);outline:none}
+.unit{color:var(--muted);font-weight:600}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 20px;font:600 1rem var(--font);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mark{font-weight:700;margin-top:8px}
+.right .mark{color:var(--good)}.wrong .mark{color:var(--bad)}
+.hint{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px dashed var(--bad);display:none}
+.wrong .hint{display:block}
+.tries{color:var(--muted);font-size:.9rem}
+.work{margin-top:12px}
+.work label,.plabel{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+textarea{width:100%;min-height:80px;font:16px/1.4 var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{border-color:var(--accent);outline:none}
+.proof{width:100%;border-collapse:collapse;margin-top:6px}
+.proof th{text-align:left;font-size:.85rem;color:var(--muted);padding:4px 6px;border-bottom:1.5px solid var(--line)}
+.proof td{padding:4px 3px;vertical-align:top}
+.proof td.n{width:26px;color:var(--muted);font-weight:700;padding-top:12px;text-align:right}
+.proof textarea{min-height:44px;padding:8px 10px;font-size:15px}
+.tg-note{margin-top:8px;font-size:.9rem;color:var(--warn);font-weight:600}
+#result{font-size:1.2rem;font-weight:700}
+.msg{color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="shell">
+  <a href="./" style="color:var(--accent,#2457c5);font-weight:600;text-decoration:none;align-self:flex-start">← All pages</a>
+  <header class="top">
+    <h1>12/4 - 6-3 Properties of Parallelograms</h1>
+    <p>Exercises 13, 15, 18, and 21. Answer questions with a <b>Check</b> button and try again if you are wrong. For proofs, fill in the Statements and Reasons. When you are done, click <b>Submit</b>.</p>
+  </header>
+  <div class="card who">
+    <label for="nm">Your name</label>
+    <input id="nm" type="text" maxlength="60" autocomplete="off" placeholder="First and last name">
+  </div>
+  <div id="qs" style="display:flex;flex-direction:column;gap:16px"></div>
+  <div><button class="btn" id="go">Submit my homework</button> <span class="msg" id="msg"></span></div>
+  <div id="result" role="status"></div>
+</div>
+<script>
+(function () {
+  // ---------- TEACHER: results go to the Geometry workbook ----------
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAqILY05BEt2nrrYYmSDVZyh9djSks2R1VmKLr8l7_R6LUy_pMEgHomexz7Fh_Xqad/exec";
+  var TAB_NAME = "12/4 - 6-3 Properties of Parallelograms";
+  var KEY = "geo_6-3_13-21.v1";
+
+  // ---------- figure helpers ----------
+  function P(a) { return a.map(function (p) { return p[0] + "," + p[1]; }).join(" "); }
+  function seg(a, b, cls) { return '<line class="' + cls + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; }
+  function ticks(a, b, n) {
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    var ux = dx / L, uy = dy / L, px = -uy * 7, py = ux * 7, s = "";
+    for (var k = 0; k < n; k++) { var o = (k - (n - 1) / 2) * 6; s += seg([mx + ux * o - px, my + uy * o - py], [mx + ux * o + px, my + uy * o + py], "tk"); }
+    return s;
+  }
+  function arrow(a, b) { // parallel-marker arrowhead at midpoint
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    return '<polygon class="ar" points="' + P([[mx + ux * 7, my + uy * 7], [mx - ux * 5 - uy * 6, my - uy * 5 + ux * 6], [mx - ux * 5 + uy * 6, my - uy * 5 - ux * 6]]) + '"/>';
+  }
+  function lab(p, t, dx, dy, cls) { return '<text x="' + (p[0] + dx) + '" y="' + (p[1] + dy) + '" text-anchor="middle"' + (cls ? ' class="' + cls + '"' : "") + ">" + t + "</text>"; }
+  function svg(inner, label, h) { return '<svg class="fig" viewBox="0 0 380 ' + (h || 260) + '" role="img" aria-label="' + label + '">' + inner + "</svg>"; }
+  function arrows(a, b, n) { // n parallel-marker arrowheads near the midpoint
+    var s = "", dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    for (var k = 0; k < n; k++) { var o = (k - (n - 1) / 2) * 12 / L; s += arrow([a[0] + dx * o, a[1] + dy * o], [b[0] + dx * o, b[1] + dy * o]); }
+    return s;
+  }
+  var NP = '<p class="note">Not drawn to scale. Matching arrows mean parallel sides.</p>';
+
+  // 13: parallelogram WXYZ (X top-left, Y top-right, W bottom-left, Z bottom-right)
+  var X13 = [120, 50], Y13 = [340, 50], W13 = [40, 200], Z13 = [260, 200];
+  var F13 = svg('<polygon class="poly" points="' + P([X13, Y13, Z13, W13]) + '"/>' + arrows(W13, X13, 1) + arrows(Z13, Y13, 1) + arrows(X13, Y13, 2) + arrows(W13, Z13, 2) +
+    lab(X13, "X", -10, -8) + lab(Y13, "Y", 10, -8) + lab(W13, "W", -12, 18) + lab(Z13, "Z", 12, 18), "Parallelogram WXYZ", 240) + NP;
+  // 15: parallelogram ABCD (B top-left, C top-right, A bottom-left, D bottom-right)
+  var B15 = [120, 50], C15 = [340, 50], A15 = [40, 200], D15 = [260, 200];
+  var F15 = svg('<polygon class="poly" points="' + P([B15, C15, D15, A15]) + '"/>' + arrows(A15, B15, 1) + arrows(D15, C15, 1) + arrows(B15, C15, 2) + arrows(A15, D15, 2) +
+    lab(B15, "B", -10, -8) + lab(C15, "C", 10, -8) + lab(A15, "A", -12, 18) + lab(D15, "D", 12, 18), "Parallelogram ABCD", 240) + NP;
+  // 18: parallelogram ABCD with height CE
+  var B18 = [40, 50], C18 = [270, 50], A18 = [95, 200], D18 = [325, 200], E18 = [270, 200];
+  var F18 = svg('<polygon class="poly" points="' + P([B18, C18, D18, A18]) + '"/>' + seg(C18, E18, "dash") +
+    '<polyline points="256,200 256,186 270,186" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+    lab([155, 50], "24", 0, -10, "m") + lab([182, 200], "19", 0, 22, "m") + lab([298, 125], "13", 18, 0, "m") +
+    lab(B18, "B", -10, -8) + lab(C18, "C", 10, -8) + lab(A18, "A", -12, 18) + lab(E18, "E", 0, 20) + lab(D18, "D", 12, 18), "Parallelogram ABCD with BC = 24, AE = 19, CD = 13, and CE perpendicular to AD", 240);
+  // 21: shape made of two parallelograms sharing the dashed segment
+  var TL = [70, 40], N21 = [170, 159], TR = [300, 68], BR = [300, 178], BT = [170, 269], BL = [70, 150];
+  function arcAt(c, p, q, r) {
+    var a1 = Math.atan2(p[1] - c[1], p[0] - c[0]), a2 = Math.atan2(q[1] - c[1], q[0] - c[0]);
+    return '<path d="M' + (c[0] + r * Math.cos(a1)) + "," + (c[1] + r * Math.sin(a1)) + " A" + r + "," + r + " 0 0 1 " + (c[0] + r * Math.cos(a2)) + "," + (c[1] + r * Math.sin(a2)) + '" fill="none" stroke="var(--bad)" stroke-width="2.2"/>';
+  }
+  var F21 = svg('<polygon class="poly" points="' + P([TL, N21, TR, BR, BT, BL]) + '"/>' + seg(N21, BT, "dash") + arcAt(BT, BL, BR, 22) +
+    lab(TL, "40°", 20, 66, "m") + lab(N21, "125°", 30, 30, "m") + lab(BT, "?", 13, -28, "m"), "Shape made of two parallelograms; 40 degree angle at top left, 125 degree angle at the middle point, unknown angle at the bottom point", 290) +
+    '<p class="note">Not drawn to scale. The dashed line splits the shape into two parallelograms.</p>';
+
+  // ---------- questions ----------
+  // type "num": auto-graded with hints. type "proof": statements/reasons table. Proofs are teacher-graded.
+  var OV = function (s) { return '<span class="ov">' + s + "</span>"; };
+  var Q = [
+    { n: 13, type: "proof", tag: "Construct Arguments", fig: F13, t: "Write a proof of Theorem 6-7: opposite sides of a parallelogram are congruent.",
+      gp: ["<b>Given:</b> " + OV("WX") + " ∥ " + OV("ZY") + ", " + OV("WZ") + " ∥ " + OV("XY"), "<b>Prove:</b> " + OV("WX") + " ≅ " + OV("ZY") + ", " + OV("WZ") + " ≅ " + OV("XY"),
+        "<i>Hint: Draw diagonal " + OV("XZ") + " to make two triangles. Then use alternate interior angles.</i>"] },
+    { n: 15, type: "proof", tag: "Construct Arguments", fig: F15, t: "Write a proof of Theorem 6-8: consecutive angles of a parallelogram are supplementary.",
+      gp: ["<b>Given:</b> " + OV("AB") + " ∥ " + OV("DC") + ", " + OV("AD") + " ∥ " + OV("BC"), "<b>Prove:</b> m∠A + m∠B = 180, m∠B + m∠C = 180, m∠C + m∠D = 180, m∠D + m∠A = 180",
+        "<i>Hint: Each pair of consecutive angles are same-side interior angles between two parallel lines.</i>"] },
+    { n: "18a", type: "num", fig: F18, t: "ABCD is a parallelogram. What is AB?", unit: "", a: 13,
+      h: ["Opposite sides of a parallelogram are congruent. Which side is across from " + OV("AB") + "?", OV("AB") + " is across from " + OV("CD") + ", and CD = 13."] },
+    { n: "18b", type: "num", t: "In the same parallelogram ABCD, what is DE?", unit: "", a: 5,
+      h: ["Opposite sides are congruent, so AD = BC = 24.", "AE + DE = AD, so 19 + DE = 24."] },
+    { n: 21, type: "num", fig: F21, t: "The figure can be divided into two parallelograms. What is the angle measure of the point at the bottom?", unit: "°", a: 95,
+      h: ["Split the bottom angle into a left part and a right part. In the left parallelogram, the bottom angle is opposite the 40° angle, and opposite angles are congruent.",
+        "Left part = 40°. In the right parallelogram, the bottom angle and the 125° angle are consecutive, so they add to 180°. Right part = 180 − 125. Then add the two parts."] }
+  ];
+  var NUMS = Q.filter(function (q) { return q.type === "num"; }).length;
+
+  // ---------- state ----------
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  var st = load(); ["ans", "tries", "ok", "first", "work", "proof", "text"].forEach(function (k) { st[k] = st[k] || {}; });
+
+  // device code (random, not tied to identity) and active minutes, same as other assignments
+  var DEV = (function () { try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(16).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; } })();
+  var TKEY = KEY + ".sec", activeSec = 0, lastAct = Date.now();
+  try { activeSec = +localStorage.getItem(TKEY) || 0; } catch (e) {}
+  ["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+  setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
+
+  // ---------- build ----------
+  var box = document.getElementById("qs"), nm = document.getElementById("nm"), go = document.getElementById("go"), msg = document.getElementById("msg"), res = document.getElementById("result");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function proofRow(i, r, sv, rv) {
+    return '<tr><td class="n">' + (r + 1) + '.</td><td><textarea data-p="' + i + '" data-r="' + r + '" data-c="s" aria-label="Statement ' + (r + 1) + '">' + esc(sv || "") + '</textarea></td>' +
+      '<td><textarea data-p="' + i + '" data-r="' + r + '" data-c="r" aria-label="Reason ' + (r + 1) + '">' + esc(rv || "") + "</textarea></td></tr>";
+  }
+  Q.forEach(function (q, i) {
+    var c = document.createElement("section"); c.className = "card"; c.id = "q" + i;
+    var graded = q.type === "num";
+    var h = '<div class="qhead"><span class="qnum">' + q.n + "." + (q.tag ? " " + q.tag : "") + '</span><span class="level' + (graded ? "" : " tg") + '">' + (graded ? "Auto-checked" : "Teacher graded") + "</span></div>";
+    h += '<p class="prompt">' + q.t + "</p>" + (q.gp ? '<div class="gp">' + q.gp.map(function (g) { return "<div>" + g + "</div>"; }).join("") + "</div>" : "") + (q.fig || "");
+    if (graded) {
+      h += '<div class="inrow"><input type="text" inputmode="decimal" autocomplete="off" id="t' + i + '" aria-label="Answer to ' + q.n + '"><span class="unit">' + (q.unit || "") + '</span>' +
+        '<button type="button" class="btn chk" data-i="' + i + '">Check</button><span class="tries"></span></div>';
+      h += '<div class="mark" aria-live="polite"></div><div class="hint"></div>';
+      h += '<div class="work"><label for="w' + i + '">Show your work</label><textarea id="w' + i + '" placeholder="Write each step here."></textarea></div>';
+    } else if (q.type === "proof") {
+      var rows = st.proof[i] || [["", ""], ["", ""], ["", ""], ["", ""], ["", ""]];
+      st.proof[i] = rows;
+      h += '<span class="plabel">Your proof</span><table class="proof"><thead><tr><th></th><th>Statements</th><th>Reasons</th></tr></thead><tbody id="pb' + i + '">' +
+        rows.map(function (rw, r) { return proofRow(i, r, rw[0], rw[1]); }).join("") + "</tbody></table>" +
+        '<div style="margin-top:8px"><button type="button" class="btn ghost addrow" data-i="' + i + '">+ Add a row</button></div>' +
+        '<div class="tg-note">✎ Your teacher will grade this proof.</div>';
+    } else {
+      h += '<label class="plabel" for="x' + i + '">Your answer</label><textarea id="x' + i + '" placeholder="Explain what Emily did wrong and why.">' + esc(st.text[i] || "") + "</textarea>" +
+        '<div class="tg-note">✎ Your teacher will grade this answer.</div>';
+    }
+    c.innerHTML = h; box.appendChild(c);
+  });
+
+  // ---------- auto-checked questions ----------
+  function num(v) { return parseFloat(String(v).replace(/[^0-9.\-]/g, "")); }
+  function same(i, v) { return v != null && v !== "" && Math.abs(num(v) - Q[i].a) < 0.051; }
+  function paint(i) {
+    var c = document.getElementById("q" + i), n = st.tries[i] || 0, q = Q[i];
+    c.querySelector(".tries").textContent = n ? (n === 1 ? "1 try" : n + " tries") : "";
+    if (st.ok[i]) { c.className = "card right"; c.querySelector(".mark").textContent = "Right!"; document.getElementById("t" + i).disabled = true; c.querySelector(".chk").disabled = true; return; }
+    if (!n) { c.className = "card"; c.querySelector(".mark").textContent = ""; return; }
+    c.className = "card wrong";
+    c.querySelector(".mark").textContent = "Not yet. Read the hint, change your answer, and check again.";
+    c.querySelector(".hint").innerHTML = "Hint: " + q.h[Math.min(n, q.h.length) - 1];
+  }
+  function check(i) {
+    var v = document.getElementById("t" + i).value.trim();
+    if (!v) { document.getElementById("q" + i).querySelector(".mark").textContent = "Type an answer first."; return; }
+    st.ans[i] = v; st.tries[i] = (st.tries[i] || 0) + 1;
+    if (st.tries[i] === 1) st.first[i] = same(i, v);
+    st.ok[i] = same(i, v); save(); paint(i);
+  }
+
+  // ---------- restore + events ----------
+  nm.value = st.name || "";
+  Q.forEach(function (q, i) {
+    if (q.type !== "num") return;
+    if (st.ans[i] != null) document.getElementById("t" + i).value = st.ans[i];
+    document.getElementById("w" + i).value = st.work[i] || "";
+    paint(i);
+  });
+  nm.addEventListener("input", function () { st.name = nm.value; save(); });
+  box.addEventListener("input", function (e) {
+    var el = e.target;
+    if (el.dataset.p != null) { st.proof[el.dataset.p][+el.dataset.r][el.dataset.c === "s" ? 0 : 1] = el.value; }
+    else if (/^t\d+$/.test(el.id)) { if (!st.ok[+el.id.slice(1)]) st.ans[+el.id.slice(1)] = el.value; }
+    else if (/^w\d+$/.test(el.id)) st.work[+el.id.slice(1)] = el.value;
+    else if (/^x\d+$/.test(el.id)) st.text[+el.id.slice(1)] = el.value;
+    save();
+  });
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest(".chk"); if (b) { check(+b.dataset.i); return; }
+    var a = e.target.closest(".addrow");
+    if (a) { var i = +a.dataset.i; st.proof[i].push(["", ""]); document.getElementById("pb" + i).insertAdjacentHTML("beforeend", proofRow(i, st.proof[i].length - 1, "", "")); save(); }
+  });
+
+  // ---------- submit ----------
+  function proofText(i) {
+    return st.proof[i].filter(function (r) { return r[0].trim() || r[1].trim(); })
+      .map(function (r, k) { return (k + 1) + ". " + r[0].trim() + "  |  " + r[1].trim(); }).join("\n");
+  }
+  function lockAll() { document.querySelectorAll("input, button, textarea").forEach(function (e) { e.disabled = true; }); }
+  function score() {
+    var fin = 0, first = 0;
+    Q.forEach(function (q, i) { if (q.type === "num") { if (same(i, st.ans[i])) fin++; if (st.first[i]) first++; } });
+    return { fin: fin, first: first };
+  }
+  function showDone() {
+    var r = score();
+    res.textContent = "Checked questions: " + r.fin + " out of " + NUMS + " right. Your teacher will grade the proofs.";
+    return r;
+  }
+  function send(r) {
+    var answers = [], correct = [], work = [];
+    Q.forEach(function (q, i) {
+      if (q.type === "num") {
+        var n = st.tries[i] || 0, v = st.ans[i];
+        answers.push((v == null || v === "" ? "(blank)" : v + (q.unit ? (q.unit === "\u00B0" ? "" : " ") + q.unit : "")) + (n ? " · " + n + (n === 1 ? " try" : " tries") : ""));
+        correct.push(same(i, v));
+        work.push(st.work[i] || "");
+      } else if (q.type === "proof") {
+        var p = proofText(i);
+        answers.push(p ? "Proof — needs grading" : "(blank)");
+        correct.push(p ? null : false);
+        work.push(p);
+      } else {
+        var t = (st.text[i] || "").trim();
+        answers.push(t ? "Written — needs grading" : "(blank)");
+        correct.push(t ? null : false);
+        work.push(t);
+      }
+    });
+    try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work,
+      device: DEV, minutes: Math.round(activeSec / 60), score: r.fin, total: NUMS };
+    fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+  }
+
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this homework."; }
+  else {
+    var armed = false;
+    go.addEventListener("click", function () {
+      if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
+      var open = [];
+      Q.forEach(function (q, i) {
+        if (q.type === "num" && !st.ok[i]) open.push(q.n);
+        if (q.type === "proof" && !proofText(i)) open.push(q.n);
+        if (q.type === "text" && !(st.text[i] || "").trim()) open.push(q.n);
+      });
+      if (open.length && !armed) {
+        armed = true;
+        msg.textContent = "Not finished yet: " + open.join(", ") + ". Keep working, or click Submit again to turn it in now.";
+        return;
+      }
+      st.done = { name: nm.value.trim() }; save();
+      lockAll(); send(showDone());
+      res.scrollIntoView({ block: "center" });
+    });
+  }
+})();
+</script>
+</body>
+</html>
