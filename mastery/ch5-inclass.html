@@ -80,6 +80,18 @@
   button.choice.right { border-color:var(--good); background:var(--goodbg); color:var(--good); font-weight:700; }
   button.choice.wrong { border-color:var(--bad); background:var(--badbg); color:var(--bad); }
   button.choice:disabled { opacity:1; }
+  button.small { font-size:14px; padding:6px 12px; margin-bottom:8px; }
+  .badge.done { background:var(--goodbg); color:var(--good); margin-left:6px; }
+  button.topic { display:flex; width:100%; align-items:center; gap:12px; text-align:left; background:#fff; color:var(--ink);
+                 border:1px solid var(--line); border-radius:12px; padding:12px; margin:8px 0; font-weight:400; font-size:17px; }
+  button.topic:hover { border-color:var(--accent); }
+  button.topic.mastered { background:#f3fbf6; border-color:#bfe5cd; }
+  .tnum { flex:none; width:34px; height:34px; border-radius:50%; background:#eef2ff; color:var(--accent); display:grid; place-items:center; font-weight:700; }
+  .mastered .tnum { background:var(--good); color:#fff; }
+  .tbody { flex:1; display:flex; flex-direction:column; }
+  .tbody .note { font-size:14px; }
+  .sugg { color:#b35c00; font-weight:600; }
+  .go { color:var(--accent); font-size:22px; font-weight:700; }
   label.chk { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:16px; }
 </style>
 </head>
@@ -101,6 +113,7 @@ const CONFIG = {
 };
 
 /* ===================== HELPERS ===================== */
+const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = open practice
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[R(0, arr.length - 1)];
 const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
@@ -501,7 +514,7 @@ async function api(params, body) {
 
 /* ----- Demo mode: a stand-in for the Google Sheet, kept on this device (same rules as the real script) ----- */
 const SIM = {
-  key: "mastery_sim_" + CONFIG.PREFIX + "v3",
+  key: "mastery_sim_" + CONFIG.PREFIX + "v4",
   db: null,
   load() {
     if (this.db) return this.db;
@@ -520,11 +533,15 @@ const SIM = {
   parseFocus(s) { return String(s || "").split(/[^0-9]+/).filter(String).map(Number).filter(n => n >= 1 && n <= TOTAL).map(n => n - 1); },
   row(db, student, track) {
     let r = db.progress.find(x => this.k(x.student) === this.k(student) && x.track === track);
-    if (!r) { r = { student: student.trim(), track, obj: 1, title: TITLES[0], streak: 0, goal: "", focus: "", tried: 0, right: 0, last: Date.now(), streakFor: 1 };
+    if (!r) { r = { student: student.trim(), track, obj: 1, title: TITLES[0], streak: 0, goal: "", focus: "", tried: 0, right: 0, last: Date.now(), streakFor: 1, mastered: "", streaks: {} };
               db.progress.push(r); }
     return r;
   },
   state(r, db) {
+    if (isFreeTrack(r.track)) {
+      return { free: true, streaks: { ...(r.streaks || {}) }, mastered: this.parseFocus(r.mastered), focusList: this.parseFocus(r.focus),
+               goal: Number(r.goal) || Number(db.settings.goal) || 3, objective: Math.max(0, (Number(r.obj) || 1) - 1) };
+    }
     const path = Math.max(0, (Number(r.obj) || 1) - 1), focusList = this.parseFocus(r.focus);
     const objective = focusList.length ? focusList[0] : path;
     const streak = Number(r.streakFor) === objective + 1 ? Number(r.streak) || 0 : 0;
@@ -539,6 +556,19 @@ const SIM = {
   },
   attempt(db, b, when) {
     const r = this.row(db, b.student, b.track), st = this.state(r, db);
+    if (st.free) {                       // homework: open practice, any topic
+      const i = b.objIndex, s = b.correct ? (st.streaks[i] || 0) + 1 : 0;
+      st.streaks[i] = s; let mastered = false;
+      if (s >= st.goal && !st.mastered.includes(i)) { st.mastered.push(i); mastered = true; }
+      Object.assign(r, { obj: i + 1, title: TITLES[i], streak: s, streakFor: i + 1, streaks: st.streaks,
+        mastered: st.mastered.sort((p, q) => p - q).map(n => n + 1).join(", "),
+        focus: st.focusList.filter(n => !st.mastered.includes(n)).map(n => n + 1).join(", "),
+        tried: r.tried + 1, right: r.right + (b.correct ? 1 : 0), last: when || Date.now() });
+      db.log.push({ time: when || Date.now(), student: r.student, track: b.track, objective: b.objTitle, problem: b.problem,
+        given: b.given, answer: b.correctAnswer, correct: b.correct, after: mastered ? "MASTERED" : s, seconds: b.seconds || 0 });
+      this.save();
+      return { ok: true, newlyMastered: mastered, ...this.state(r, db) };
+    }
     let path = st.path, focus = st.focusList.slice(), streak = st.streak, mastered = false, resync = false;
     if (b.objIndex !== st.objective) { resync = true; streak = 0; }
     else {
@@ -562,8 +592,8 @@ const SIM = {
             .forEach(l => { misses[l.objective] = (misses[l.objective] || 0) + 1; });
       let tough = "", tn = 0; Object.keys(misses).forEach(t => { if (misses[t] > tn) { tough = t; tn = misses[t]; } });
       const cur = st.objective >= TOTAL ? "ALL MASTERED" : TITLES[st.objective];
-      return { student: r.student, track: r.track, cur, focus: st.focusList.map(n => n + 1).join(", "),
-        mastered: `${Math.min(st.path, TOTAL)} of ${TOTAL}`, tried: r.tried,
+      return { student: r.student, track: r.track, cur: (st.free ? "last practiced: " : "") + cur, missKey: cur, focus: st.focusList.map(n => n + 1).join(", "),
+        mastered: `${st.free ? st.mastered.length : Math.min(st.path, TOTAL)} of ${TOTAL}`, tried: r.tried,
         pct: r.tried ? Math.round(100 * r.right / r.tried) + "%" : "", missCur: misses[cur] || 0,
         tough: tough ? `${tough} (${tn} miss${tn === 1 ? "" : "es"})` : "", last: r.last };
     });
@@ -574,7 +604,8 @@ const SIM = {
                   ["Jordan Taylor", [1,1,1, 1,1,1, 1,1,1, 0,1,0,0,1,0,1,1,0,0]],
                   ["Ava Lopez", [1,1,1, 1,1,1, 1,1,1, 1,1,1, 0,1,1,1, 1]]];
     plan.forEach(([name, seq], si) => seq.forEach((c, i) => {
-      const r = this.row(db, name, CONFIG.PREFIX + "homework"), idx = this.state(r, db).objective;
+      const r = this.row(db, name, CONFIG.PREFIX + "homework"), st = this.state(r, db);
+      const idx = st.free ? [...Array(TOTAL).keys()].find(n => !st.mastered.includes(n)) ?? TOTAL : st.objective;
       if (idx >= TOTAL) return;
       const pr = OBJECTIVES[idx].gen();
       this.attempt(db, { student: name, track: CONFIG.PREFIX + "homework", objIndex: idx, objTitle: TITLES[idx],
@@ -598,7 +629,12 @@ function setWho() {
     ? `<span>${esc(S.student)} <a href="#" onclick="switchStudent();return false;">Not you?</a></span>` : "");
 }
 function switchStudent() { store("mastery_student", ""); S.student = null; setWho(); showLogin(); }
-function applyState(res) { S.idx = res.objective; S.path = res.path; S.focus = (res.focusList || []).length > 0; S.streak = res.streak; S.goal = res.goal || 3; }
+function applyState(res) {
+  S.goal = res.goal || 3; S.focusList = res.focusList || [];
+  S.free = !!res.free;
+  if (S.free) { S.streaks = res.streaks || {}; S.mastered = res.mastered || []; S.streak = S.streaks[S.idx] || 0; S.focus = S.focusList.includes(S.idx); return; }
+  S.idx = res.objective; S.path = res.path; S.focus = S.focusList.length > 0; S.streak = res.streak;
+}
 
 function showLogin() {
   app.innerHTML = `<div class="card">
@@ -639,9 +675,34 @@ async function start() {
     }
     const pr = await api({ action: "progress", student: S.student, track: CONFIG.TRACK, total: TOTAL, objTitle: TITLES[0] });
     if (!pr.ok) return showError(pr.error || "Could not load your progress.");
-    applyState(pr);
-    nextProblem();
+    S.idx = pr.objective; applyState(pr);
+    if (S.free) showMenu(); else nextProblem();
   } catch (e) { showError("Check your internet connection."); }
+}
+
+function pickTopic(i) { S.idx = i; S.streak = S.streaks[i] || 0; S.focus = S.focusList.includes(i); nextProblem(); window.scrollTo(0, 0); }
+
+function showMenu() {
+  const done = S.mastered.length, pct = Math.round(100 * done / TOTAL), last = S.idx;
+  const sugg = S.focusList.filter(i => !S.mastered.includes(i));
+  const item = i => {
+    const m = S.mastered.includes(i), st = S.streaks[i] || 0, f = S.focusList.includes(i);
+    return `<button class="topic ${m ? "mastered" : ""}" onclick="pickTopic(${i})">
+      <span class="tnum">${m ? "✓" : i + 1}</span>
+      <span class="tbody"><b>${esc(TITLES[i])}</b>
+        <span class="note">${m ? "Mastered" : st ? `${Math.min(st, S.goal)} of ${S.goal} in a row` : "Not started"}${f ? ` · <span class="sugg">🎯 Suggested by your teacher</span>` : ""}</span></span>
+      <span class="go">›</span></button>`;
+  };
+  app.innerHTML = `
+    ${S.demo && !CONFIG.TEACHER_DEMO ? `<div class="demo">Demo mode: progress is saved on this device only until the sheet link is added.</div>` : ""}
+    <div class="card">
+      <h2>Pick a topic</h2>
+      <p class="note">Practice any topic, in any order, as much as you want. Get ${S.goal} right in a row on the first try to master it.</p>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <p class="note" style="margin:6px 0 0">${done} of ${TOTAL} topics mastered</p>
+    </div>
+    ${sugg.length ? `<div class="card"><h2>🎯 Suggested by your teacher</h2>${sugg.map(item).join("")}</div>` : ""}
+    <div class="card"><h2>All topics</h2>${OBJECTIVES.map((_, i) => item(i)).join("")}</div>`;
 }
 
 function nextProblem() {
@@ -662,7 +723,7 @@ function objectiveList() {
 
 function streakDots(n) {
   let d = ""; for (let i = 0; i < S.goal; i++) d += `<span class="dot ${i < n ? "on" : ""}"></span>`;
-  return `<div class="streak">${d}<span>${n} of ${S.goal} in a row</span></div>`;
+  return `<div class="streak">${d}<span>${n > S.goal ? `${n} in a row` : `${n} of ${S.goal} in a row`}</span></div>`;
 }
 
 function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.focus }) {
@@ -670,11 +731,13 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
   app.innerHTML = `
     ${S.demo && !CONFIG.TEACHER_DEMO ? `<div class="demo">Demo mode: progress is saved on this device only until the sheet link is added.</div>` : ""}
     <div class="card">
-      <span class="badge">Objective ${head.idx + 1} of ${TOTAL}</span>
-      ${head.focus ? `<span class="badge focus">🎯 Focus from your teacher</span>` : ""}
+      ${S.free ? `<button class="secondary small" onclick="showMenu()">‹ All topics</button><br>` : ""}
+      <span class="badge">${S.free ? "Topic" : "Objective"} ${head.idx + 1} of ${TOTAL}</span>
+      ${S.free && S.mastered.includes(head.idx) ? `<span class="badge done">✓ Mastered</span>` : ""}
+      ${head.focus ? `<span class="badge focus">🎯 ${S.free ? "Suggested by" : "Focus from"} your teacher</span>` : ""}
       <h2>${esc(TITLES[head.idx])}</h2>
       ${streakDots(head.streak)}
-      <p class="note">Get ${S.goal} right in a row on the first try to move on.</p>
+      <p class="note">${S.free ? `Get ${S.goal} right in a row on the first try to master this topic. Keep practicing as long as you like.` : `Get ${S.goal} right in a row on the first try to move on.`}</p>
     </div>
     <div class="card">
       <div class="prompt">${pr.prompt}</div>
@@ -688,7 +751,7 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
       </div>`}
       <div id="fb">${feedback}</div>
     </div>
-    ${objectiveList()}`;
+    ${S.free ? `<div class="center"><button class="secondary" onclick="showMenu()">Pick a different topic</button></div>` : objectiveList()}`;
   const inp = document.getElementById("ans");
   if (S.answered) {
     if (inp) inp.value = S.lastGiven;
@@ -724,6 +787,15 @@ async function submit(choice) {
   applyState(res);
   const nextUp = S.idx < TOTAL ? `<div class="sol">Next up: ${esc(TITLES[S.idx])}${S.focus ? " (focus from your teacher)" : ""}</div>` : "";
   let fb, head;
+  if (S.free) {
+    const streakNote = S.streak >= S.goal ? `${S.streak} in a row.` : `${S.streak} of ${S.goal} in a row.`;
+    if (correct && res.newlyMastered) fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[S.idx])}”.</b><div class="sol">Keep practicing, or pick another topic.</div></div>`;
+    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}</div>`;
+    else fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
+          <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
+    S.focus = S.focusList.includes(S.idx);
+    return render(fb, { idx: S.idx, streak: S.streak, focus: before.focus });
+  }
   if (res.resync) {
     fb = `<div class="fb ${correct ? "good" : "bad"}"><b>${correct ? "Correct!" : "Not quite."}</b> Your teacher changed what you're working on.${nextUp}</div>`;
     head = { ...before, streak: 0 };
@@ -778,10 +850,10 @@ function renderTeacher() {
     </div>
     <div class="card">
       <h2>Mastery Progress</h2>
-      <p class="note">Edit the blue boxes. Focus example: <b>4, 6</b> = only objectives 4 then 6, then back to normal.</p>
+      <p class="note">Edit the blue boxes. Focus example: <b>4, 6</b>. In class: only objectives 4 then 6, then back to normal. Homework: shown as "Suggested by your teacher".</p>
       <table class="prog"><tr><th>Student</th><th>Obj #</th><th>Goal</th><th>Focus</th></tr>
-      ${db.progress.map((r, i) => { const st = SIM.state(r, db); return `<tr><td class="wrap"><b>${esc(r.student)}</b><br><span class="note">${trackName(r.track)} <br>now #${st.objective >= TOTAL ? "done" : st.objective + 1} · streak ${st.streak}</span></td>
-        <td><input class="cell" data-i="${i}" data-f="obj" type="number" inputmode="numeric" min="1" max="${TOTAL}" value="${r.obj}"></td>
+      ${db.progress.map((r, i) => { const st = SIM.state(r, db); return `<tr><td class="wrap"><b>${esc(r.student)}</b><br><span class="note">${trackName(r.track)} <br>${st.free ? `mastered: ${st.mastered.map(n => n + 1).join(", ") || "none"} · last #${st.objective + 1}` : `now #${st.objective >= TOTAL ? "done" : st.objective + 1} · streak ${st.streak}`}</span></td>
+        <td>${st.free ? `<span class="note">open</span>` : `<input class="cell" data-i="${i}" data-f="obj" type="number" inputmode="numeric" min="1" max="${TOTAL}" value="${r.obj}">`}</td>
         <td><input class="cell" data-i="${i}" data-f="goal" type="number" inputmode="numeric" min="1" max="10" placeholder="${db.settings.goal}" value="${r.goal}"></td>
         <td><input class="cell wide" data-i="${i}" data-f="focus" type="text" placeholder="4, 6" value="${esc(r.focus)}"></td></tr>`; }).join("")}</table>
       <details style="margin-top:10px"><summary>Objective numbers</summary><ol class="objs">${TITLES.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>

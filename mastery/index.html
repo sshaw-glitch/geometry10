@@ -37,7 +37,7 @@ h1{margin:6px 0 0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
     <p class="sub">Pick a module. Use the same first and last name every time so your progress is saved.</p>
   </header>
   <div class="how"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div>Get <b>3 right in a row on the first try</b> to unlock the next skill. A wrong answer shows the steps and starts the streak over.</div></div>
+    <div><b>Homework:</b> pick any topic and practice as much as you want. <b>In class:</b> skills unlock in order. Get <b>3 right in a row on the first try</b> to master a skill.</div></div>
   <div id="list"></div>
 </div>
 <script>
@@ -55,7 +55,7 @@ var MODULES = [
   document.getElementById("list").innerHTML = MODULES.map(function (m) {
     return '<div class="card" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
       '</div><div class="desc">' + esc(m.desc) + '</div></div></div><div class="btns">' +
-      '<a class="btn hw" href="' + esc(m.homework) + '">Homework<small>Practice anytime</small></a>' +
+      '<a class="btn hw" href="' + esc(m.homework) + '">Homework<small>Any topic, anytime</small></a>' +
       '<a class="btn cls" href="' + esc(m.inclass) + '">In Class<small>Only during class</small></a></div></div>';
   }).join("");
 })();
