@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra for Geometry — Homework</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#d9dde7;
+          --accent:#2f5bea; --good:#12804a; --goodbg:#e7f6ee; --bad:#b42318; --badbg:#fdecea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:var(--bg); color:var(--ink); font-size:18px; line-height:1.45; }
+  header { background:var(--accent); color:#fff; padding:14px 18px; display:flex;
+           justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header .who { font-size:15px; opacity:.95; }
+  header .who a { color:#fff; margin-left:8px; }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .badge { display:inline-block; font-size:13px; font-weight:600; padding:3px 10px; border-radius:99px;
+           background:#eef2ff; color:var(--accent); margin-bottom:6px; }
+  h2 { font-size:20px; margin:4px 0 10px; }
+  .streak { display:flex; gap:8px; align-items:center; margin:6px 0 2px; font-size:15px; color:var(--muted); }
+  .dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--accent); }
+  .dot.on { background:var(--accent); }
+  .prompt { font-size:20px; margin:4px 0 12px; }
+  .note { font-size:14px; color:var(--muted); }
+  svg.fig { display:block; width:100%; max-width:320px; height:auto; margin:6px auto 12px; color:var(--ink); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:160px; font-size:20px; padding:12px; border:2px solid var(--line); border-radius:10px; }
+  input[type=text]:focus { outline:none; border-color:var(--accent); }
+  button { font-size:18px; font-weight:600; padding:12px 20px; border-radius:10px; border:0;
+           background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#eef2ff; color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  .fb { border-radius:12px; padding:14px; margin-top:14px; }
+  .fb.good { background:var(--goodbg); color:var(--good); }
+  .fb.bad { background:var(--badbg); color:var(--bad); }
+  .fb .sol { color:var(--ink); margin-top:8px; font-size:17px; }
+  .fb .sol div { margin:3px 0; }
+  details summary { cursor:pointer; font-weight:600; }
+  ol.objs { padding-left:22px; margin:10px 0 0; }
+  ol.objs li { margin:4px 0; }
+  ol.objs li.done { color:var(--good); }
+  ol.objs li.now { font-weight:700; }
+  ol.objs li.locked { color:var(--muted); }
+  .bar { height:10px; background:#e4e7ef; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar > div { height:100%; background:var(--good); }
+  .center { text-align:center; }
+  .demo { background:#fff7e0; border:1px solid #f0d58c; color:#7a5a00; font-size:14px; padding:8px 12px; border-radius:10px; margin-bottom:12px; }
+  label { display:block; font-size:15px; color:var(--muted); margin:10px 0 4px; }
+  .badge.focus { background:#fff1e0; color:#b35c00; margin-left:6px; }
+  .views button { font-size:14px; padding:6px 10px; margin-right:6px; background:rgba(255,255,255,.2); }
+  .views button.on { background:#fff; color:var(--accent); }
+  header .who { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; font-size:14px; min-width:100%; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; white-space:nowrap; vertical-align:top; }
+  th { background:#e8eefc; }
+  td.prob { white-space:normal; min-width:220px; }
+  td.ok { background:#d9f2e3; } td.no { background:#f9d6d5; } td.flag { background:#f9d6d5; font-weight:700; }
+  input.cell { width:64px; font-size:15px; padding:4px 6px; border:1px solid #9db4f5; background:#eef3ff; border-radius:6px; }
+  input.cell.wide { width:100px; }
+  .row2 { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:8px 0; font-size:16px; }
+  .row2 input, .row2 select { width:90px; font-size:16px; padding:6px; }
+  .scard { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; font-size:15px; }
+  .scard.stuck { border-color:#e8a39d; background:#fff6f5; }
+  .shead { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .flagtxt { color:var(--bad); }
+  table.prog { width:100%; } table.prog td.wrap { white-space:normal; }
+  table.prog th, table.prog td { padding:6px 4px; }
+  input.cell { width:52px; min-width:0; flex:none; font-size:16px; }
+  table.prog td.wrap { min-width:130px; }
+  input.cell.wide { width:72px; }
+  .lrow { display:flex; flex-direction:column; padding:8px 10px; border-radius:8px; margin:6px 0; font-size:15px; }
+  .lrow.ok { background:#eef9f2; } .lrow.no { background:#fdf0ef; }
+  .choices { display:grid; gap:10px; }
+  button.choice { text-align:left; background:#fff; color:var(--ink); border:2px solid var(--line); font-weight:500; }
+  button.choice:not(:disabled):hover { border-color:var(--accent); }
+  button.choice.right { border-color:var(--good); background:var(--goodbg); color:var(--good); font-weight:700; }
+  button.choice.wrong { border-color:var(--bad); background:var(--badbg); color:var(--bad); }
+  button.choice:disabled { opacity:1; }
+  label.chk { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Algebra for Geometry — Homework</h1>
+  <div class="who" id="who"></div>
+</header>
+<main id="app"><div class="card">Loading…</div></main>
+
+<script>
+/* ===================== SETTINGS ===================== */
+const CONFIG = {
+  TRACK: "alg-homework",        // track name in the sheet; ends in "class" for the in-class page
+  PREFIX: "alg-",      // "" for Chapter 5, "alg-" for Algebra for Geometry
+  SCRIPT_URL: "",            // paste your Apps Script web app URL between the quotes
+  TEACHER_DEMO: false  // true only on the demo page
+};
+
+/* ===================== HELPERS ===================== */
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[R(0, arr.length - 1)];
+const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
+const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const r1 = n => Math.round(n * 10) / 10;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ----- simple diagrams (not drawn to scale) ----- */
+function triSVG(a, b, c) {
+  return `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true">
+    <polygon points="40,170 260,170 130,35" fill="none" stroke="currentColor" stroke-width="3"/>
+    <text x="18" y="190" font-size="16">A</text><text x="266" y="190" font-size="16">B</text><text x="124" y="27" font-size="16">C</text>
+    <text x="66" y="162" font-size="17" font-weight="700">${a}</text>
+    <text x="232" y="162" font-size="17" font-weight="700" text-anchor="end">${b}</text>
+    <text x="${c.length > 3 ? 112 : 120}" y="72" font-size="17" font-weight="700">${c}</text>
+    <text x="150" y="198" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text></svg>`;
+}
+function extSVG(a, b, ext) {
+  return `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true">
+    <polygon points="30,165 195,165 105,40" fill="none" stroke="currentColor" stroke-width="3"/>
+    <line x1="195" y1="165" x2="290" y2="165" stroke="currentColor" stroke-width="3"/>
+    <path d="M225,165 A30,30 0 0 0 178,141" fill="none" stroke="#2f5bea" stroke-width="2"/>
+    <text x="12" y="185" font-size="16">A</text><text x="100" y="32" font-size="16">B</text><text x="190" y="185" font-size="16">C</text><text x="280" y="185" font-size="16">D</text>
+    <text x="52" y="158" font-size="17" font-weight="700">${a}</text>
+    <text x="96" y="78" font-size="17" font-weight="700">${b}</text>
+    <text x="222" y="150" font-size="17" font-weight="700" fill="#2f5bea">${ext}</text>
+    <text x="150" y="198" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text></svg>`;
+}
+function rightSVG(a, b, c) {
+  return `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true">
+    <polygon points="60,165 260,165 60,40" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M60,148 L77,148 L77,165" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="30" y="108" font-size="18" font-weight="700" text-anchor="middle">${a}</text>
+    <text x="160" y="190" font-size="18" font-weight="700" text-anchor="middle">${b}</text>
+    <text x="172" y="92" font-size="18" font-weight="700">${c}</text></svg>`;
+}
+
+/* ===================== MATH + DRAWING HELPERS ===================== */
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+function frac(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? `${n}` : `${n}/${d}`; }
+const neg = s => String(s).replace(/^-/, "−");
+const cx = n => (n === 1 ? "x" : n === -1 ? "−x" : `${neg(n)}x`);
+const minusX = (v, name = "x") => (v === 0 ? name : v > 0 ? `${name} − ${v}` : `${name} + ${-v}`);
+function simplifyRoot(n) { let out = 1, inside = n; for (let k = 2; k * k <= inside; k++) while (inside % (k * k) === 0) { inside /= k * k; out *= k; } return { out, inside }; }
+function rootText(n) {
+  const { out, inside } = simplifyRoot(n);
+  if (inside === 1) return `${out}`;
+  return out === 1 ? `√${n}` : `√${n} = ${out}√${inside}`;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function noRepeat(bank, memo) {   // pick from a bank, avoiding the last few picks
+  const free = bank.map((_, i) => i).filter(i => !memo.includes(i));
+  const i = pick(free.length ? free : bank.map((_, i) => i));
+  memo.push(i); if (memo.length > Math.min(4, bank.length - 1)) memo.shift();
+  return bank[i];
+}
+
+/* Line through (mx, my) with slope n/d, as text: slope-intercept and point-slope */
+function slopeText(n, d) { const f = frac(n, d); if (f === "1") return ""; if (f === "-1") return "−"; return f.includes("/") ? `${neg(f).replace(/^−/, "−(").replace(/^(\d)/, "($1")})` : neg(f); }
+function lineSI(n, d, mx, my) {
+  if (d < 0) { n = -n; d = -d; }
+  const bn = my * d - n * mx;
+  const b = bn === 0 ? "" : ` ${bn > 0 ? "+" : "−"} ${frac(Math.abs(bn), d)}`;
+  return `y = ${slopeText(n, d)}x${b}`;
+}
+function linePS(n, d, mx, my) { return `${minusX(my, "y")} = ${slopeText(n, d) || "1"}(${minusX(mx)})`.replace("= 1(", "= ("); }
+
+/* ----- diagrams (not drawn to scale) ----- */
+const NOTE = `<text x="150" y="214" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text>`;
+function perpBisSVG(pa, pb) {
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <line x1="150" y1="18" x2="150" y2="190" stroke="#2f5bea" stroke-width="2.5"/>
+    <line x1="40" y1="160" x2="260" y2="160" stroke="currentColor" stroke-width="3"/>
+    <path d="M150,148 L162,148 L162,160" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="93" y1="153" x2="93" y2="167" stroke="currentColor" stroke-width="2"/><line x1="207" y1="153" x2="207" y2="167" stroke="currentColor" stroke-width="2"/>
+    <line x1="150" y1="55" x2="40" y2="160" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="150" y1="55" x2="260" y2="160" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+    <circle cx="150" cy="55" r="4" fill="currentColor"/><circle cx="40" cy="160" r="4" fill="currentColor"/><circle cx="260" cy="160" r="4" fill="currentColor"/>
+    <text x="158" y="48" font-size="16">P</text><text x="26" y="182" font-size="16">A</text><text x="262" y="182" font-size="16">B</text><text x="154" y="180" font-size="16">M</text>
+    <text x="86" y="100" font-size="16" font-weight="700" text-anchor="end">${pa}</text>
+    <text x="214" y="100" font-size="16" font-weight="700">${pb}</text>
+    ${NOTE}</svg>`;
+}
+function circSVG(pa, pb, pc, withD) {
+  const A = [45, 175], B = [255, 175], C = [120, 35], P = [150, 116];   // P is the circumcenter of this triangle
+  const lab = (Q, t, dx, dy) => t ? `<text x="${(P[0] + Q[0]) / 2 + dx}" y="${(P[1] + Q[1]) / 2 + dy}" font-size="15" font-weight="700" text-anchor="middle">${t}</text>` : "";
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <polygon points="${A} ${B} ${C}" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${[A, B, C].map(Q => `<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#2f5bea" stroke-width="2" stroke-dasharray="6 4"/>`).join("")}
+    ${withD ? `<line x1="150" y1="116" x2="150" y2="175" stroke="currentColor" stroke-width="2"/><path d="M150,163 L162,163 L162,175" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="97" y1="168" x2="97" y2="182" stroke="currentColor" stroke-width="2"/><line x1="203" y1="168" x2="203" y2="182" stroke="currentColor" stroke-width="2"/>
+      <text x="146" y="196" font-size="15">D</text>` : ""}
+    <circle cx="${P[0]}" cy="${P[1]}" r="4" fill="#2f5bea"/>
+    <text x="26" y="192" font-size="16">A</text><text x="262" y="192" font-size="16">B</text><text x="114" y="27" font-size="16">C</text><text x="160" y="112" font-size="16" fill="#2f5bea">P</text>
+    ${lab(A, pa, -6, -10)}${lab(B, pb, 10, -10)}${lab(C, pc, -22, 4)}
+    ${NOTE}</svg>`;
+}
+/* Coordinate grid, first quadrant 0..10, with labeled points; poly = draw closed shape */
+function gridSVG(pts, poly = true, mark = null) {
+  const u = 22, ox = 32, oy = 248, N = 10, X = x => ox + x * u, Y = y => oy - y * u;
+  let g = "";
+  for (let i = 0; i <= N; i++) g += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(N)}" stroke="#c9ced8" stroke-width="0.8"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(N)}" y2="${Y(i)}" stroke="#c9ced8" stroke-width="0.8"/>`;
+  const on = (x, y) => pts.some(p => p.x === x && p.y === y);
+  for (let i = 2; i <= N; i += 2) g += (on(i, 0) ? "" : `<text x="${X(i)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle">${i}</text>`) + (on(0, i) ? "" : `<text x="${X(0) - 6}" y="${Y(i) + 4}" font-size="11" text-anchor="end">${i}</text>`);
+  g += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(N) + 8}" y2="${Y(0)}" stroke="currentColor" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(N) - 8}" stroke="currentColor" stroke-width="1.6"/>
+        <text x="${X(N) + 12}" y="${Y(0) + 4}" font-size="12">x</text><text x="${X(0) - 4}" y="${Y(N) - 12}" font-size="12">y</text>`;
+  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length, cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+  const path = pts.map(p => `${X(p.x)},${Y(p.y)}`).join(" ");
+  g += poly ? `<polygon points="${path}" fill="rgba(47,91,234,.08)" stroke="currentColor" stroke-width="2.5"/>` : `<polyline points="${path}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+  pts.forEach(p => {
+    let dx = p.x - cx, dy = p.y - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="currentColor"/>
+      <text x="${X(p.x) + dx * 14}" y="${Y(p.y) - dy * 14 + 5}" font-size="14" font-weight="700" text-anchor="middle">${p.label}</text>`;
+  });
+  if (mark) g += `<circle cx="${X(mark.x)}" cy="${Y(mark.y)}" r="4" fill="#2f5bea"/><text x="${X(mark.x) + 8}" y="${Y(mark.y) - 7}" font-size="14" font-weight="700" fill="#2f5bea">${mark.label}</text>`;
+  return `<svg class="fig" viewBox="0 0 280 270" aria-hidden="true">${g}</svg>`;
+}
+
+/* An acute triangle on the grid with a whole-number circumcenter, like the test:
+   one side horizontal (or vertical) so its perpendicular bisector is x = h (or y = k). */
+function circTriangle() {
+  for (let tries = 0; tries < 500; tries++) {
+    const h = R(2, 5), k = R(1, 4), r2 = h * h + k * k, cands = [];
+    for (let p = 0; p <= 10; p++) for (let q = 1; q <= 10; q++) {
+      if ((p - h) ** 2 + (q - k) ** 2 !== r2 || (p === 2 * h && q === 0)) continue;
+      const pts = [[0, 0], [2 * h, 0], [p, q]];
+      const acute = [0, 1, 2].every(i => { const [a, b, c] = [pts[i], pts[(i + 1) % 3], pts[(i + 2) % 3]];
+        return (b[0] - a[0]) * (c[0] - a[0]) + (b[1] - a[1]) * (c[1] - a[1]) > 0; });
+      if (acute && p !== h) cands.push([p, q]);
+    }
+    if (!cands.length) continue;
+    const [p, q] = pick(cands), tx = R(0, 10 - Math.max(2 * h, p)), ty = R(0, Math.max(0, 10 - q));
+    let A = [tx, ty], B = [tx + 2 * h, ty], C = [tx + p, ty + q], P = [tx + h, ty + k];
+    if (Math.random() < .3) { const sw = v => [v[1], v[0]]; A = sw(A); B = sw(B); C = sw(C); P = sw(P); }
+    return { A, B, C, P, r2 };
+  }
+}
+/* Equation of the perpendicular bisector of segment UV, with worked steps */
+function perpBisector(U, V, n1 = "A", n2 = "B") {
+  const mx = (U[0] + V[0]) / 2, my = (U[1] + V[1]) / 2, dx = V[0] - U[0], dy = V[1] - U[1];
+  const steps = [`Midpoint of ${n1}${n2} = ((${U[0]} + ${V[0]})/2, (${U[1]} + ${V[1]})/2) = (${mx}, ${my})`];
+  if (dy === 0) { steps.push(`${n1}${n2} is horizontal, so its perpendicular bisector is vertical: x = ${mx}`);
+    return { a: 1, b: 0, c: mx, text: `x = ${mx}`, steps, mx, my }; }
+  if (dx === 0) { steps.push(`${n1}${n2} is vertical, so its perpendicular bisector is horizontal: y = ${my}`);
+    return { a: 0, b: 1, c: my, text: `y = ${my}`, steps, mx, my }; }
+  steps.push(`Slope of ${n1}${n2} = ${neg(dy)}/${neg(dx)} = ${neg(frac(dy, dx))}`,
+             `Perpendicular slope = opposite reciprocal = ${neg(frac(-dx, dy))}`,
+             `${linePS(-dx, dy, mx, my)}  →  ${lineSI(-dx, dy, mx, my)}`);
+  return { a: dx, b: dy, c: dx * mx + dy * my, text: lineSI(-dx, dy, mx, my), alt: linePS(-dx, dy, mx, my), steps, mx, my };
+}
+const LINE_FMT = "Type an equation, like y = -1/3x + 10/3 or x = 4. Point-slope form works too.";
+const ROOT_FMT = "You can type a radical like √20 or 2√5 (or sqrt20), or a decimal to the hundredth.";
+
+/* ===================== LEARNING OBJECTIVES — ALGEBRA FOR GEOMETRY =====================
+   Each objective has a title and a gen() function that returns a new random problem:
+   { prompt, svg?, answer, type?, tol?, answerText, solution: [lines], format? }
+   types: number (default) | simplest (fraction in lowest terms) | line | radical | factor | set | pair | choice */
+const nz = (a, b) => { let v; do { v = R(a, b); } while (v === 0); return v; };
+const sq = n => (n < 0 ? `(${n})` : `${n}`);
+const ng = n => neg(String(n));
+const FRAC_FMT = "Type a fraction in lowest terms, like 3/4 or -7/2 (or a whole number).";
+function polyText(a, b, c) {    // ax² + bx + c
+  const t = [];
+  if (a) t.push(`${a === 1 ? "" : a === -1 ? "−" : ng(a)}x²`);
+  if (b) t.push(`${t.length ? (b > 0 ? "+ " : "− ") : b < 0 ? "−" : ""}${Math.abs(b) === 1 ? "" : Math.abs(b)}x`);
+  if (c) t.push(`${t.length ? (c > 0 ? "+ " : "− ") : c < 0 ? "−" : ""}${Math.abs(c)}`);
+  return t.join(" ") || "0";
+}
+const xPlus = q => (q === 0 ? "x" : q > 0 ? `(x + ${q})` : `(x − ${-q})`);
+function linear(a, b) { return polyText(0, a, b); }      // ax + b
+
+const OBJECTIVES = [
+  { title: "A1 Integer operations", gen() {
+      const a = R(2, 15), b = R(2, 15), c = R(2, 9);
+      const F = pick([
+        [`${a} − (−${b})`, a + b, [`Subtracting a negative is adding: ${a} + ${b} = ${a + b}`]],
+        [`−${a} + ${b}`, b - a, [`Start at −${a} and move ${b} right: ${ng(b - a)}`]],
+        [`−${a} − ${b}`, -a - b, [`Both go left: −(${a} + ${b}) = ${ng(-a - b)}`]],
+        [`(−${c})(${b})`, -c * b, ["Negative × positive = negative", `= ${ng(-c * b)}`]],
+        [`(−${c})(−${b})`, c * b, ["Negative × negative = positive", `= ${c * b}`]],
+        [`−${c * b} ÷ ${c}`, -b, ["Negative ÷ positive = negative", `= ${ng(-b)}`]],
+        [`(−${c})²`, c * c, [`(−${c})(−${c}) = ${c * c}`]],
+        [`−${c}²`, -c * c, [`The exponent goes first, then the negative: −(${c}·${c}) = ${ng(-c * c)}`]],
+        [`${a} − ${c}(${b})`, a - c * b, [`Multiply first: ${c}(${b}) = ${c * b}`, `${a} − ${c * b} = ${ng(a - c * b)}`]],
+        [`(${a} − ${a + c})²`, c * c, [`Inside first: ${a} − ${a + c} = −${c}`, `(−${c})² = ${c * c}`]]
+      ]);
+      return { prompt: `Evaluate: ${F[0]}`, answer: F[1], answerText: ng(F[1]), solution: F[2] };
+  }},
+  { title: "A2 Fraction operations", gen() {
+      let n1, d1, n2, d2, op, n, d;
+      do {
+        d1 = R(2, 10); d2 = R(2, 10); n1 = nz(-9, 9); n2 = R(1, 9); op = pick(["+", "−", "×", "÷"]);
+        if (op === "+") { n = n1 * d2 + n2 * d1; d = d1 * d2; } else if (op === "−") { n = n1 * d2 - n2 * d1; d = d1 * d2; }
+        else if (op === "×") { n = n1 * n2; d = d1 * d2; } else { n = n1 * d2; d = d1 * n2; }
+      } while (n === 0 || gcd(n1, d1) !== 1 || gcd(n2, d2) !== 1 || Math.abs(n1) >= 3 * d1);
+      const f1 = n1 < 0 ? `−${-n1}/${d1}` : `${n1}/${d1}`, f2 = `${n2}/${d2}`, ans = frac(n, d);
+      const sol = op === "+" || op === "−"
+        ? [`Common denominator ${d1 * d2}: ${n1 * d2}/${d1 * d2} ${op} ${n2 * d1}/${d1 * d2}`.replace(/-/g, "−"), `= ${neg(n)}/${d1 * d2}`, `Simplify: ${neg(ans)}`]
+        : op === "×" ? [`Multiply across: (${n1} · ${n2})/(${d1} · ${d2}) = ${neg(n)}/${d}`.replace(/\(-/g, "(−"), `Simplify: ${neg(ans)}`]
+        : [`Keep, change, flip: ${f1} × ${d2}/${n2}`, `= ${neg(n)}/${d}`, `Simplify: ${neg(ans)}`];
+      return { type: "simplest", prompt: `Simplify: ${f1} ${op} ${f2}`, format: FRAC_FMT, answer: n / d, answerText: neg(ans), solution: sol };
+  }},
+  { title: "A3 Two-step equations", gen() {
+      const x = nz(-12, 12), k = R(0, 2);
+      if (k === 2) { const a = R(2, 6), b = nz(-10, 10), X = a * x; const c = x + b;
+        return { prompt: `Solve for x:  x/${a} ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${ng(c)}`, answer: X, answerText: `x = ${ng(X)}`,
+          solution: [`${b < 0 ? "Add" : "Subtract"} ${Math.abs(b)}: x/${a} = ${ng(x)}`, `Multiply by ${a}: x = ${ng(X)}`] }; }
+      const a = nz(-9, 9) || 2, A = Math.abs(a) === 1 ? 3 : a, b = nz(-15, 15), c = A * x + b;
+      return { prompt: `Solve for x:  ${linear(A, b)} = ${ng(c)}`, answer: x, answerText: `x = ${ng(x)}`,
+        solution: [`${b < 0 ? "Add" : "Subtract"} ${Math.abs(b)} on both sides: ${ng(A)}x = ${ng(c - b)}`, `Divide by ${ng(A)}: x = ${ng(x)}`] };
+  }},
+  { title: "A4 Distributing & variables on both sides", gen() {
+      const x = nz(-10, 10);
+      if (Math.random() < .5) {
+        let a, b, c, d; do { a = R(2, 7); b = nz(-8, 8); c = nz(-6, 9); } while (c === a);
+        d = a * (x + b) - c * x;
+        return { prompt: `Solve for x:  ${a}${xPlus(b)} = ${linear(c, d)}`, answer: x, answerText: `x = ${ng(x)}`,
+          solution: [`Distribute: ${linear(a, a * b)} = ${linear(c, d)}`, `Get x on one side: ${cx(a - c)} = ${ng(d - a * b)}`, `x = ${ng(x)}`] };
+      }
+      let a, b, c; do { a = nz(-9, 9); c = nz(-9, 9); b = nz(-20, 20); } while (a === c);
+      const d = a * x + b - c * x;
+      return { prompt: `Solve for x:  ${linear(a, b)} = ${linear(c, d)}`, answer: x, answerText: `x = ${ng(x)}`,
+        solution: [`Subtract ${ng(c)}x from both sides: ${linear(a - c, b)} = ${ng(d)}`, `${cx(a - c)} = ${ng(d - b)}`, `x = ${ng(x)}`] };
+  }},
+  { title: "A5 Proportions", gen() {
+      if (Math.random() < .5) {
+        let a, b, c, x; do { a = R(2, 12); b = R(2, 12); c = R(2, 12); x = a * b / c; } while (!Number.isInteger(x) || a === c);
+        return { prompt: `Solve for x:  x/${a} = ${b}/${c}`, answer: x, answerText: `x = ${x}`,
+          solution: [`Cross multiply: ${c}x = ${a} · ${b} = ${a * b}`, `x = ${a * b} ÷ ${c} = ${x}`] };
+      }
+      let a, b, c, d, x; do { a = R(2, 9); d = R(2, 9); c = R(1, 9); b = nz(-6, 6); x = (a * c) / d - b; } while (!Number.isInteger(x) || x === 0);
+      return { prompt: `Solve for x:  ${xPlus(b)}/${a} = ${c}/${d}`, answer: x, answerText: `x = ${ng(x)}`,
+        solution: [`Cross multiply: ${d}${xPlus(b)} = ${a} · ${c}`, `${linear(d, d * b)} = ${a * c}`, `${d}x = ${ng(a * c - d * b)}`, `x = ${ng(x)}`] };
+  }},
+  { title: "A6 Slope from two points", gen() {
+      let x1, y1, x2, y2; do { x1 = R(0, 10); y1 = R(0, 10); x2 = R(0, 10); y2 = R(0, 10); } while (x1 === x2 || y1 === y2);
+      const m = frac(y2 - y1, x2 - x1);
+      return { type: "simplest", prompt: `Find the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2}).`,
+        svg: gridSVG([{ x: x1, y: y1, label: "" }, { x: x2, y: y2, label: "" }], false), format: FRAC_FMT,
+        answer: (y2 - y1) / (x2 - x1), answerText: neg(m),
+        solution: ["m = (y₂ − y₁)/(x₂ − x₁)", `= (${y2} − ${y1})/(${x2} − ${x1}) = ${ng(y2 - y1)}/${x2 - x1 < 0 ? `(${ng(x2 - x1)})` : x2 - x1}`, `= ${neg(m)}`] };
+  }},
+  { title: "A7 Parallel & perpendicular slopes", gen() {
+      let n, d; do { n = nz(-6, 6); d = R(1, 6); } while (gcd(n, d) !== 1 || (Math.abs(n) === 1 && d === 1 && Math.random() < .5));
+      const perp = Math.random() < .6, b = nz(-9, 9);
+      let given, slopeLine;
+      if (Math.random() < .35 && d !== 1) {           // standard form: Ax + By = C  → slope −A/B
+        const A = -n, B = d, C = nz(-12, 12);
+        given = `${linear(A, 0)} ${B > 0 ? "+" : "−"} ${Math.abs(B) === 1 ? "" : Math.abs(B)}y = ${ng(C)}`;
+        slopeLine = [`Solve for y: ${B === 1 ? "" : B}y = ${linear(-A, C)} → slope = ${neg(frac(n, d))}`];
+      } else { given = lineSI(n, d, 0, 0).replace(/x$/, `x ${b > 0 ? "+" : "−"} ${Math.abs(b)}`); slopeLine = [`The slope is ${neg(frac(n, d))}`]; }
+      const ans = perp ? -d / n : n / d, ansTxt = perp ? frac(-d, n) : frac(n, d);
+      return { type: "simplest", prompt: `What is the slope of a line ${perp ? "perpendicular" : "parallel"} to  ${given}?`, format: FRAC_FMT,
+        answer: ans, answerText: neg(ansTxt),
+        solution: [...slopeLine, perp ? `Perpendicular → opposite reciprocal: flip it and change the sign → ${neg(ansTxt)}` : `Parallel lines have the same slope: ${neg(ansTxt)}`] };
+  }},
+  { title: "A8 Write the equation of a line", gen() {
+      let x1, y1, n, d;
+      if (Math.random() < .5) {
+        do { n = nz(-5, 5); d = pick([1, 1, 2, 3]); x1 = R(-6, 6); y1 = R(-6, 6); } while (gcd(n, d) !== 1 || (x1 * n) % d !== 0);
+        const m = neg(frac(n, d)), text = lineSI(n, d, x1, y1);
+        return { type: "line", prompt: `Write an equation of the line with slope ${m} that passes through (${ng(x1)}, ${ng(y1)}).`, format: LINE_FMT,
+          answer: { a: n, b: -d, c: n * x1 - d * y1 }, answerText: text,
+          solution: ["Point-slope: y − y₁ = m(x − x₁)", linePS(n, d, x1, y1), `Simplify: ${text}`] };
+      }
+      let x2, y2; do { x1 = R(-6, 6); y1 = R(-6, 6); x2 = R(-6, 6); y2 = R(-6, 6); n = y2 - y1; d = x2 - x1; }
+      while (d === 0 || n === 0 || (x1 * n) % d !== 0 || Math.abs(d) > 6);
+      const text = lineSI(n, d, x1, y1);
+      return { type: "line", prompt: `Write an equation of the line through (${ng(x1)}, ${ng(y1)}) and (${ng(x2)}, ${ng(y2)}).`, format: LINE_FMT,
+        answer: { a: n, b: -d, c: n * x1 - d * y1 }, answerText: text,
+        solution: [`Slope = (${ng(y2)} − ${neg(sq(y1))})/(${ng(x2)} − ${neg(sq(x1))}) = ${neg(frac(n, d))}`, linePS(n, d, x1, y1), `Simplify: ${text}`] };
+  }},
+  { title: "A9 Simplify radicals", gen() {
+      const s = pick([2, 3, 5, 6, 7, 10, 11]), k = R(2, 7), coef = Math.random() < .25 ? R(2, 4) : 1, N = k * k * s;
+      return { type: "radical", prompt: `Simplify:  ${coef > 1 ? coef : ""}√${N}`, format: "Type it like 3√2 (or 3sqrt2).",
+        answer: { out: coef * k, inside: s }, answerText: `${coef * k}√${s}`,
+        solution: [`Find the biggest perfect square factor: ${N} = ${k * k} · ${s}`,
+          `√${N} = √${k * k} · √${s} = ${k}√${s}`, ...(coef > 1 ? [`${coef} · ${k}√${s} = ${coef * k}√${s}`] : [])] };
+  }},
+  { title: "A10 Squares & square roots (Pythagorean & distance math)", gen() {
+      const kind = R(0, 2);
+      if (kind === 0) {            // √(a² + b²)
+        const a = nz(-9, 9), b = nz(-9, 9), N = a * a + b * b, r = simplifyRoot(N);
+        return { prompt: `Evaluate:  √(${sq(a)}² + ${sq(b)}²)`, format: "Give an exact answer (like 5 or 2√13) or round to the nearest tenth.",
+          answer: Math.sqrt(N), tol: r.inside === 1 ? 1e-9 : 0.051, answerText: rootText(N),
+          solution: [`Square first: ${sq(a)}² = ${a * a}, ${sq(b)}² = ${b * b}`, `√(${a * a} + ${b * b}) = ${rootText(N)}${r.inside === 1 ? "" : ` ≈ ${r1(Math.sqrt(N))}`}`] };
+      }
+      if (kind === 1) {            // missing leg/hyp: c² − a²
+        const a = R(2, 12), c = R(a + 1, 15), N = c * c - a * a, r = simplifyRoot(N);
+        return { prompt: `Solve for b (b > 0):  ${a}² + b² = ${c}²`, format: "Give an exact answer (like 5 or 2√13) or round to the nearest tenth.",
+          answer: Math.sqrt(N), tol: r.inside === 1 ? 1e-9 : 0.051, answerText: `b = ${rootText(N)}`,
+          solution: [`${a * a} + b² = ${c * c}`, `b² = ${c * c} − ${a * a} = ${N}`, `b = √${N}${r.inside === 1 ? ` = ${r.out}` : ` = ${r.out === 1 ? "" : r.out}√${r.inside} ≈ ${r1(Math.sqrt(N))}`}`] };
+      }
+      const k = R(2, 12), c = R(2, 5), N = c * k * k;    // cx² = N
+      return { prompt: `Solve for x (x > 0):  ${c}x² = ${N}`, answer: k, answerText: `x = ${k}`,
+        solution: [`Divide by ${c}: x² = ${k * k}`, `Take the square root: x = ${k}`] };
+  }},
+  { title: "A11 Factoring (GCF, trinomials, difference of squares)", gen() {
+      const kind = R(0, 2);
+      if (kind === 0) {            // GCF: kx² + kqx  → kx(x + q)
+        const k = R(2, 9), q = nz(-9, 9);
+        return { type: "factor", prompt: `Factor completely:  ${polyText(k, k * q, 0)}`, format: "Type it like 4x(x + 3) or (x + 2)(x - 5).",
+          answer: [k, k * q, 0], answerText: `${k}x${xPlus(q)}`, solution: [`The GCF is ${k}x.`, `${polyText(k, k * q, 0)} = ${k}x${xPlus(q)}`] };
+      }
+      if (kind === 1) {            // (x + p)(x + q)
+        let p, q; do { p = nz(-9, 9); q = nz(-9, 9); } while (p === -q);
+        const b = p + q, c = p * q;
+        return { type: "factor", prompt: `Factor:  ${polyText(1, b, c)}`, format: "Type it like (x + 2)(x - 5).",
+          answer: [1, b, c], answerText: `${xPlus(p)}${xPlus(q)}`,
+          solution: [`Find two numbers that multiply to ${ng(c)} and add to ${ng(b)}: ${ng(p)} and ${ng(q)}`, `${polyText(1, b, c)} = ${xPlus(p)}${xPlus(q)}`] };
+      }
+      const k = R(1, 12);           // x² − k²
+      return { type: "factor", prompt: `Factor:  ${polyText(1, 0, -k * k)}`, format: "Type it like (x + 2)(x - 2).",
+        answer: [1, 0, -k * k], answerText: `(x + ${k})(x − ${k})`,
+        solution: [`Difference of squares: a² − b² = (a + b)(a − b)`, `x² − ${k * k} = x² − ${k}² = (x + ${k})(x − ${k})`] };
+  }},
+  { title: "A12 Solve quadratic equations", gen() {
+      const FMT = "Type every solution, separated by a comma, like x = 3, -5.";
+      const kind = R(0, 2);
+      if (kind === 0) {            // x² + bx + c = 0, sometimes rearranged
+        let p, q; do { p = nz(-9, 9); q = nz(-9, 9); } while (p === q || p === -q);
+        const b = -(p + q), c = p * q, moved = Math.random() < .4;
+        const eq = moved ? `${polyText(1, b, 0)} = ${ng(-c)}` : `${polyText(1, b, c)} = 0`;
+        return { type: "set", prompt: `Solve:  ${eq}`, format: FMT, answer: [p, q], answerText: `x = ${ng(p)}, x = ${ng(q)}`,
+          solution: [...(moved ? [`Set it equal to 0: ${polyText(1, b, c)} = 0`] : []), `Factor: ${xPlus(-p)}${xPlus(-q)} = 0`,
+            `Zero product property: x = ${ng(p)} or x = ${ng(q)}`] };
+      }
+      if (kind === 1) {            // x² + bx = 0
+        const q = nz(-9, 9);
+        return { type: "set", prompt: `Solve:  ${polyText(1, -q, 0)} = 0`, format: FMT, answer: [0, q], answerText: `x = 0, x = ${ng(q)}`,
+          solution: [`Factor out x: x${xPlus(-q)} = 0`, `x = 0 or x = ${ng(q)}`] };
+      }
+      const k = R(2, 12), c = pick([1, 1, 2, 3]), extra = Math.random() < .5 ? R(1, 20) : 0;   // c·x² (+ extra) = …
+      return { type: "set", prompt: `Solve:  ${c === 1 ? "" : c}x²${extra ? ` − ${extra}` : ""} = ${c * k * k - extra}`, format: FMT + " (± is OK too.)",
+        answer: [k, -k], answerText: `x = ${k}, x = −${k}  (x = ±${k})`,
+        solution: [...(extra ? [`Add ${extra}: ${c === 1 ? "" : c}x² = ${c * k * k}`] : []), ...(c > 1 ? [`Divide by ${c}: x² = ${k * k}`] : []),
+          `Square root both sides — don't forget ±: x = ±${k}`] };
+  }}
+];
+
+
+/* ===================== CHECKING ANSWERS ===================== */
+// Evaluates typed math: numbers, fractions, √ (or sqrt), ^, parentheses, x and y, implicit multiplication (2√5, 3x, 1/3x).
+function evalExpr(src, vars) {
+  let s = String(src).toLowerCase().replace(/[−–—]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/")
+    .replace(/sqrt/g, "√").replace(/°/g, "").replace(/\s+/g, "");
+  s = s.replace(/(\d*\.?\d+)\/(\d*\.?\d+)(?=[xy(√])/g, "($1/$2)");
+  let i = 0;
+  const fail = () => { throw new Error("bad"); };
+  function primary() {
+    const c = s[i];
+    if (c === "(") { i++; const v = expr(); if (s[i] !== ")") fail(); i++; return v; }
+    if (c === "√") { i++; return Math.sqrt(power()); }
+    if (c === "x" || c === "y") { i++; if (!vars || !(c in vars)) fail(); return vars[c]; }
+    const m = /^\d*\.?\d+/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return +m[0];
+  }
+  function power() { const b = primary(); if (s[i] === "^") { i++; return Math.pow(b, unary()); } return b; }
+  function unary() { if (s[i] === "-") { i++; return -unary(); } if (s[i] === "+") { i++; return unary(); } return power(); }
+  function term() {
+    let v = unary();
+    for (;;) { const c = s[i];
+      if (c === "*") { i++; v *= unary(); } else if (c === "/") { i++; v /= unary(); }
+      else if (c && /[\d.(xy√]/.test(c)) v *= power(); else return v; }
+  }
+  function expr() { let v = term(); for (;;) { if (s[i] === "+") { i++; v += term(); } else if (s[i] === "-") { i++; v -= term(); } else return v; } }
+  try { const v = expr(); return i === s.length ? v : NaN; } catch (e) { return NaN; }
+}
+function numbersIn(s) {
+  return (String(s).replace(/[−–—]/g, "-").match(/-?\d*\.?\d+/g) || []).map(Number);
+}
+function toNumber(s) {     // "PA = 2√5" → 4.472…; falls back to the last number typed
+  const part = String(s).split("=").pop();
+  const v = evalExpr(part.replace(/[a-wz]+/gi, m => (m.toLowerCase() === "sqrt" ? m : "")));
+  if (isFinite(v)) return v;
+  const n = numbersIn(s); return n.length ? n[n.length - 1] : NaN;
+}
+function lineMatches(given, L) {   // L: a·x + b·y = c
+  const parts = String(given).replace(/[−–—]/g, "-").split("=");
+  if (parts.length !== 2) return false;
+  const F = (x, y) => evalExpr(parts[0], { x, y }) - evalExpr(parts[1], { x, y });
+  const on = [-3, 1.5, 4].map(t => (L.b !== 0 ? [t, (L.c - L.a * t) / L.b] : [L.c / L.a, t]));
+  const off = Math.abs(F(on[0][0] + L.a, on[0][1] + L.b));
+  if (!(off > 1e-9)) return false;
+  return on.every(([x, y]) => Math.abs(F(x, y)) < 1e-7 * Math.max(1, off));
+}
+function isSimplestFraction(given) {      // "6/8" is not simplest; "3/4", "-3/4", "5" are
+  const m = String(given).split("=").pop().replace(/[−–—]/g, "-").match(/(\d+)\s*\/\s*(\d+)/);
+  if (!m) return !/\//.test(given);
+  return gcd(+m[1], +m[2]) === 1 && +m[2] !== 1;
+}
+function radicalMatches(given, ans) {     // ans {out, inside}: must be written as out√inside
+  const t = String(given).split("=").pop().replace(/\s+/g, "").replace(/sqrt/gi, "√").replace(/[()]/g, "").replace(/[−–—]/g, "-");
+  if (ans.inside === 1) return Math.abs(evalExpr(t) - ans.out) < 1e-9;
+  const m = t.match(/^(-?\d*)\*?√(\d+)$/);
+  if (!m) return false;
+  const out = m[1] === "" ? 1 : m[1] === "-" ? -1 : +m[1];
+  return out === ans.out && +m[2] === ans.inside;
+}
+function factorMatches(given, poly) {     // poly [a, b, c] = ax² + bx + c; answer must be a product
+  const t = String(given).replace(/[−–—]/g, "-").split("=").pop();
+  if (/[\^²]/.test(t) || !/\(/.test(t)) return false;
+  for (const m of t.matchAll(/\(([^()]+)\)/g)) {     // each factor like (2x + 6) must not have a common factor left
+    const f = x => evalExpr(m[1], { x }), b = f(0), a = f(1) - b;
+    if (Math.abs(f(2) - (2 * a + b)) < 1e-9 && Number.isInteger(a) && Number.isInteger(b) && gcd(a, b) > 1) return false;
+  }
+  return [-2.5, -1, 0.5, 1.7, 3.2].every(x => Math.abs(evalExpr(t, { x }) - (poly[0] * x * x + poly[1] * x + poly[2])) < 1e-7);
+}
+function setMatches(given, roots) {       // "x = 3, x = -5" or "3 or -5", any order
+  const parts = String(given).replace(/[−–—]/g, "-").split(/,|;|\bor\b|\band\b|±/).map(s => s.trim()).filter(Boolean);
+  let vals = parts.map(s => evalExpr(s.split("=").pop()));
+  if (/±/.test(given)) { const v = evalExpr(String(given).replace(/[−–—]/g, "-").split("±").pop()); vals = [v, -v]; }
+  if (vals.some(v => !isFinite(v)) || vals.length !== roots.length) return false;
+  const a = vals.slice().sort((p, q) => p - q), b = roots.slice().sort((p, q) => p - q);
+  return a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+}
+function isCorrect(prob, given) {
+  if (prob.type === "choice") return given === prob.answer;
+  if (prob.type === "simplest") return Math.abs(toNumber(given) - prob.answer) < 1e-9 && isSimplestFraction(given);
+  if (prob.type === "radical") return radicalMatches(given, prob.answer);
+  if (prob.type === "factor") return factorMatches(given, prob.answer);
+  if (prob.type === "set") return setMatches(given, prob.answer);
+  if (prob.type === "line") return lineMatches(given, prob.answer);
+  const tol = prob.tol ?? 0.01;
+  if (Array.isArray(prob.answer)) {
+    const inner = String(given).replace(/[()\[\]]/g, "").split(/[,;]/);
+    let v = inner.length === 2 ? inner.map(t => evalExpr(t)) : [NaN, NaN];
+    if (!v.every(isFinite)) v = numbersIn(given);
+    return v.length >= 2 && Math.abs(v[0] - prob.answer[0]) <= tol && Math.abs(v[1] - prob.answer[1]) <= tol;
+  }
+  return Math.abs(toNumber(given) - prob.answer) <= tol;
+}
+
+/* ===================== STORAGE / SERVER ===================== */
+function store(key, val) { try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; } }
+function deviceId() {
+  let id = store("mastery_device");
+  if (!id) { id = Math.random().toString(36).slice(2, 10); store("mastery_device", id); }
+  return id || "unknown";
+}
+const TOTAL = OBJECTIVES.length, TITLES = OBJECTIVES.map(o => o.title);
+
+async function api(params, body) {
+  if (!CONFIG.SCRIPT_URL) return SIM.call(params, body);
+  if (body) {
+    const r = await fetch(CONFIG.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  const r = await fetch(CONFIG.SCRIPT_URL + "?" + new URLSearchParams(params));
+  return r.json();
+}
+
+/* ----- Demo mode: a stand-in for the Google Sheet, kept on this device (same rules as the real script) ----- */
+const SIM = {
+  key: "mastery_sim_" + CONFIG.PREFIX + "v3",
+  db: null,
+  load() {
+    if (this.db) return this.db;
+    try { this.db = JSON.parse(store(this.key) || "null"); } catch (e) {}
+    if (!this.db) this.db = this.fresh();
+    return this.db;
+  },
+  save() { store(this.key, JSON.stringify(this.db)); },
+  fresh() {
+    const db = { settings: { open: true, goal: 3, flag: 5 }, progress: [], log: [] };
+    if (CONFIG.TEACHER_DEMO) this.seed(db);
+    return db;
+  },
+  reset() { this.db = this.fresh(); this.save(); },
+  k: s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase(),
+  parseFocus(s) { return String(s || "").split(/[^0-9]+/).filter(String).map(Number).filter(n => n >= 1 && n <= TOTAL).map(n => n - 1); },
+  row(db, student, track) {
+    let r = db.progress.find(x => this.k(x.student) === this.k(student) && x.track === track);
+    if (!r) { r = { student: student.trim(), track, obj: 1, title: TITLES[0], streak: 0, goal: "", focus: "", tried: 0, right: 0, last: Date.now(), streakFor: 1 };
+              db.progress.push(r); }
+    return r;
+  },
+  state(r, db) {
+    const path = Math.max(0, (Number(r.obj) || 1) - 1), focusList = this.parseFocus(r.focus);
+    const objective = focusList.length ? focusList[0] : path;
+    const streak = Number(r.streakFor) === objective + 1 ? Number(r.streak) || 0 : 0;
+    return { objective, path, focusList, streak, goal: Number(r.goal) || Number(db.settings.goal) || 3 };
+  },
+  call(params, body) {
+    const db = this.load();
+    if (params && params.action === "status") return { ok: true, inClassOpen: !!db.settings.open };
+    if (params) { const r = this.row(db, params.student, params.track); this.save(); return { ok: true, ...this.state(r, db) }; }
+    if (/class$/.test(body.track) && !db.settings.open) return { ok: false, closed: true };
+    return this.attempt(db, body);
+  },
+  attempt(db, b, when) {
+    const r = this.row(db, b.student, b.track), st = this.state(r, db);
+    let path = st.path, focus = st.focusList.slice(), streak = st.streak, mastered = false, resync = false;
+    if (b.objIndex !== st.objective) { resync = true; streak = 0; }
+    else {
+      streak = b.correct ? streak + 1 : 0;
+      if (streak >= st.goal) { mastered = true; streak = 0;
+        if (focus.length) { const done = focus.shift(); if (done === path) path++; } else path++; }
+    }
+    const now = focus.length ? focus[0] : path;
+    Object.assign(r, { obj: path + 1, title: now >= TOTAL ? "ALL MASTERED" : TITLES[now], streak,
+      focus: focus.map(n => n + 1).join(", "), tried: r.tried + 1, right: r.right + (b.correct ? 1 : 0),
+      last: when || Date.now(), streakFor: now + 1 });
+    db.log.push({ time: when || Date.now(), student: r.student, track: b.track, objective: b.objTitle, problem: b.problem,
+      given: b.given, answer: b.correctAnswer, correct: b.correct, after: mastered ? "MASTERED" : streak, seconds: b.seconds || 0 });
+    this.save();
+    return { ok: true, mastered, resync, ...this.state(r, db) };
+  },
+  summary(db) {
+    return db.progress.map(r => {
+      const st = this.state(r, db), misses = {};
+      db.log.filter(l => this.k(l.student) === this.k(r.student) && l.track === r.track && !l.correct)
+            .forEach(l => { misses[l.objective] = (misses[l.objective] || 0) + 1; });
+      let tough = "", tn = 0; Object.keys(misses).forEach(t => { if (misses[t] > tn) { tough = t; tn = misses[t]; } });
+      const cur = st.objective >= TOTAL ? "ALL MASTERED" : TITLES[st.objective];
+      return { student: r.student, track: r.track, cur, focus: st.focusList.map(n => n + 1).join(", "),
+        mastered: `${Math.min(st.path, TOTAL)} of ${TOTAL}`, tried: r.tried,
+        pct: r.tried ? Math.round(100 * r.right / r.tried) + "%" : "", missCur: misses[cur] || 0,
+        tough: tough ? `${tough} (${tn} miss${tn === 1 ? "" : "es"})` : "", last: r.last };
+    });
+  },
+  seed(db) {   // three sample students so the teacher view has something to show
+    const t0 = Date.now() - 3 * 86400000;
+    const plan = [["Maya Rivera", [1,1,1, 0,1,1,1, 1,0,0,1,1,1, 1,1]],
+                  ["Jordan Taylor", [1,1,1, 1,1,1, 1,1,1, 0,1,0,0,1,0,1,1,0,0]],
+                  ["Ava Lopez", [1,1,1, 1,1,1, 1,1,1, 1,1,1, 0,1,1,1, 1]]];
+    plan.forEach(([name, seq], si) => seq.forEach((c, i) => {
+      const r = this.row(db, name, CONFIG.PREFIX + "homework"), idx = this.state(r, db).objective;
+      if (idx >= TOTAL) return;
+      const pr = OBJECTIVES[idx].gen();
+      this.attempt(db, { student: name, track: CONFIG.PREFIX + "homework", objIndex: idx, objTitle: TITLES[idx],
+        problem: pr.prompt.replace(/<[^>]+>/g, ""), given: c ? pr.answerText : "?", correctAnswer: pr.answerText,
+        correct: !!c, seconds: 40 + ((i * 37) % 90) }, t0 + si * 3600000 + i * 120000);
+    }));
+  }
+};
+
+/* ===================== APP ===================== */
+const S = { student: null, idx: 0, path: 0, focus: false, streak: 0, goal: 3, prob: null, answered: false, busy: false,
+            active: 0, lastInput: Date.now(), demo: !CONFIG.SCRIPT_URL, view: "student" };
+const app = document.getElementById("app");
+["keydown", "pointerdown", "input"].forEach(ev => document.addEventListener(ev, () => { S.lastInput = Date.now(); }));
+setInterval(() => { if (!document.hidden && Date.now() - S.lastInput < 60000) S.active++; }, 1000);
+
+function setWho() {
+  const views = CONFIG.TEACHER_DEMO
+    ? `<span class="views"><button class="${S.view === "student" ? "on" : ""}" onclick="showView('student')">Student view</button><button class="${S.view === "teacher" ? "on" : ""}" onclick="showView('teacher')">Teacher sheet</button></span>` : "";
+  document.getElementById("who").innerHTML = views + (S.student && S.view === "student"
+    ? `<span>${esc(S.student)} <a href="#" onclick="switchStudent();return false;">Not you?</a></span>` : "");
+}
+function switchStudent() { store("mastery_student", ""); S.student = null; setWho(); showLogin(); }
+function applyState(res) { S.idx = res.objective; S.path = res.path; S.focus = (res.focusList || []).length > 0; S.streak = res.streak; S.goal = res.goal || 3; }
+
+function showLogin() {
+  app.innerHTML = `<div class="card">
+    <h2>Sign in</h2>
+    <p class="note">Use the same name every time so your progress is saved.</p>
+    <label for="fn">First name</label><input type="text" id="fn" autocomplete="given-name">
+    <label for="ln">Last name</label><input type="text" id="ln" autocomplete="family-name">
+    <div style="margin-top:14px"><button id="go">Start</button></div>
+    <p class="note" id="err"></p></div>`;
+  const go = () => {
+    const f = document.getElementById("fn").value.trim(), l = document.getElementById("ln").value.trim();
+    if (!f || !l) { document.getElementById("err").textContent = "Please type your first and last name."; return; }
+    S.student = `${f} ${l}`.replace(/\s+/g, " ");
+    store("mastery_student", S.student); setWho(); start();
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("ln").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+}
+
+function showLocked() {
+  app.innerHTML = `<div class="card center">
+    <h2>In-class practice is closed</h2>
+    <p>This practice only opens during class. Wait for your teacher to open it.</p>
+    <button onclick="start()">Check again</button></div>`;
+}
+function showError(msg) {
+  app.innerHTML = `<div class="card center"><h2>Something went wrong</h2><p>${esc(msg)}</p>
+    <button onclick="start()">Try again</button></div>`;
+}
+
+async function start() {
+  if (!S.student) return showLogin();
+  app.innerHTML = `<div class="card">Loading…</div>`;
+  try {
+    if (/class$/.test(CONFIG.TRACK)) {
+      const st = await api({ action: "status" });
+      if (!st.inClassOpen) return showLocked();
+    }
+    const pr = await api({ action: "progress", student: S.student, track: CONFIG.TRACK, total: TOTAL, objTitle: TITLES[0] });
+    if (!pr.ok) return showError(pr.error || "Could not load your progress.");
+    applyState(pr);
+    nextProblem();
+  } catch (e) { showError("Check your internet connection."); }
+}
+
+function nextProblem() {
+  if (S.idx >= TOTAL) return showDone();
+  S.prob = OBJECTIVES[S.idx].gen(); S.answered = false; S.active = 0; S.lastInput = Date.now();
+  render();
+  const inp = document.getElementById("ans"); if (inp) inp.focus();
+}
+
+function objectiveList() {
+  const done = Math.min(S.path, TOTAL), pct = Math.round(100 * done / TOTAL);
+  return `<div class="card"><details><summary>All objectives (${done} of ${TOTAL} mastered)</summary>
+    <ol class="objs">${OBJECTIVES.map((o, i) => {
+      const cls = i === S.idx ? "now" : i < S.path ? "done" : "locked";
+      return `<li class="${cls}">${cls === "done" ? "✓ " : cls === "locked" ? "🔒 " : "▶ "}${esc(o.title)}</li>`; }).join("")}</ol>
+    </details><div class="bar"><div style="width:${pct}%"></div></div></div>`;
+}
+
+function streakDots(n) {
+  let d = ""; for (let i = 0; i < S.goal; i++) d += `<span class="dot ${i < n ? "on" : ""}"></span>`;
+  return `<div class="streak">${d}<span>${n} of ${S.goal} in a row</span></div>`;
+}
+
+function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.focus }) {
+  const pr = S.prob;
+  app.innerHTML = `
+    ${S.demo && !CONFIG.TEACHER_DEMO ? `<div class="demo">Demo mode: progress is saved on this device only until the sheet link is added.</div>` : ""}
+    <div class="card">
+      <span class="badge">Objective ${head.idx + 1} of ${TOTAL}</span>
+      ${head.focus ? `<span class="badge focus">🎯 Focus from your teacher</span>` : ""}
+      <h2>${esc(TITLES[head.idx])}</h2>
+      ${streakDots(head.streak)}
+      <p class="note">Get ${S.goal} right in a row on the first try to move on.</p>
+    </div>
+    <div class="card">
+      <div class="prompt">${pr.prompt}</div>
+      ${pr.svg || ""}
+      ${pr.format ? `<p class="note">${pr.format}</p>` : ""}
+      ${pr.type === "choice" ? `<div class="choices">${pr.choices.map((c, i) => `<button class="choice ${S.answered ? (c === pr.answer ? "right" : c === S.lastGiven ? "wrong" : "") : ""}" data-i="${i}" ${S.answered ? "disabled" : ""}>${c}</button>`).join("")}</div>
+        ${S.answered ? `<div class="row"><button id="next">Next problem →</button></div>` : ""}`
+      : `<div class="row">
+        <input type="text" id="ans" inputmode="text" autocomplete="off" placeholder="Your answer" ${S.answered ? "disabled" : ""}>
+        ${S.answered ? `<button id="next">Next problem →</button>` : `<button id="sub">Check</button>`}
+      </div>`}
+      <div id="fb">${feedback}</div>
+    </div>
+    ${objectiveList()}`;
+  const inp = document.getElementById("ans");
+  if (S.answered) {
+    if (inp) inp.value = S.lastGiven;
+    document.getElementById("next").onclick = nextProblem;
+    document.getElementById("next").focus();
+  } else if (pr.type === "choice") {
+    app.querySelectorAll("button.choice").forEach(btn => btn.onclick = () => submit(pr.choices[btn.dataset.i]));
+  } else {
+    document.getElementById("sub").onclick = () => submit();
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  }
+}
+
+async function submit(choice) {
+  if (S.busy || S.answered) return;
+  const given = choice !== undefined ? choice : document.getElementById("ans").value.trim();
+  if (!given) return;
+  S.busy = true; app.querySelectorAll("#sub, button.choice").forEach(b => b.disabled = true);
+  const correct = isCorrect(S.prob, given);
+  const tmp = document.createElement("div"); tmp.innerHTML = S.prob.prompt;
+  const before = { idx: S.idx, streak: S.streak, focus: S.focus };
+  const body = { action: "attempt", student: S.student, track: CONFIG.TRACK, objIndex: S.idx,
+    objTitle: TITLES[S.idx], total: TOTAL, titles: TITLES, problem: tmp.textContent, given,
+    correctAnswer: S.prob.answerText, correct, device: deviceId(), seconds: S.active };
+  let res;
+  try { res = await api(null, body); }
+  catch (e) { S.busy = false; app.querySelectorAll("#sub, button.choice").forEach(b => b.disabled = false);
+              document.getElementById("fb").innerHTML = `<div class="fb bad">Couldn't save — check your connection and press Check again.</div>`; return; }
+  S.busy = false;
+  if (res.closed) return showLocked();
+  if (!res.ok) return showError(res.error || "Could not save your answer.");
+  S.answered = true; S.lastGiven = given;
+  applyState(res);
+  const nextUp = S.idx < TOTAL ? `<div class="sol">Next up: ${esc(TITLES[S.idx])}${S.focus ? " (focus from your teacher)" : ""}</div>` : "";
+  let fb, head;
+  if (res.resync) {
+    fb = `<div class="fb ${correct ? "good" : "bad"}"><b>${correct ? "Correct!" : "Not quite."}</b> Your teacher changed what you're working on.${nextUp}</div>`;
+    head = { ...before, streak: 0 };
+  } else if (correct && res.mastered) {
+    fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[before.idx])}”.</b>${nextUp}</div>`;
+    head = { ...before, streak: S.goal };
+  } else if (correct) {
+    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.</div>`;
+    head = { ...before, streak: S.streak };
+  } else {
+    fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
+          <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
+    head = { ...before, streak: 0 };
+  }
+  render(fb, head);
+}
+
+function showDone() {
+  app.innerHTML = `<div class="card center"><h2>🏆 All objectives mastered!</h2>
+    <p>Great work, ${esc(S.student)}. Let your teacher know you finished.</p></div>${objectiveList()}`;
+}
+
+/* ===================== TEACHER SHEET (demo only) ===================== */
+function showView(v) {
+  S.view = v; setWho();
+  if (v === "teacher") renderTeacher(); else start();
+}
+function fmt(t) { const d = new Date(t); return d.toLocaleDateString(undefined, { month: "numeric", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
+
+function renderTeacher() {
+  const db = SIM.load(), sum = SIM.summary(db), flag = Number(db.settings.flag) || 5;
+  const trackName = t => (/^alg-/.test(t) ? "Algebra " : "") + (/class$/.test(t) ? "In class" : "Homework");
+  app.innerHTML = `
+    <div class="demo">This is a stand-in for your Google Sheet so you can try it. Edits here work the same way as typing in the real sheet.</div>
+    <div class="card">
+      <h2>Mastery Settings</h2>
+      <label class="chk"><input type="checkbox" id="s_open" ${db.settings.open ? "checked" : ""}> In-class practice open</label>
+      <div class="row2"><span>Default streak goal</span><input type="number" min="1" max="10" id="s_goal" value="${db.settings.goal}"></div>
+      <div class="row2"><span>Flag after this many misses</span><input type="number" min="1" max="20" id="s_flag" value="${db.settings.flag}"></div>
+      <div class="row2"><span>Student page to show</span>
+        <select id="s_track"><option value="${CONFIG.PREFIX}homework" ${/homework$/.test(CONFIG.TRACK) ? "selected" : ""}>Homework</option>
+        <option value="${CONFIG.PREFIX}class" ${/class$/.test(CONFIG.TRACK) ? "selected" : ""}>In class</option></select></div>
+    </div>
+    <div class="card">
+      <h2>Mastery Summary</h2>
+      ${sum.map(s => `<div class="scard ${s.missCur >= flag ? "stuck" : ""}">
+        <div class="shead"><b>${esc(s.student)}</b><span class="note">${trackName(s.track)} · ${s.mastered} mastered</span></div>
+        <div>Working on: <b>${esc(s.cur)}</b>${s.focus ? ` <span class="badge focus">🎯 focus left: ${esc(s.focus)}</span>` : ""}</div>
+        <div class="${s.missCur >= flag ? "flagtxt" : ""}">Misses on current: <b>${s.missCur}</b>${s.missCur >= flag ? " — stuck" : ""}</div>
+        <div class="note">Tried ${s.tried} · first-try ${s.pct || "—"}${s.tough ? ` · toughest: ${esc(s.tough)}` : ""}</div></div>`).join("") || `<p class="note">No students yet.</p>`}
+      <p class="note">Red = stuck (at least ${flag} misses on the current objective).</p>
+    </div>
+    <div class="card">
+      <h2>Mastery Progress</h2>
+      <p class="note">Edit the blue boxes. Focus example: <b>4, 6</b> = only objectives 4 then 6, then back to normal.</p>
+      <table class="prog"><tr><th>Student</th><th>Obj #</th><th>Goal</th><th>Focus</th></tr>
+      ${db.progress.map((r, i) => { const st = SIM.state(r, db); return `<tr><td class="wrap"><b>${esc(r.student)}</b><br><span class="note">${trackName(r.track)} <br>now #${st.objective >= TOTAL ? "done" : st.objective + 1} · streak ${st.streak}</span></td>
+        <td><input class="cell" data-i="${i}" data-f="obj" type="number" inputmode="numeric" min="1" max="${TOTAL}" value="${r.obj}"></td>
+        <td><input class="cell" data-i="${i}" data-f="goal" type="number" inputmode="numeric" min="1" max="10" placeholder="${db.settings.goal}" value="${r.goal}"></td>
+        <td><input class="cell wide" data-i="${i}" data-f="focus" type="text" placeholder="4, 6" value="${esc(r.focus)}"></td></tr>`; }).join("")}</table>
+      <details style="margin-top:10px"><summary>Objective numbers</summary><ol class="objs">${TITLES.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>
+    </div>
+    <div class="card">
+      <h2>Mastery Log <span class="note">(latest 12)</span></h2>
+      ${db.log.slice(-12).reverse().map(l => `<div class="lrow ${l.correct ? "ok" : "no"}"><span>${l.correct ? "✓" : "✗"} <b>${esc(l.student)}</b> · ${esc(l.objective)}</span>
+        <span class="note">${esc(l.problem)} — answered ${esc(l.given)}${l.correct ? "" : ` (answer ${esc(l.answer)})`} · ${l.seconds}s · ${fmt(l.time)}</span></div>`).join("")}
+      <p class="note">The real sheet keeps every answer, with green and red cells.</p>
+    </div>
+    <div class="center"><button class="secondary" id="reset">Reset demo</button></div>`;
+  document.getElementById("s_open").onchange = e => { db.settings.open = e.target.checked; SIM.save(); };
+  document.getElementById("s_goal").onchange = e => { db.settings.goal = Number(e.target.value) || 3; SIM.save(); renderTeacher(); };
+  document.getElementById("s_flag").onchange = e => { db.settings.flag = Number(e.target.value) || 5; SIM.save(); renderTeacher(); };
+  document.getElementById("s_track").onchange = e => { CONFIG.TRACK = e.target.value; };
+  app.querySelectorAll("input.cell").forEach(inp => inp.onchange = () => {
+    const r = db.progress[inp.dataset.i], f = inp.dataset.f, v = inp.value.trim();
+    r[f] = f === "obj" ? Math.min(TOTAL, Math.max(1, Number(v) || 1)) : f === "goal" ? (v ? Number(v) : "") : v;
+    SIM.save(); renderTeacher();
+  });
+  document.getElementById("reset").onclick = () => { SIM.reset(); renderTeacher(); };
+}
+
+/* ===================== GO ===================== */
+S.student = store("mastery_student") || null;
+setWho();
+if (S.student) start(); else showLogin();
+</script>
+</body>
+</html>
