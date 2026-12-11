@@ -21,6 +21,7 @@ h1{margin:6px 0 0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 .title{font-weight:700;font-size:1.2rem}
 .desc{color:var(--muted);font-size:.93rem;margin-top:2px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ch{font-size:1.25rem;margin:26px 0 10px;color:var(--accent)}
 .kind{flex-basis:100%;font-weight:700;font-size:.9rem;color:var(--muted);margin-bottom:-4px}
 .btn{flex:1;min-width:150px;text-align:center;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px;border:2px solid var(--accent)}
 .btn.hw{background:var(--accent);color:#fff}
@@ -45,23 +46,261 @@ h1{margin:6px 0 0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 // ---------- TEACHER: add modules here ----------
 // Each module has a homework page and an in-class page (in-class only opens when B1 is checked in Mastery Settings).
 var MODULES = [
-  { icon: "5-1", title: "5-1 Perpendicular and Angle Bisectors", desc: "Perpendicular and angle bisector theorems, equations of bisectors.",
-    homework: "g5-1-apps-homework.html", inclass: "g5-1-apps-class.html", phomework: "g5-1-proofs-homework.html", pinclass: "g5-1-proofs-class.html" },
-  { icon: "5-2", title: "5-2 Bisectors in Triangles", desc: "Circumcenter and incenter.",
-    homework: "g5-2-apps-homework.html", inclass: "g5-2-apps-class.html", phomework: "g5-2-proofs-homework.html", pinclass: "g5-2-proofs-class.html" },
-  { icon: "5-3", title: "5-3 Medians and Altitudes", desc: "Centroid and orthocenter.",
-    homework: "g5-3-apps-homework.html", inclass: "g5-3-apps-class.html", phomework: "g5-3-proofs-homework.html", pinclass: "g5-3-proofs-class.html" },
-  { icon: "5-4", title: "5-4 Inequalities in One Triangle", desc: "Sides and angles, the Triangle Inequality, exterior angles.",
-    homework: "g5-4-apps-homework.html", inclass: "g5-4-apps-class.html", phomework: "g5-4-proofs-homework.html", pinclass: "g5-4-proofs-class.html" },
-  { icon: "5-5", title: "5-5 Inequalities in Two Triangles", desc: "The Hinge Theorem and its converse.",
-    homework: "g5-5-apps-homework.html", inclass: "g5-5-apps-class.html", phomework: "g5-5-proofs-homework.html", pinclass: "g5-5-proofs-class.html" },
-  { icon: "\u2797", title: "Algebra for Geometry", desc: "Integers, fractions, equations, proportions, slope, lines, radicals, factoring, and quadratics. 12 skills.",
-    homework: "algebra-homework.html", inclass: "algebra-inclass.html" }
+{
+"heading": "Chapter 2: Parallel and Perpendicular Lines"
+},
+{
+"icon": "2-1",
+"title": "2-1 Parallel Lines",
+"desc": "",
+"homework": "g2-1-apps-homework.html",
+"inclass": "g2-1-apps-class.html",
+"phomework": "g2-1-proofs-homework.html",
+"pinclass": "g2-1-proofs-class.html"
+},
+{
+"icon": "2-2",
+"title": "2-2 Proving Lines Parallel",
+"desc": "",
+"homework": "g2-2-apps-homework.html",
+"inclass": "g2-2-apps-class.html",
+"phomework": "g2-2-proofs-homework.html",
+"pinclass": "g2-2-proofs-class.html"
+},
+{
+"icon": "2-3",
+"title": "2-3 Parallel Lines and Triangle Angle Sums",
+"desc": "",
+"homework": "g2-3-apps-homework.html",
+"inclass": "g2-3-apps-class.html",
+"phomework": "g2-3-proofs-homework.html",
+"pinclass": "g2-3-proofs-class.html"
+},
+{
+"icon": "2-4",
+"title": "2-4 Slopes of Parallel and Perpendicular Lines",
+"desc": "",
+"homework": "g2-4-apps-homework.html",
+"inclass": "g2-4-apps-class.html",
+"phomework": "g2-4-proofs-homework.html",
+"pinclass": "g2-4-proofs-class.html"
+},
+{
+"heading": "Chapter 3: Transformations"
+},
+{
+"icon": "3-1",
+"title": "3-1 Reflections",
+"desc": "",
+"homework": "g3-1-apps-homework.html",
+"inclass": "g3-1-apps-class.html"
+},
+{
+"icon": "3-2",
+"title": "3-2 Translations",
+"desc": "",
+"homework": "g3-2-apps-homework.html",
+"inclass": "g3-2-apps-class.html"
+},
+{
+"icon": "3-3",
+"title": "3-3 Rotations",
+"desc": "",
+"homework": "g3-3-apps-homework.html",
+"inclass": "g3-3-apps-class.html"
+},
+{
+"icon": "3-4",
+"title": "3-4 Classification of Rigid Motions",
+"desc": "",
+"homework": "g3-4-apps-homework.html",
+"inclass": "g3-4-apps-class.html"
+},
+{
+"icon": "3-5",
+"title": "3-5 Symmetry",
+"desc": "",
+"homework": "g3-5-apps-homework.html",
+"inclass": "g3-5-apps-class.html"
+},
+{
+"heading": "Chapter 4: Triangle Congruence"
+},
+{
+"icon": "4-1",
+"title": "4-1 Congruence",
+"desc": "",
+"homework": "g4-1-apps-homework.html",
+"inclass": "g4-1-apps-class.html",
+"phomework": "g4-1-proofs-homework.html",
+"pinclass": "g4-1-proofs-class.html"
+},
+{
+"icon": "4-2",
+"title": "4-2 Isosceles and Equilateral Triangles",
+"desc": "",
+"homework": "g4-2-apps-homework.html",
+"inclass": "g4-2-apps-class.html",
+"phomework": "g4-2-proofs-homework.html",
+"pinclass": "g4-2-proofs-class.html"
+},
+{
+"icon": "4-3",
+"title": "4-3 Proving and Applying SAS and SSS",
+"desc": "",
+"homework": "g4-3-apps-homework.html",
+"inclass": "g4-3-apps-class.html",
+"phomework": "g4-3-proofs-homework.html",
+"pinclass": "g4-3-proofs-class.html"
+},
+{
+"icon": "4-4",
+"title": "4-4 Proving and Applying ASA and AAS",
+"desc": "",
+"homework": "g4-4-apps-homework.html",
+"inclass": "g4-4-apps-class.html",
+"phomework": "g4-4-proofs-homework.html",
+"pinclass": "g4-4-proofs-class.html"
+},
+{
+"icon": "4-5",
+"title": "4-5 Congruence in Right Triangles",
+"desc": "",
+"homework": "g4-5-apps-homework.html",
+"inclass": "g4-5-apps-class.html",
+"phomework": "g4-5-proofs-homework.html",
+"pinclass": "g4-5-proofs-class.html"
+},
+{
+"icon": "4-6",
+"title": "4-6 Congruence in Overlapping Triangles",
+"desc": "",
+"homework": "g4-6-apps-homework.html",
+"inclass": "g4-6-apps-class.html",
+"phomework": "g4-6-proofs-homework.html",
+"pinclass": "g4-6-proofs-class.html"
+},
+{
+"heading": "Chapter 5: Relationships in Triangles"
+},
+{
+"icon": "5-1",
+"title": "5-1 Perpendicular and Angle Bisectors",
+"desc": "",
+"homework": "g5-1-apps-homework.html",
+"inclass": "g5-1-apps-class.html",
+"phomework": "g5-1-proofs-homework.html",
+"pinclass": "g5-1-proofs-class.html"
+},
+{
+"icon": "5-2",
+"title": "5-2 Bisectors in Triangles",
+"desc": "",
+"homework": "g5-2-apps-homework.html",
+"inclass": "g5-2-apps-class.html",
+"phomework": "g5-2-proofs-homework.html",
+"pinclass": "g5-2-proofs-class.html"
+},
+{
+"icon": "5-3",
+"title": "5-3 Medians and Altitudes",
+"desc": "",
+"homework": "g5-3-apps-homework.html",
+"inclass": "g5-3-apps-class.html",
+"phomework": "g5-3-proofs-homework.html",
+"pinclass": "g5-3-proofs-class.html"
+},
+{
+"icon": "5-4",
+"title": "5-4 Inequalities in One Triangle",
+"desc": "",
+"homework": "g5-4-apps-homework.html",
+"inclass": "g5-4-apps-class.html",
+"phomework": "g5-4-proofs-homework.html",
+"pinclass": "g5-4-proofs-class.html"
+},
+{
+"icon": "5-5",
+"title": "5-5 Inequalities in Two Triangles",
+"desc": "",
+"homework": "g5-5-apps-homework.html",
+"inclass": "g5-5-apps-class.html",
+"phomework": "g5-5-proofs-homework.html",
+"pinclass": "g5-5-proofs-class.html"
+},
+{
+"heading": "Chapter 6: Quadrilaterals and Other Polygons"
+},
+{
+"icon": "6-1",
+"title": "6-1 The Polygon Angle-Sum Theorems",
+"desc": "",
+"homework": "g6-1-apps-homework.html",
+"inclass": "g6-1-apps-class.html",
+"phomework": "g6-1-proofs-homework.html",
+"pinclass": "g6-1-proofs-class.html"
+},
+{
+"icon": "6-2",
+"title": "6-2 Kites and Trapezoids",
+"desc": "",
+"homework": "g6-2-apps-homework.html",
+"inclass": "g6-2-apps-class.html",
+"phomework": "g6-2-proofs-homework.html",
+"pinclass": "g6-2-proofs-class.html"
+},
+{
+"icon": "6-3",
+"title": "6-3 Properties of Parallelograms",
+"desc": "",
+"homework": "g6-3-apps-homework.html",
+"inclass": "g6-3-apps-class.html",
+"phomework": "g6-3-proofs-homework.html",
+"pinclass": "g6-3-proofs-class.html"
+},
+{
+"icon": "6-4",
+"title": "6-4 Proving a Quadrilateral Is a Parallelogram",
+"desc": "",
+"homework": "g6-4-apps-homework.html",
+"inclass": "g6-4-apps-class.html",
+"phomework": "g6-4-proofs-homework.html",
+"pinclass": "g6-4-proofs-class.html"
+},
+{
+"icon": "6-5",
+"title": "6-5 Properties of Special Parallelograms",
+"desc": "",
+"homework": "g6-5-apps-homework.html",
+"inclass": "g6-5-apps-class.html",
+"phomework": "g6-5-proofs-homework.html",
+"pinclass": "g6-5-proofs-class.html"
+},
+{
+"icon": "6-6",
+"title": "6-6 Conditions of Special Parallelograms",
+"desc": "",
+"homework": "g6-6-apps-homework.html",
+"inclass": "g6-6-apps-class.html",
+"phomework": "g6-6-proofs-homework.html",
+"pinclass": "g6-6-proofs-class.html"
+},
+{
+"heading": "Algebra Review"
+},
+{
+"icon": "➗",
+"title": "Algebra for Geometry",
+"desc": "Integers, fractions, equations, proportions, slope, lines, radicals, factoring, and quadratics. 12 skills.",
+"homework": "algebra-homework.html",
+"inclass": "algebra-inclass.html"
+}
 ];
 // ------------------------------------------------
 (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   document.getElementById("list").innerHTML = MODULES.map(function (m) {
+    if (m.heading) return '<h2 class="ch">' + esc(m.heading) + '</h2>';
     return '<div class="card" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
       '</div><div class="desc">' + esc(m.desc) + '</div></div></div><div class="btns">' +
       (m.phomework ? '<span class="kind">Applications</span>' : '') +

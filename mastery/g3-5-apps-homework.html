@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometry 3-5 Applications — Homework</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#d9dde7;
+          --accent:#2f5bea; --good:#12804a; --goodbg:#e7f6ee; --bad:#b42318; --badbg:#fdecea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:var(--bg); color:var(--ink); font-size:18px; line-height:1.45; }
+  header { background:var(--accent); color:#fff; padding:14px 18px; display:flex;
+           justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header .who { font-size:15px; opacity:.95; }
+  header .who a { color:#fff; margin-left:8px; }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .badge { display:inline-block; font-size:13px; font-weight:600; padding:3px 10px; border-radius:99px;
+           background:#eef2ff; color:var(--accent); margin-bottom:6px; }
+  h2 { font-size:20px; margin:4px 0 10px; }
+  .streak { display:flex; gap:8px; align-items:center; margin:6px 0 2px; font-size:15px; color:var(--muted); }
+  .dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--accent); }
+  .dot.on { background:var(--accent); }
+  .prompt { font-size:20px; margin:4px 0 12px; }
+  .note { font-size:14px; color:var(--muted); }
+  svg.fig { display:block; width:100%; max-width:320px; height:auto; margin:6px auto 12px; color:var(--ink); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:160px; font-size:20px; padding:12px; border:2px solid var(--line); border-radius:10px; }
+  input[type=text]:focus { outline:none; border-color:var(--accent); }
+  button { font-size:18px; font-weight:600; padding:12px 20px; border-radius:10px; border:0;
+           background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#eef2ff; color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  .fb { border-radius:12px; padding:14px; margin-top:14px; }
+  .fb.good { background:var(--goodbg); color:var(--good); }
+  .fb.bad { background:var(--badbg); color:var(--bad); }
+  .fb .sol { color:var(--ink); margin-top:8px; font-size:17px; }
+  .fb .sol div { margin:3px 0; }
+  details summary { cursor:pointer; font-weight:600; }
+  ol.objs { padding-left:22px; margin:10px 0 0; }
+  ol.objs li { margin:4px 0; }
+  ol.objs li.done { color:var(--good); }
+  ol.objs li.now { font-weight:700; }
+  ol.objs li.locked { color:var(--muted); }
+  .bar { height:10px; background:#e4e7ef; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar > div { height:100%; background:var(--good); }
+  .center { text-align:center; }
+  .demo { background:#fff7e0; border:1px solid #f0d58c; color:#7a5a00; font-size:14px; padding:8px 12px; border-radius:10px; margin-bottom:12px; }
+  label { display:block; font-size:15px; color:var(--muted); margin:10px 0 4px; }
+  .badge.focus { background:#fff1e0; color:#b35c00; margin-left:6px; }
+  .views button { font-size:14px; padding:6px 10px; margin-right:6px; background:rgba(255,255,255,.2); }
+  .views button.on { background:#fff; color:var(--accent); }
+  header .who { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; font-size:14px; min-width:100%; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; white-space:nowrap; vertical-align:top; }
+  th { background:#e8eefc; }
+  td.prob { white-space:normal; min-width:220px; }
+  td.ok { background:#d9f2e3; } td.no { background:#f9d6d5; } td.flag { background:#f9d6d5; font-weight:700; }
+  input.cell { width:64px; font-size:15px; padding:4px 6px; border:1px solid #9db4f5; background:#eef3ff; border-radius:6px; }
+  input.cell.wide { width:100px; }
+  .row2 { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:8px 0; font-size:16px; }
+  .row2 input, .row2 select { width:90px; font-size:16px; padding:6px; }
+  .scard { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; font-size:15px; }
+  .scard.stuck { border-color:#e8a39d; background:#fff6f5; }
+  .shead { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .flagtxt { color:var(--bad); }
+  table.prog { width:100%; } table.prog td.wrap { white-space:normal; }
+  table.prog th, table.prog td { padding:6px 4px; }
+  input.cell { width:52px; min-width:0; flex:none; font-size:16px; }
+  table.prog td.wrap { min-width:130px; }
+  input.cell.wide { width:72px; }
+  .lrow { display:flex; flex-direction:column; padding:8px 10px; border-radius:8px; margin:6px 0; font-size:15px; }
+  .lrow.ok { background:#eef9f2; } .lrow.no { background:#fdf0ef; }
+  .choices { display:grid; gap:10px; }
+  button.choice { text-align:left; background:#fff; color:var(--ink); border:2px solid var(--line); font-weight:500; }
+  button.choice:not(:disabled):hover { border-color:var(--accent); }
+  button.choice.right { border-color:var(--good); background:var(--goodbg); color:var(--good); font-weight:700; }
+  button.choice.wrong { border-color:var(--bad); background:var(--badbg); color:var(--bad); }
+  button.choice:disabled { opacity:1; }
+  button.small { font-size:14px; padding:6px 12px; margin-bottom:8px; }
+  .badge.done { background:var(--goodbg); color:var(--good); margin-left:6px; }
+  button.topic { display:flex; width:100%; align-items:center; gap:12px; text-align:left; background:#fff; color:var(--ink);
+                 border:1px solid var(--line); border-radius:12px; padding:12px; margin:8px 0; font-weight:400; font-size:17px; }
+  button.topic:hover { border-color:var(--accent); }
+  button.topic.mastered { background:#f3fbf6; border-color:#bfe5cd; }
+  .tnum { flex:none; width:34px; height:34px; border-radius:50%; background:#eef2ff; color:var(--accent); display:grid; place-items:center; font-weight:700; }
+  .mastered .tnum { background:var(--good); color:#fff; }
+  .tbody { flex:1; display:flex; flex-direction:column; }
+  .tbody .note { font-size:14px; }
+  .sugg { color:#b35c00; font-weight:600; }
+  .go { color:var(--accent); font-size:22px; font-weight:700; }
+  .fields { display:grid; gap:10px; margin-bottom:10px; }
+  label.fld { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:17px; margin:0; }
+  label.fld span { flex:none; min-width:120px; font-weight:600; }
+  label.fld input { flex:1 1 auto; min-width:0; width:100%; }
+  svg.plane { max-width:420px; touch-action:manipulation; cursor:crosshair; }
+  .gp { background:#f6f8fc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:17px; }
+  .gp div { margin:3px 0; }
+  table.ptable { width:100%; border-collapse:collapse; table-layout:fixed; }
+  table.ptable th, table.ptable td { border:1px solid var(--line); padding:4px; vertical-align:top; white-space:normal; font-size:15px; }
+  table.ptable th:first-child, table.ptable td.pn { width:26px; text-align:center; color:var(--muted); }
+  table.ptable th:nth-child(2) { width:56%; }
+  table.ptable textarea { overflow:hidden; min-height:38px; }
+  table.ptable textarea, table.ptable input { width:100%; min-width:0; font-size:16px; padding:6px; border:1px solid var(--line); border-radius:6px; font-family:inherit; resize:vertical; }
+  table.ptable.model td { font-size:15px; }
+  .syms { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  button.sym { padding:6px 12px; font-size:18px; background:#eef2ff; color:var(--accent); min-width:44px; }
+  pre.pp { white-space:pre-wrap; font-family:inherit; font-size:14px; background:#f6f8fc; padding:8px; border-radius:8px; margin:6px 0; }
+  .tgrade { margin-top:6px; padding:6px 8px; border-radius:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .tgrade.claude { background:#efe7fb; } .tgrade.teach { background:#fff2cc; }
+  .tgrade input { font-size:15px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; min-width:0; }
+  .okt { color:var(--good); }
+  .row2 label.chk { flex:none; }
+  label.chk input { width:auto; margin:0; }
+  label.chk { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:16px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./" style="color:#fff;text-decoration:none;font-weight:600;font-size:15px;width:100%">‹ Mastery Practice</a>
+  <h1>Geometry 3-5 Applications — Homework</h1>
+  <div class="who" id="who"></div>
+</header>
+<main id="app"><div class="card">Loading…</div></main>
+
+<script>
+/* ===================== SETTINGS ===================== */
+const CONFIG = {
+  TRACK: "g3-5-homework",        // track name in the sheet; ends in "class" for the in-class page
+  PREFIX: "g3-5-",      // "" for Chapter 5, "alg-" for Algebra for Geometry
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbybuc6vIWuVdgMJGryr3Qj7RMw9ekpVRBk4sWIF-UlWn0lVo74tdxTmo7a-r8Kzw69R/exec",            // paste your Apps Script web app URL between the quotes
+  BOOK: "geometry",         // which class sheet: "geometry" or "algebra"
+  TEACHER_DEMO: false  // true only on the demo page
+};
+
+/* ===================== HELPERS ===================== */
+const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = open practice
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[R(0, arr.length - 1)];
+const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
+const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const r1 = n => Math.round(n * 10) / 10;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ----- simple diagrams (not drawn to scale) ----- */
+function triSVG(a, b, c) {
+  return `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true">
+    <polygon points="40,170 260,170 130,35" fill="none" stroke="currentColor" stroke-width="3"/>
+    <text x="18" y="190" font-size="16">A</text><text x="266" y="190" font-size="16">B</text><text x="124" y="27" font-size="16">C</text>
+    <text x="66" y="162" font-size="17" font-weight="700">${a}</text>
+    <text x="232" y="162" font-size="17" font-weight="700" text-anchor="end">${b}</text>
+    <text x="${c.length > 3 ? 112 : 120}" y="72" font-size="17" font-weight="700">${c}</text>
+    <text x="150" y="198" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text></svg>`;
+}
+function extSVG(a, b, ext) {
+  return `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true">
+    <polygon points="30,165 195,165 105,40" fill="none" stroke="currentColor" stroke-width="3"/>
+    <line x1="195" y1="165" x2="290" y2="165" stroke="currentColor" stroke-width="3"/>
+    <path d="M225,165 A30,30 0 0 0 178,141" fill="none" stroke="#2f5bea" stroke-width="2"/>
+    <text x="12" y="185" font-size="16">A</text><text x="100" y="32" font-size="16">B</text><text x="190" y="185" font-size="16">C</text><text x="280" y="185" font-size="16">D</text>
+    <text x="52" y="158" font-size="17" font-weight="700">${a}</text>
+    <text x="96" y="78" font-size="17" font-weight="700">${b}</text>
+    <text x="222" y="150" font-size="17" font-weight="700" fill="#2f5bea">${ext}</text>
+    <text x="150" y="198" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text></svg>`;
+}
+function rightSVG(a, b, c) {
+  return `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true">
+    <polygon points="60,165 260,165 60,40" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M60,148 L77,148 L77,165" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="30" y="108" font-size="18" font-weight="700" text-anchor="middle">${a}</text>
+    <text x="160" y="190" font-size="18" font-weight="700" text-anchor="middle">${b}</text>
+    <text x="172" y="92" font-size="18" font-weight="700">${c}</text></svg>`;
+}
+
+/* ----- four-quadrant coordinate plane, −8..8 (used for graphs and click-to-plot) ----- */
+const PL = { R: 8, u: 20, M: 22 }; PL.VB = 2 * PL.M + 2 * PL.R * PL.u;
+const PX = x => PL.M + (x + PL.R) * PL.u, PY = y => PL.M + (PL.R - y) * PL.u;
+let planeSeq = 0;
+function planeSVG({ lines = [], points = [], polys = [], id = "" } = {}) {
+  const { R, u, VB } = PL, cid = "clip" + (++planeSeq);
+  let g = `<defs><clipPath id="${cid}"><rect x="${PX(-R)}" y="${PY(R)}" width="${2 * R * u}" height="${2 * R * u}"/></clipPath></defs>`;
+  for (let i = -R; i <= R; i++) g += `<line x1="${PX(i)}" y1="${PY(-R)}" x2="${PX(i)}" y2="${PY(R)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/><line x1="${PX(-R)}" y1="${PY(i)}" x2="${PX(R)}" y2="${PY(i)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/>`;
+  g += `<line x1="${PX(-R)}" y1="${PY(0)}" x2="${PX(R)}" y2="${PY(0)}" stroke="currentColor" stroke-width="1.8"/><line x1="${PX(0)}" y1="${PY(-R)}" x2="${PX(0)}" y2="${PY(R)}" stroke="currentColor" stroke-width="1.8"/>`;
+  for (let i = -R + 2; i < R; i += 2) if (i) g += `<text x="${PX(i)}" y="${PY(0) + 14}" font-size="10" text-anchor="middle" fill="#667085">${i}</text><text x="${PX(0) - 4}" y="${PY(i) + 4}" font-size="10" text-anchor="end" fill="#667085">${i}</text>`;
+  g += `<text x="${PX(R) + 6}" y="${PY(0) + 4}" font-size="12">x</text><text x="${PX(0) + 4}" y="${PY(R) - 6}" font-size="12">y</text>`;
+  lines.forEach(L => {
+    const y = x => (L.n * x) / L.d + L.b;
+    g += `<line clip-path="url(#${cid})" x1="${PX(-R - 2)}" y1="${PY(y(-R - 2))}" x2="${PX(R + 2)}" y2="${PY(y(R + 2))}" stroke="${L.color || "#2f5bea"}" stroke-width="3" ${L.dash ? 'stroke-dasharray="8 6"' : ""}/>`;
+  });
+  polys.forEach(Q => { g += `<polygon points="${Q.pts.map(p => `${PX(p[0])},${PY(p[1])}`).join(" ")}" fill="${Q.fill || "rgba(47,91,234,.10)"}" stroke="${Q.color || "#2f5bea"}" stroke-width="2.5" ${Q.dash ? 'stroke-dasharray="7 5"' : ""}/>`; });
+  points.forEach(P => {
+    g += `<circle cx="${PX(P.x)}" cy="${PY(P.y)}" r="${P.r || 5.5}" fill="${P.color || "#2f5bea"}" stroke="#fff" stroke-width="1.5"/>`;
+    if (P.label) g += `<text x="${PX(P.x) + 8}" y="${PY(P.y) - 8}" font-size="13" font-weight="700" fill="${P.color || "#2f5bea"}">${P.label}</text>`;
+  });
+  return `<svg class="fig plane" ${id ? `id="${id}"` : ""} viewBox="0 0 ${VB} ${VB}" aria-hidden="true">${g}</svg>`;
+}
+const coord = (x, y) => `(${ng(x)}, ${ng(y)})`;
+
+/* ===================== MATH + DRAWING HELPERS ===================== */
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+function frac(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? `${n}` : `${n}/${d}`; }
+const neg = s => String(s).replace(/^-/, "−");
+const ng = n => neg(String(n));
+const cx = n => (n === 1 ? "x" : n === -1 ? "−x" : `${neg(n)}x`);
+const minusX = (v, name = "x") => (v === 0 ? name : v > 0 ? `${name} − ${v}` : `${name} + ${-v}`);
+function simplifyRoot(n) { let out = 1, inside = n; for (let k = 2; k * k <= inside; k++) while (inside % (k * k) === 0) { inside /= k * k; out *= k; } return { out, inside }; }
+function rootText(n) {
+  const { out, inside } = simplifyRoot(n);
+  if (inside === 1) return `${out}`;
+  return out === 1 ? `√${n}` : `√${n} = ${out}√${inside}`;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function noRepeat(bank, memo) {   // pick from a bank, avoiding the last few picks
+  const free = bank.map((_, i) => i).filter(i => !memo.includes(i));
+  const i = pick(free.length ? free : bank.map((_, i) => i));
+  memo.push(i); if (memo.length > Math.min(4, bank.length - 1)) memo.shift();
+  return bank[i];
+}
+
+/* Line through (mx, my) with slope n/d, as text: slope-intercept and point-slope */
+function slopeText(n, d) { const f = frac(n, d); if (f === "1") return ""; if (f === "-1") return "−"; return f.includes("/") ? `${neg(f).replace(/^−/, "−(").replace(/^(\d)/, "($1")})` : neg(f); }
+function lineSI(n, d, mx, my) {
+  if (d < 0) { n = -n; d = -d; }
+  const bn = my * d - n * mx;
+  const b = bn === 0 ? "" : ` ${bn > 0 ? "+" : "−"} ${frac(Math.abs(bn), d)}`;
+  return `y = ${slopeText(n, d)}x${b}`;
+}
+function linePS(n, d, mx, my) { return `${minusX(my, "y")} = ${slopeText(n, d) || "1"}(${minusX(mx)})`.replace("= 1(", "= ("); }
+
+/* ----- diagrams (not drawn to scale) ----- */
+const NOTE = `<text x="150" y="214" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text>`;
+function perpBisSVG(pa, pb) {
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <line x1="150" y1="18" x2="150" y2="190" stroke="#2f5bea" stroke-width="2.5"/>
+    <line x1="40" y1="160" x2="260" y2="160" stroke="currentColor" stroke-width="3"/>
+    <path d="M150,148 L162,148 L162,160" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="93" y1="153" x2="93" y2="167" stroke="currentColor" stroke-width="2"/><line x1="207" y1="153" x2="207" y2="167" stroke="currentColor" stroke-width="2"/>
+    <line x1="150" y1="55" x2="40" y2="160" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="150" y1="55" x2="260" y2="160" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+    <circle cx="150" cy="55" r="4" fill="currentColor"/><circle cx="40" cy="160" r="4" fill="currentColor"/><circle cx="260" cy="160" r="4" fill="currentColor"/>
+    <text x="158" y="48" font-size="16">P</text><text x="26" y="182" font-size="16">A</text><text x="262" y="182" font-size="16">B</text><text x="154" y="180" font-size="16">M</text>
+    <text x="86" y="100" font-size="16" font-weight="700" text-anchor="end">${pa}</text>
+    <text x="214" y="100" font-size="16" font-weight="700">${pb}</text>
+    ${NOTE}</svg>`;
+}
+function circSVG(pa, pb, pc, withD) {
+  const A = [45, 175], B = [255, 175], C = [120, 35], P = [150, 116];   // P is the circumcenter of this triangle
+  const lab = (Q, t, dx, dy) => t ? `<text x="${(P[0] + Q[0]) / 2 + dx}" y="${(P[1] + Q[1]) / 2 + dy}" font-size="15" font-weight="700" text-anchor="middle">${t}</text>` : "";
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <polygon points="${A} ${B} ${C}" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${[A, B, C].map(Q => `<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#2f5bea" stroke-width="2" stroke-dasharray="6 4"/>`).join("")}
+    ${withD ? `<line x1="150" y1="116" x2="150" y2="175" stroke="currentColor" stroke-width="2"/><path d="M150,163 L162,163 L162,175" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="97" y1="168" x2="97" y2="182" stroke="currentColor" stroke-width="2"/><line x1="203" y1="168" x2="203" y2="182" stroke="currentColor" stroke-width="2"/>
+      <text x="146" y="196" font-size="15">D</text>` : ""}
+    <circle cx="${P[0]}" cy="${P[1]}" r="4" fill="#2f5bea"/>
+    <text x="26" y="192" font-size="16">A</text><text x="262" y="192" font-size="16">B</text><text x="114" y="27" font-size="16">C</text><text x="160" y="112" font-size="16" fill="#2f5bea">P</text>
+    ${lab(A, pa, -6, -10)}${lab(B, pb, 10, -10)}${lab(C, pc, -22, 4)}
+    ${NOTE}</svg>`;
+}
+/* Coordinate grid, first quadrant 0..10, with labeled points; poly = draw closed shape */
+function gridSVG(pts, poly = true, mark = null) {
+  const u = 22, ox = 32, oy = 248, N = 10, X = x => ox + x * u, Y = y => oy - y * u;
+  let g = "";
+  for (let i = 0; i <= N; i++) g += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(N)}" stroke="#c9ced8" stroke-width="0.8"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(N)}" y2="${Y(i)}" stroke="#c9ced8" stroke-width="0.8"/>`;
+  const on = (x, y) => pts.some(p => p.x === x && p.y === y);
+  for (let i = 2; i <= N; i += 2) g += (on(i, 0) ? "" : `<text x="${X(i)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle">${i}</text>`) + (on(0, i) ? "" : `<text x="${X(0) - 6}" y="${Y(i) + 4}" font-size="11" text-anchor="end">${i}</text>`);
+  g += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(N) + 8}" y2="${Y(0)}" stroke="currentColor" stroke-width="1.6"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(N) - 8}" stroke="currentColor" stroke-width="1.6"/>
+        <text x="${X(N) + 12}" y="${Y(0) + 4}" font-size="12">x</text><text x="${X(0) - 4}" y="${Y(N) - 12}" font-size="12">y</text>`;
+  const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length, cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+  const path = pts.map(p => `${X(p.x)},${Y(p.y)}`).join(" ");
+  g += poly ? `<polygon points="${path}" fill="rgba(47,91,234,.08)" stroke="currentColor" stroke-width="2.5"/>` : `<polyline points="${path}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+  pts.forEach(p => {
+    let dx = p.x - cx, dy = p.y - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="currentColor"/>
+      <text x="${X(p.x) + dx * 14}" y="${Y(p.y) - dy * 14 + 5}" font-size="14" font-weight="700" text-anchor="middle">${p.label}</text>`;
+  });
+  if (mark) g += `<circle cx="${X(mark.x)}" cy="${Y(mark.y)}" r="4" fill="#2f5bea"/><text x="${X(mark.x) + 8}" y="${Y(mark.y) - 7}" font-size="14" font-weight="700" fill="#2f5bea">${mark.label}</text>`;
+  return `<svg class="fig" viewBox="0 0 280 270" aria-hidden="true">${g}</svg>`;
+}
+
+/* An acute triangle on the grid with a whole-number circumcenter, like the test:
+   one side horizontal (or vertical) so its perpendicular bisector is x = h (or y = k). */
+function circTriangle() {
+  for (let tries = 0; tries < 500; tries++) {
+    const h = R(2, 5), k = R(1, 4), r2 = h * h + k * k, cands = [];
+    for (let p = 0; p <= 10; p++) for (let q = 1; q <= 10; q++) {
+      if ((p - h) ** 2 + (q - k) ** 2 !== r2 || (p === 2 * h && q === 0)) continue;
+      const pts = [[0, 0], [2 * h, 0], [p, q]];
+      const acute = [0, 1, 2].every(i => { const [a, b, c] = [pts[i], pts[(i + 1) % 3], pts[(i + 2) % 3]];
+        return (b[0] - a[0]) * (c[0] - a[0]) + (b[1] - a[1]) * (c[1] - a[1]) > 0; });
+      if (acute && p !== h) cands.push([p, q]);
+    }
+    if (!cands.length) continue;
+    const [p, q] = pick(cands), tx = R(0, 10 - Math.max(2 * h, p)), ty = R(0, Math.max(0, 10 - q));
+    let A = [tx, ty], B = [tx + 2 * h, ty], C = [tx + p, ty + q], P = [tx + h, ty + k];
+    if (Math.random() < .3) { const sw = v => [v[1], v[0]]; A = sw(A); B = sw(B); C = sw(C); P = sw(P); }
+    return { A, B, C, P, r2 };
+  }
+}
+/* Equation of the perpendicular bisector of segment UV, with worked steps */
+function perpBisector(U, V, n1 = "A", n2 = "B") {
+  const mx = (U[0] + V[0]) / 2, my = (U[1] + V[1]) / 2, dx = V[0] - U[0], dy = V[1] - U[1];
+  const steps = [`Midpoint of ${n1}${n2} = ((${U[0]} + ${V[0]})/2, (${U[1]} + ${V[1]})/2) = (${mx}, ${my})`];
+  if (dy === 0) { steps.push(`${n1}${n2} is horizontal, so its perpendicular bisector is vertical: x = ${mx}`);
+    return { a: 1, b: 0, c: mx, text: `x = ${mx}`, steps, mx, my }; }
+  if (dx === 0) { steps.push(`${n1}${n2} is vertical, so its perpendicular bisector is horizontal: y = ${my}`);
+    return { a: 0, b: 1, c: my, text: `y = ${my}`, steps, mx, my }; }
+  steps.push(`Slope of ${n1}${n2} = ${neg(dy)}/${neg(dx)} = ${neg(frac(dy, dx))}`,
+             `Perpendicular slope = opposite reciprocal = ${neg(frac(-dx, dy))}`,
+             `${linePS(-dx, dy, mx, my)}  →  ${lineSI(-dx, dy, mx, my)}`);
+  return { a: dx, b: dy, c: dx * mx + dy * my, text: lineSI(-dx, dy, mx, my), alt: linePS(-dx, dy, mx, my), steps, mx, my };
+}
+const LINE_FMT = "Type an equation, like y = -1/3x + 10/3 or x = 4. Point-slope form works too.";
+const ROOT_FMT = "You can type a radical like √20 or 2√5 (or sqrt20), or a decimal to the hundredth.";
+
+/* ===================== CHAPTER 5 SHARED HELPERS (diagrams + small utilities) ===================== */
+const PLETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickLetters = n => shuffle(PLETTERS).slice(0, n);
+const T = (o, title) => ({ ...o, title });
+const rz5 = (a, b) => { let v; do { v = R(a, b); } while (v === 0); return v; };
+const NS = `<text x="150" y="214" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text>`;
+function foot([px, py], [ux, uy], [vx, vy]) {    // foot of the perpendicular from P to line UV
+  const dx = vx - ux, dy = vy - uy, t = ((px - ux) * dx + (py - uy) * dy) / (dx * dx + dy * dy);
+  return [ux + t * dx, uy + t * dy];
+}
+const mid2 = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+const lbl = (x, y, t, o = "") => `<text x="${x}" y="${y}" font-size="16" ${o}>${t}</text>`;
+const dot = ([x, y], c = "currentColor") => `<circle cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`;
+function rightMark(F, P, U, s = 10) {    // small square at F between directions to P and to U
+  const n = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  const a = n(F, P), b = n(F, U);
+  const p1 = [F[0] + a[0] * s, F[1] + a[1] * s], p2 = [p1[0] + b[0] * s, p1[1] + b[1] * s], p3 = [F[0] + b[0] * s, F[1] + b[1] * s];
+  return `<path d="M${p1} L${p2} L${p3}" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+}
+/* angle with bisector, P on the bisector, PD ⊥ BA and PE ⊥ BC */
+function angBisSVG(pd, pe, angA = "", angC = "") {
+  const B = [30, 110], A = [280, 25], C = [280, 195], P = [210, 110];
+  const D = foot(P, B, A), E = foot(P, B, C);
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <path d="M${A} L${B} L${C}" fill="none" stroke="currentColor" stroke-width="3"/>
+    <line x1="${B[0]}" y1="${B[1]}" x2="290" y2="110" stroke="#2f5bea" stroke-width="2"/>
+    <line x1="${P[0]}" y1="${P[1]}" x2="${D[0]}" y2="${D[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${P[0]}" y1="${P[1]}" x2="${E[0]}" y2="${E[1]}" stroke="currentColor" stroke-width="2"/>
+    ${rightMark(D, P, A)}${rightMark(E, P, C)}${dot(P, "#2f5bea")}
+    ${lbl(12, 115, "B")}${lbl(282, 22, "A")}${lbl(282, 214, "C")}${lbl(D[0] - 6, D[1] - 8, "D")}${lbl(E[0] - 6, E[1] + 20, "E")}${lbl(P[0] + 4, P[1] - 8, "P", 'fill="#2f5bea"')}
+    ${pd ? lbl((P[0] + D[0]) / 2 + 8, (P[1] + D[1]) / 2, pd, 'font-weight="700" font-size="15"') : ""}
+    ${pe ? lbl((P[0] + E[0]) / 2 + 8, (P[1] + E[1]) / 2 + 10, pe, 'font-weight="700" font-size="15"') : ""}
+    ${angA ? lbl(78, 96, angA, 'font-weight="700" font-size="13"') : ""}${angC ? lbl(78, 136, angC, 'font-weight="700" font-size="13"') : ""}
+    </svg>`;
+}
+/* triangle with incenter I and perpendiculars to the sides */
+function incSVG(labels = {}) {
+  const A = [40, 180], B = [270, 180], C = [125, 35];
+  const d = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]), a = d(B, C), b = d(A, C), c = d(A, B), s = a + b + c;
+  const I = [(a * A[0] + b * B[0] + c * C[0]) / s, (a * A[1] + b * B[1] + c * C[1]) / s];
+  const D = foot(I, A, B), E = foot(I, B, C), Fp = foot(I, A, C);
+  const seg = (Q, t, dx, dy) => `<line x1="${I[0]}" y1="${I[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#2f5bea" stroke-width="2"/>` +
+    (t ? lbl((I[0] + Q[0]) / 2 + dx, (I[1] + Q[1]) / 2 + dy, t, 'font-weight="700" font-size="14"') : "");
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <polygon points="${A} ${B} ${C}" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${labels.AI ? `<line x1="${A[0]}" y1="${A[1]}" x2="${I[0]}" y2="${I[1]}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>${lbl((A[0] + I[0]) / 2 - 18, (A[1] + I[1]) / 2 - 4, labels.AI, 'font-weight="700" font-size="14"')}` : ""}
+    ${seg(D, labels.ID, 6, 4)}${seg(E, labels.IE, 8, -2)}${seg(Fp, labels.IF, -30, 0)}
+    ${rightMark(D, I, B)}${rightMark(E, I, C)}${rightMark(Fp, I, C)}${dot(I, "#2f5bea")}
+    ${labels.AD ? lbl((A[0] + D[0]) / 2 - 8, 198, labels.AD, 'font-weight="700" font-size="14"') : ""}
+    ${lbl(24, 196, "A")}${lbl(274, 196, "B")}${lbl(119, 28, "C")}${lbl(D[0] - 5, 198, "D")}${lbl(E[0] + 6, E[1] - 2, "E")}${lbl(Fp[0] - 18, Fp[1], "F")}
+    ${lbl(I[0] + 6, I[1] - 6, "I", 'fill="#2f5bea"')}${NS}</svg>`;
+}
+/* triangle with the three medians and centroid G; labels on AG and GD (D = midpoint of BC) */
+function medianSVG(ag, gd) {
+  const A = [40, 180], B = [270, 180], C = [150, 35], D = mid2(B, C), E = mid2(A, C), Fm = mid2(A, B);
+  const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  const ln = (P, Q, w = 2, col = "#2f5bea") => `<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="${col}" stroke-width="${w}"/>`;
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <polygon points="${A} ${B} ${C}" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${ln(A, D, 2.5)}${ln(B, E, 1.2, "#98a2b3")}${ln(C, Fm, 1.2, "#98a2b3")}${dot(G, "#2f5bea")}${dot(D)}
+    ${lbl(24, 196, "A")}${lbl(274, 196, "B")}${lbl(144, 28, "C")}${lbl(D[0] + 6, D[1] - 2, "D")}${lbl(G[0] - 4, G[1] - 10, "G", 'fill="#2f5bea"')}
+    ${ag ? lbl((A[0] + G[0]) / 2 - 10, (A[1] + G[1]) / 2 - 8, ag, 'font-weight="700" font-size="14"') : ""}
+    ${gd ? lbl((G[0] + D[0]) / 2 - 6, (G[1] + D[1]) / 2 + 18, gd, 'font-weight="700" font-size="14"') : ""}${NS}</svg>`;
+}
+/* two triangles for the Hinge Theorem: angle at B and at E between sides of lengths s1, s2 */
+function hingeSVG(angB, angE, s1, s2, third1 = "", third2 = "", names = ["A", "B", "C", "D", "E", "F"]) {
+  const tri = (ox, deg, lab, nm, third) => {
+    const r = Math.max(25, Math.min(150, deg)) * Math.PI / 180, B = [ox + 62, 175], C = [ox + 167, 175], A = [ox + 62 + 75 * Math.cos(r), 175 - 75 * Math.sin(r)];
+    return `<polygon points="${A} ${B} ${C}" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="${A[0]}" y1="${A[1]}" x2="${C[0]}" y2="${C[1]}" stroke="#2f5bea" stroke-width="3"/>
+      ${lbl(A[0] - 6, A[1] - 8, nm[0])}${lbl(B[0] - 14, B[1] + 16, nm[1])}${lbl(C[0] + 4, C[1] + 16, nm[2])}
+      ${lbl(B[0] + 14, B[1] - 8, lab, 'font-size="13" font-weight="700"')}
+      ${lbl((A[0] + B[0]) / 2 - 22, (A[1] + B[1]) / 2, s1, 'font-size="13"')}${lbl((B[0] + C[0]) / 2 - 4, 196, s2, 'font-size="13"')}
+      ${third ? lbl((A[0] + C[0]) / 2 + 6, (A[1] + C[1]) / 2 - 4, third, 'font-size="13" font-weight="700" fill="#2f5bea"') : ""}`;
+  };
+  return `<svg class="fig" viewBox="0 0 370 215" aria-hidden="true" style="max-width:380px">${tri(0, angB.deg, angB.label, names.slice(0, 3), third1)}${tri(185, angE.deg, angE.label, names.slice(3), third2)}
+    <text x="185" y="212" font-size="11" text-anchor="middle" fill="#667085">not drawn to scale</text></svg>`;
+}
+/* generic labeled triangle (for side/angle inequalities) */
+function triLabels(names, sides = {}, angs = {}) {
+  const P = { [names[0]]: [40, 175], [names[1]]: [270, 175], [names[2]]: [120, 40] };
+  const [a, b, c] = names, side = (u, v, t, dx, dy) => t ? lbl((P[u][0] + P[v][0]) / 2 + dx, (P[u][1] + P[v][1]) / 2 + dy, t, 'font-weight="700" font-size="14"') : "";
+  return `<svg class="fig" viewBox="0 0 300 220" aria-hidden="true">
+    <polygon points="${P[a]} ${P[b]} ${P[c]}" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${lbl(22, 192, a)}${lbl(274, 192, b)}${lbl(114, 32, c)}
+    ${side(a, b, sides[a + b], -8, 20)}${side(b, c, sides[b + c], 10, -4)}${side(a, c, sides[a + c], -30, -4)}
+    ${angs[a] ? lbl(62, 168, angs[a], 'font-size="13" font-weight="700"') : ""}${angs[b] ? lbl(222, 168, angs[b], 'font-size="13" font-weight="700"') : ""}${angs[c] ? lbl(112, 70, angs[c], 'font-size="13" font-weight="700"') : ""}
+    ${NS}</svg>`;
+}
+/* ===================== GEOMETRY FIGURES for Chapters 2, 3, 4, 6 ===================== */
+/* Two parallel lines ℓ (top) and m (bottom) cut by a transversal t, with angles 1–8.
+   1 2 / 3 4 at the top crossing, 5 6 / 7 8 at the bottom. Angles 1,4,5,8 are acute in the picture; 2,3,6,7 are obtuse. */
+const PAR_GROUP = n => ([1, 4, 5, 8].includes(n) ? "A" : "B");
+function parFig(labels = {}, opts = {}) {
+  const T = [150, 60], Bm = [205, 150];             // intersections with ℓ (y=60) and m (y=150)
+  const off = { 1: [-30, -10], 2: [14, -10], 3: [-34, 22], 4: [10, 22] };
+  const at = (P, k, txt) => `<text x="${P[0] + off[k][0]}" y="${P[1] + off[k][1]}" font-size="15" font-weight="700" fill="#2f5bea">${txt}</text>`;
+  let g = `<line x1="20" y1="60" x2="300" y2="60" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="150" x2="300" y2="150" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="117" y1="6" x2="238" y2="204" stroke="currentColor" stroke-width="2"/>
+    <text x="304" y="64" font-size="15" font-style="italic">${opts.l || "ℓ"}</text><text x="304" y="154" font-size="15" font-style="italic">${opts.m || "m"}</text>
+    <text x="242" y="205" font-size="15" font-style="italic">t</text>`;
+  [1, 2, 3, 4].forEach(k => { g += at(T, k, labels[k] ?? k); g += at(Bm, k, labels[k + 4] ?? (k + 4)); });
+  if (opts.arrows) g += `<path d="M262,55 l8,5 l-8,5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M262,145 l8,5 l-8,5" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  return `<svg class="fig" viewBox="0 0 330 215" aria-hidden="true" style="max-width:360px">${g}</svg>`;
+}
+/* Quadrilaterals: vertices drawn as A, B, C, D (clockwise from top-left) and diagonal point E */
+const QUAD = {
+  parallelogram: { A: [80, 40], B: [280, 40], C: [230, 175], D: [30, 175] },
+  rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
+  rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
+  square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
+  kite: { A: [150, 18], B: [245, 80], C: [150, 198], D: [55, 80] },
+  trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
+};
+function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, names = "ABCD", e = "E", right = false } = {}) {
+  const P = QUAD[kind], keys = ["A", "B", "C", "D"], cen = [(P.A[0] + P.C[0]) / 2, (P.A[1] + P.C[1]) / 2];
+  const ctr = [keys.reduce((s, k) => s + P[k][0], 0) / 4, keys.reduce((s, k) => s + P[k][1], 0) / 4];
+  const E = kind === "kite" ? [150, 80] : kind === "trapezoid" ? [150, 40 + (175 - 40) * (110 / 360)] : cen;
+  const out = (Q, d = 16) => { const v = [Q[0] - ctr[0], Q[1] - ctr[1]], L = Math.hypot(...v) || 1; return [Q[0] + v[0] / L * d, Q[1] + v[1] / L * d + 5]; };
+  let g = `<polygon points="${keys.map(k => P[k]).join(" ")}" fill="none" stroke="currentColor" stroke-width="3"/>`;
+  if (diag) g += `<line x1="${P.A[0]}" y1="${P.A[1]}" x2="${P.C[0]}" y2="${P.C[1]}" stroke="#2f5bea" stroke-width="2"/><line x1="${P.B[0]}" y1="${P.B[1]}" x2="${P.D[0]}" y2="${P.D[1]}" stroke="#2f5bea" stroke-width="2"/>
+    <text x="${E[0] + 8}" y="${E[1] - 6}" font-size="15" fill="#2f5bea">${e}</text>`;
+  if (right) g += `<path d="M${P.A[0]},${P.A[1] + 12} h12 v-12" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+  keys.forEach((k, i) => { const o = out(P[k]); g += `<text x="${o[0] - 5}" y="${o[1]}" font-size="16">${names[i]}</text>`; });
+  Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 18);
+    g += `<text x="${o[0]}" y="${o[1]}" font-size="14" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(angs).forEach(([k, t]) => { const Q = P[k], v = [ctr[0] - Q[0], ctr[1] - Q[1]], L = Math.hypot(...v);
+    g += `<text x="${Q[0] + v[0] / L * 30}" y="${Q[1] + v[1] / L * 30 + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
+    g += `<text x="${m[0] + 6}" y="${m[1] - 4}" font-size="13" font-weight="700" fill="#2f5bea">${t}</text>`; });
+  return `<svg class="fig" viewBox="0 0 300 215" aria-hidden="true">${g}</svg>`;
+}
+/* Proof figures (letters A–F, relabeled per version) */
+const FIG = {
+  bowtie: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><line x1="40" y1="40" x2="260" y2="170" stroke="currentColor" stroke-width="2.5"/><line x1="40" y1="170" x2="260" y2="40" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="40" y1="40" x2="40" y2="170" stroke="currentColor" stroke-width="2.5"/><line x1="260" y1="40" x2="260" y2="170" stroke="currentColor" stroke-width="2.5"/>
+    <text x="22" y="38" font-size="16">A</text><text x="22" y="182" font-size="16">B</text><text x="266" y="182" font-size="16">C</text><text x="266" y="38" font-size="16">D</text><text x="145" y="92" font-size="16">E</text></svg>`,
+  kiteTri: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="150,20 260,100 150,180 40,100" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="150" y1="20" x2="150" y2="180" stroke="#2f5bea" stroke-width="2"/>
+    <text x="144" y="14" font-size="16">A</text><text x="266" y="105" font-size="16">B</text><text x="144" y="196" font-size="16">C</text><text x="22" y="105" font-size="16">D</text></svg>`,
+  isoBis: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="150,20 260,175 40,175" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="150" y1="20" x2="150" y2="175" stroke="#2f5bea" stroke-width="2"/>
+    <text x="144" y="14" font-size="16">A</text><text x="264" y="192" font-size="16">B</text><text x="24" y="192" font-size="16">C</text><text x="144" y="194" font-size="16">D</text></svg>`,
+  overlap: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><line x1="40" y1="30" x2="270" y2="60" stroke="currentColor" stroke-width="2.5"/><line x1="40" y1="30" x2="230" y2="185" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="270" y1="60" x2="120" y2="95" stroke="#2f5bea" stroke-width="2"/><line x1="230" y1="185" x2="155" y2="45" stroke="#2f5bea" stroke-width="2"/>
+    <text x="22" y="30" font-size="16">A</text><text x="148" y="38" font-size="16">B</text><text x="276" y="64" font-size="16">C</text><text x="102" y="108" font-size="16">D</text><text x="236" y="196" font-size="16">E</text></svg>`,
+  shareBase: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="50,40 60,175 240,175 250,40" fill="none" stroke="currentColor" stroke-width="0"/>
+    <line x1="60" y1="175" x2="240" y2="175" stroke="currentColor" stroke-width="2.5"/><line x1="60" y1="175" x2="60" y2="40" stroke="currentColor" stroke-width="2.5"/><line x1="240" y1="175" x2="240" y2="40" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="60" y1="40" x2="240" y2="175" stroke="#2f5bea" stroke-width="2"/><line x1="240" y1="40" x2="60" y2="175" stroke="#2f5bea" stroke-width="2"/>
+    <path d="M60,163 h12 v12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M240,163 h-12 v12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="42" y="40" font-size="16">A</text><text x="42" y="192" font-size="16">B</text><text x="246" y="192" font-size="16">C</text><text x="246" y="40" font-size="16">D</text></svg>`,
+  triPar: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="40,170 260,170 140,50" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="20" y1="50" x2="290" y2="50" stroke="#2f5bea" stroke-width="2"/>
+    <text x="22" y="190" font-size="16">A</text><text x="134" y="40" font-size="16">B</text><text x="264" y="190" font-size="16">C</text>
+    <text x="100" y="68" font-size="14" font-weight="700" fill="#2f5bea">1</text><text x="134" y="78" font-size="14" font-weight="700" fill="#2f5bea">2</text><text x="164" y="68" font-size="14" font-weight="700" fill="#2f5bea">3</text>
+    <text x="278" y="44" font-size="14" font-style="italic">ℓ</text></svg>`,
+  quadDiag: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="80,35 280,35 230,170 30,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="80" y1="35" x2="230" y2="170" stroke="#2f5bea" stroke-width="2"/><line x1="280" y1="35" x2="30" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="68" y="28" font-size="16">A</text><text x="282" y="28" font-size="16">B</text><text x="234" y="188" font-size="16">C</text><text x="18" y="188" font-size="16">D</text><text x="148" y="92" font-size="16">E</text></svg>`,
+  quadOne: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="80,35 280,35 230,170 30,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="80" y1="35" x2="230" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="68" y="28" font-size="16">A</text><text x="282" y="28" font-size="16">B</text><text x="234" y="188" font-size="16">C</text><text x="18" y="188" font-size="16">D</text></svg>`,
+  quadBD: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="80,35 280,35 230,170 30,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="280" y1="35" x2="30" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="68" y="28" font-size="16">A</text><text x="282" y="28" font-size="16">B</text><text x="234" y="188" font-size="16">C</text><text x="18" y="188" font-size="16">D</text></svg>`,
+  quadSum: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="60,40 250,25 270,175 40,160" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="60" y1="40" x2="270" y2="175" stroke="#2f5bea" stroke-width="2"/>
+    <text x="44" y="36" font-size="16">A</text><text x="256" y="22" font-size="16">B</text><text x="276" y="190" font-size="16">C</text><text x="24" y="176" font-size="16">D</text></svg>`,
+  trapIso: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="95,40 205,40 275,170 25,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="95" y1="40" x2="275" y2="170" stroke="#2f5bea" stroke-width="2"/><line x1="205" y1="40" x2="25" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="82" y="32" font-size="16">A</text><text x="208" y="32" font-size="16">D</text><text x="278" y="188" font-size="16">C</text><text x="12" y="188" font-size="16">B</text></svg>`,
+  rhombusDiag: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="150,15 270,100 150,185 30,100" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="150" y1="15" x2="150" y2="185" stroke="#2f5bea" stroke-width="2"/><line x1="30" y1="100" x2="270" y2="100" stroke="#2f5bea" stroke-width="2"/>
+    <text x="144" y="11" font-size="16">A</text><text x="276" y="105" font-size="16">B</text><text x="144" y="199" font-size="16">C</text><text x="12" y="105" font-size="16">D</text><text x="156" y="94" font-size="16">E</text></svg>`,
+  coordPlane: ""
+};
+/* Coordinate figure on the −8..8 plane for slope proofs */
+function coordFig(pts, closed = true) {
+  const lines = []; const P = pts.map(p => ({ x: p[0], y: p[1], label: p[2], color: "#14213d" }));
+  let svg = planeSVG({ points: P });
+  const path = pts.map(p => `${PX(p[0])},${PY(p[1])}`).join(" ");
+  return svg.replace("</svg>", `<polygon points="${path}" fill="none" stroke="#2f5bea" stroke-width="2.5" ${closed ? "" : 'style="display:none"'}/></svg>`);
+}
+/* ===================== LEARNING OBJECTIVES — CHAPTER 5: CIRCUMCENTER =====================
+   Each objective has a title and a gen() function that returns a new random problem:
+   { prompt, svg?, answer, type? ("number" | "pair" | "line" | "choice"), choices?, tol?, answerText, solution: [lines], format? } */
+const VOCAB_MEMO = [];
+const CH5 = [
+  { title: "5.1 Perpendicular Bisector Theorem", gen() {
+      let a, b, c, x, val;
+      do { x = R(2, 9); a = R(2, 7); c = R(2, 7); b = R(-6, 12); val = a * x + b; } while (a === c || val < 6 || val > 60);
+      const d = val - c * x, findLen = Math.random() < .5;
+      return { prompt: `Line PM is the perpendicular bisector of <u>AB</u>. PA = ${term(a, b)} and PB = ${term(c, d)}. ${findLen ? "Find PA." : "Find x."}`,
+        svg: perpBisSVG(term(a, b), term(c, d)), answer: findLen ? val : x, answerText: findLen ? `PA = ${val}` : `x = ${x}`,
+        solution: ["P is on the perpendicular bisector of AB, so PA = PB (Perpendicular Bisector Theorem).",
+          `${term(a, b)} = ${term(c, d)}`, `${cx(a - c)} = ${neg(d - b)}`, `x = ${x}`, ...(findLen ? [`PA = ${a}(${x}) ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${val}`] : [])] };
+  }},
+  { title: "5.2 Circumcenter vocabulary & properties", gen() {
+      const q = noRepeat([
+        ["The circumcenter of a triangle is the point where the three ___ meet.", "perpendicular bisectors of the sides", ["angle bisectors", "medians", "altitudes"], "The circumcenter is the point of concurrency of the perpendicular bisectors."],
+        ["The circumcenter is the same distance from the triangle's three ___.", "vertices", ["sides", "midpoints of the sides", "angle bisectors"], "Every point on a perpendicular bisector is equidistant from the endpoints, so the circumcenter is equidistant from all three vertices."],
+        ["If point P is on the perpendicular bisector of <u>AB</u>, then ___.", "PA = PB", ["P is the midpoint of AB", "P is on segment AB", "PA ⊥ PB"], "Perpendicular Bisector Theorem: a point on the perpendicular bisector is equidistant from the segment's endpoints."],
+        ["PA = PB. By the Converse of the Perpendicular Bisector Theorem, ___.", "P is on the perpendicular bisector of AB", ["P is the midpoint of AB", "P is the circumcenter", "△PAB is a right triangle"], "If a point is equidistant from A and B, it lies on the perpendicular bisector of AB."],
+        ["The circle that passes through all three vertices of a triangle is centered at the ___.", "circumcenter", ["incenter", "centroid", "orthocenter"], "The circumcenter is the center of the circumscribed circle (circumcircle)."],
+        ["The circumcenter of an obtuse triangle is located ___ the triangle.", "outside", ["inside", "on a side of", "at a vertex of"], "Acute: inside. Right: on the hypotenuse (its midpoint). Obtuse: outside."],
+        ["The circumcenter of a right triangle is located ___.", "at the midpoint of the hypotenuse", ["at the right-angle vertex", "inside the triangle", "outside the triangle"], "In a right triangle, the circumcenter is the midpoint of the hypotenuse."],
+        ["P is the circumcenter of △ABC. Which must be true?", "PA = PB = PC", ["P is equidistant from the sides", "AP bisects ∠A", "P is ⅔ of the way along each median"], "The circumcenter is equidistant from the vertices. (Equidistant from the sides is the incenter.)"],
+        ["To find the circumcenter on a coordinate plane, you find where ___ intersect.", "two perpendicular bisectors", ["two medians", "two angle bisectors", "two sides"], "Two perpendicular bisectors are enough; the third one passes through the same point."]
+      ], VOCAB_MEMO);
+      return { type: "choice", prompt: q[0], choices: shuffle([q[1], ...q[2]]), answer: q[1], answerText: q[1], solution: [q[3]] };
+  }},
+  { title: "5.3 Circumcenter is equidistant from the vertices", gen() {
+      const kind = R(0, 2);
+      if (kind === 2) {        // perpendicular bisector cuts a side in half
+        let a, b, c, x, half;
+        do { x = R(2, 8); a = R(2, 6); c = R(2, 6); b = R(-5, 10); half = a * x + b; } while (a === c || half < 3 || half > 30);
+        const d = half - c * x;
+        return { prompt: `P is the circumcenter of △ABC, and <u>PD</u> ⊥ <u>AB</u>. AD = ${term(a, b)} and DB = ${term(c, d)}. Find AB.`,
+          svg: circSVG("", "", "", true), answer: 2 * half, answerText: `AB = ${2 * half}`,
+          solution: ["PD lies on the perpendicular bisector of AB, so D is the midpoint: AD = DB.",
+            `${term(a, b)} = ${term(c, d)}  →  ${cx(a - c)} = ${neg(d - b)}  →  x = ${x}`, `AD = ${half}, so AB = 2 · ${half} = ${2 * half}`] };
+      }
+      let a, b, c, x, r;
+      do { x = R(2, 9); a = R(2, 7); c = R(2, 7); b = R(-6, 12); r = a * x + b; } while (a === c || r < 6 || r > 50);
+      const d = r - c * x, [n1, n2, n3] = shuffle(["PA", "PB", "PC"]), askThird = kind === 1;
+      const labels = { PA: "", PB: "", PC: "" }; labels[n1] = term(a, b); labels[n2] = term(c, d);
+      return { prompt: `P is the circumcenter of △ABC. ${n1} = ${term(a, b)} and ${n2} = ${term(c, d)}. ${askThird ? `Find ${n3}.` : "Find x."}`,
+        svg: circSVG(labels.PA, labels.PB, labels.PC), answer: askThird ? r : x, answerText: askThird ? `${n3} = ${r}` : `x = ${x}`,
+        solution: ["The circumcenter is equidistant from the vertices: PA = PB = PC.",
+          `${term(a, b)} = ${term(c, d)}  →  ${cx(a - c)} = ${neg(d - b)}  →  x = ${x}`, ...(askThird ? [`${n1} = ${r}, so ${n3} = ${r}`] : [])] };
+  }},
+  { title: "5.4 Where is the circumcenter? (inside, on, outside)", gen() {
+      const choices = ["Inside the triangle", "On the triangle (midpoint of the hypotenuse)", "Outside the triangle"];
+      const kind = R(0, 2);
+      let prompt, ans, sol;
+      if (kind === 0) {        // angle measures
+        const t = R(0, 2); let A, B;
+        if (t === 0) { do { A = R(40, 85); B = R(40, 85); } while (180 - A - B >= 90 || 180 - A - B < 20); }
+        else if (t === 1) { A = 90; B = R(20, 70); }
+        else { A = R(95, 150); B = R(10, 170 - A); }
+        const angs = shuffle([A, B, 180 - A - B]);
+        prompt = `A triangle has angles of ${angs[0]}°, ${angs[1]}°, and ${angs[2]}°. Where is its circumcenter?`;
+        ans = choices[t]; sol = [`Largest angle: ${Math.max(...angs)}°.`, ["All angles are acute, so the circumcenter is inside.", "It has a right angle, so the circumcenter is the midpoint of the hypotenuse.", "It has an obtuse angle, so the circumcenter is outside."][t]];
+      } else if (kind === 1) { // side lengths
+        let s;
+        const t = R(0, 2);
+        if (t === 1) { const [x, y, z] = pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25]]); s = [x, y, z]; }
+        else { do { s = [R(3, 15), R(3, 15), R(3, 15)].sort((p, q) => p - q); }
+               while (s[0] + s[1] <= s[2] || (s[0] ** 2 + s[1] ** 2 === s[2] ** 2) || ((s[0] ** 2 + s[1] ** 2 > s[2] ** 2) !== (t === 0))); }
+        const [x, y, z] = s, lhs = x * x + y * y, rhs = z * z;
+        prompt = `A triangle has sides ${shuffle(s).join(", ")}. Where is its circumcenter?`;
+        ans = choices[t];
+        sol = ["Compare the longest side squared with the sum of the other two squared:", `${x}² + ${y}² = ${lhs},  ${z}² = ${rhs}`,
+          lhs > rhs ? `${lhs} > ${rhs} → acute → inside` : lhs === rhs ? `${lhs} = ${rhs} → right → midpoint of the hypotenuse` : `${lhs} < ${rhs} → obtuse → outside`];
+      } else {
+        const t = R(0, 2), names = [pick(["an acute", "an equilateral", "an acute isosceles"]), pick(["a right", "a right isosceles"]), pick(["an obtuse", "an obtuse isosceles"])];
+        prompt = `Where is the circumcenter of ${names[t]} triangle?`;
+        ans = choices[t]; sol = ["Acute → inside. Right → midpoint of the hypotenuse. Obtuse → outside."];
+      }
+      return { type: "choice", prompt, choices, answer: ans, answerText: ans, solution: sol };
+  }},
+  { title: "5.5 Perpendicular bisector of a horizontal or vertical side", gen() {
+      const horiz = Math.random() < .6, c0 = R(1, 9);
+      let u = R(0, 8), v; do { v = R(0, 10); } while (v === u || (u + v) % 2);
+      const [n1, n2] = pick([["A", "B"], ["A", "C"], ["B", "C"]]);
+      const U = horiz ? [u, c0] : [c0, u], V = horiz ? [v, c0] : [c0, v], L = perpBisector(U, V, n1, n2);
+      return { type: "line", prompt: `Write an equation of the perpendicular bisector of <u>${n1}${n2}</u> with ${n1}(${U}) and ${n2}(${V}).`.replace(/\((\d+),(\d+)\)/g, "($1, $2)"),
+        svg: gridSVG([{ x: U[0], y: U[1], label: n1 }, { x: V[0], y: V[1], label: n2 }], false), format: LINE_FMT,
+        answer: L, answerText: L.text, solution: L.steps };
+  }},
+  { title: "5.6 Perpendicular bisector of a slanted side", gen() {
+      let U, V;
+      do { U = [R(0, 10), R(0, 10)]; V = [U[0] + pick([-6, -4, -2, 2, 4, 6]), U[1] + pick([-6, -4, -2, 2, 4, 6])]; }
+      while (V[0] < 0 || V[0] > 10 || V[1] < 0 || V[1] > 10);
+      const [n1, n2] = pick([["A", "C"], ["B", "C"], ["A", "B"]]), L = perpBisector(U, V, n1, n2);
+      return { type: "line", prompt: `Write an equation of the perpendicular bisector of <u>${n1}${n2}</u> with ${n1}(${U[0]}, ${U[1]}) and ${n2}(${V[0]}, ${V[1]}).`,
+        svg: gridSVG([{ x: U[0], y: U[1], label: n1 }, { x: V[0], y: V[1], label: n2 }], false), format: LINE_FMT,
+        answer: L, answerText: `${L.text}  (or ${L.alt})`, solution: L.steps };
+  }},
+  { title: "5.7 Find the circumcenter on the coordinate plane", gen() {
+      const { A, B, C, P } = circTriangle();
+      const L1 = perpBisector(A, B, "A", "B"), L2 = perpBisector(A, C, "A", "C");
+      const sub = L1.b === 0 ? `Substitute x = ${P[0]} into the second equation → y = ${P[1]}` : `Substitute y = ${P[1]} into the second equation → x = ${P[0]}`;
+      return { type: "pair", prompt: `△ABC has vertices A(${A[0]}, ${A[1]}), B(${B[0]}, ${B[1]}), and C(${C[0]}, ${C[1]}). Find the coordinates of the circumcenter P.`,
+        svg: gridSVG([{ x: A[0], y: A[1], label: "A" }, { x: B[0], y: B[1], label: "B" }, { x: C[0], y: C[1], label: "C" }]),
+        format: "Type it like (4, 2)", answer: P, answerText: `(${P[0]}, ${P[1]})`,
+        solution: ["Perpendicular bisector of AB:", ...L1.steps.slice(1), "Perpendicular bisector of AC:", ...L2.steps, sub, `P = (${P[0]}, ${P[1]})`] };
+  }},
+  { title: "5.8 Show the circumcenter is equidistant (distance formula)", gen() {
+      const { A, B, C, P, r2 } = circTriangle(), V = { A, B, C }, name = pick(["A", "B", "C"]), Q = V[name];
+      const dx = Q[0] - P[0], dy = Q[1] - P[1];
+      return { prompt: `P(${P[0]}, ${P[1]}) is the circumcenter of △ABC with A(${A[0]}, ${A[1]}), B(${B[0]}, ${B[1]}), and C(${C[0]}, ${C[1]}). Find P${name}.`,
+        svg: gridSVG([{ x: A[0], y: A[1], label: "A" }, { x: B[0], y: B[1], label: "B" }, { x: C[0], y: C[1], label: "C" }], true, { x: P[0], y: P[1], label: "P" }),
+        format: ROOT_FMT, answer: Math.sqrt(r2), tol: 0.006, answerText: `P${name} = ${rootText(r2)}`,
+        solution: [`P${name} = √((${Q[0]} − ${p(P[0])})² + (${Q[1]} − ${p(P[1])})²)`, `= √(${p(dx)}² + ${p(dy)}²) = √(${dx * dx} + ${dy * dy}) = ${rootText(r2)}`,
+          `PA, PB, and PC all equal ${rootText(r2).split(" = ").pop()}, so P is equidistant from the vertices.`] };
+  }},
+  { title: "5.9 Circumcenter of a right triangle", gen() {
+      if (Math.random() < .5) {
+        const [a, b, c] = pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]]);
+        const half = c / 2, askD = Math.random() < .4;
+        return { prompt: `A right triangle has legs ${a} and ${b}. ${askD ? "Find the diameter of its circumscribed circle." : "Find the radius of its circumscribed circle (the distance from the circumcenter to each vertex)."}`,
+          svg: rightSVG(a, b, "?"), answer: askD ? c : half, answerText: `${askD ? c : half}`,
+          solution: ["The circumcenter of a right triangle is the midpoint of the hypotenuse.", `Hypotenuse = √(${a}² + ${b}²) = √${c * c} = ${c}`,
+            askD ? `The hypotenuse is a diameter: ${c}` : `Radius = half the hypotenuse = ${c} ÷ 2 = ${half}`] };
+      }
+      let A, B, C;
+      do { A = [R(0, 6), R(0, 6)]; B = [A[0] + pick([2, 4, 6, 8]), A[1]]; C = [A[0], A[1] + pick([2, 4, 6, 8])]; } while (B[0] > 10 || C[1] > 10);
+      const P = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
+      return { type: "pair", prompt: `Right triangle ABC has vertices A(${A[0]}, ${A[1]}), B(${B[0]}, ${B[1]}), and C(${C[0]}, ${C[1]}). Find the circumcenter.`,
+        svg: gridSVG([{ x: A[0], y: A[1], label: "A" }, { x: B[0], y: B[1], label: "B" }, { x: C[0], y: C[1], label: "C" }]),
+        format: "Type it like (4, 2)", answer: P, answerText: `(${P[0]}, ${P[1]})`,
+        solution: ["The right angle is at A, so BC is the hypotenuse.", "The circumcenter of a right triangle is the midpoint of the hypotenuse.",
+          `Midpoint of BC = ((${B[0]} + ${C[0]})/2, (${B[1]} + ${C[1]})/2) = (${P[0]}, ${P[1]})`] };
+  }}
+];
+
+/* ===================== CHAPTER 3 APPLICATIONS (no proofs) ===================== */
+const V34 = [], V35 = [];
+const pt = () => { let x, y; do { x = R(-6, 6); y = R(-6, 6); } while (x === 0 || y === 0 || x === y || x === -y); return [x, y]; };
+const cs = (x, y) => coord(x, y);
+const GRAY = "#98a2b3";
+function plotQ(prompt, P, img, solution, extra = {}) {
+  return { type: "plot", prompt, answer: img, answerText: cs(...img), solution,
+    base: { points: [{ x: P[0], y: P[1], label: extra.label || "P", color: GRAY }], lines: extra.lines || [], polys: extra.polys || [] } };
+}
+const REFL = {
+  "the x-axis": ([x, y]) => [x, -y], "the y-axis": ([x, y]) => [-x, y], "the line y = x": ([x, y]) => [y, x], "the line y = −x": ([x, y]) => [-y, -x]
+};
+const ROT = { 90: ([x, y]) => [-y, x], 180: ([x, y]) => [-x, -y], 270: ([x, y]) => [y, -x] };
+const ROT_RULE = { 90: "(x, y) → (−y, x)", 180: "(x, y) → (−x, −y)", 270: "(x, y) → (y, −x)" };
+
+const APPS = {
+"3-1": [
+  { title: "Reflect over the x-axis or y-axis", gen() {
+      const P = pt(), k = pick(["the x-axis", "the y-axis"]), I = REFL[k](P);
+      return plotQ(`Plot the image of P${cs(...P)} after a reflection over ${k}.`, P, I,
+        [k === "the x-axis" ? "Reflecting over the x-axis: (x, y) → (x, −y). Keep x, change the sign of y." : "Reflecting over the y-axis: (x, y) → (−x, y). Change the sign of x, keep y.", `${cs(...P)} → ${cs(...I)}`]);
+  }},
+  { title: "Reflect over y = x or y = −x", gen() {
+      const P = pt(), k = pick(["the line y = x", "the line y = −x"]), I = REFL[k](P);
+      return plotQ(`Plot the image of P${cs(...P)} after a reflection over ${k}.`, P, I,
+        [k === "the line y = x" ? "Reflecting over y = x: (x, y) → (y, x). Swap the coordinates." : "Reflecting over y = −x: (x, y) → (−y, −x). Swap and change both signs.", `${cs(...P)} → ${cs(...I)}`],
+        { lines: [{ n: k === "the line y = x" ? 1 : -1, d: 1, b: 0, color: "#c7a0f5", dash: true }] });
+  }},
+  { title: "Reflect over a vertical or horizontal line", gen() {
+      for (;;) {
+        const P = pt(), vert = Math.random() < .5, c = rz5(-4, 4), I = vert ? [2 * c - P[0], P[1]] : [P[0], 2 * c - P[1]];
+        if (Math.abs(I[0]) > 8 || Math.abs(I[1]) > 8 || (vert ? P[0] === c : P[1] === c)) continue;
+        const dist = vert ? Math.abs(P[0] - c) : Math.abs(P[1] - c);
+        return plotQ(`Plot the image of P${cs(...P)} after a reflection over the line ${vert ? "x" : "y"} = ${ng(c)}.`, P, I,
+          [`P is ${dist} unit${dist === 1 ? "" : "s"} ${vert ? (P[0] < c ? "left of" : "right of") : (P[1] < c ? "below" : "above")} the line ${vert ? "x" : "y"} = ${ng(c)}.`, `The image is the same distance on the other side: ${cs(...I)}.`],
+          { lines: vert ? [] : [{ n: 0, d: 1, b: c, color: "#c7a0f5", dash: true }] });
+      }
+  }},
+  { title: "Find the line of reflection", gen() {
+      const P = pt(), k = pick(Object.keys(REFL)), I = REFL[k](P);
+      return { type: "choice", prompt: `P${cs(...P)} is reflected to P′${cs(...I)}. What is the line of reflection?`, choices: shuffle(Object.keys(REFL)), answer: k, answerText: k,
+        solution: [{ "the x-axis": "x stayed the same and y changed sign → x-axis.", "the y-axis": "x changed sign and y stayed the same → y-axis.", "the line y = x": "The coordinates swapped → y = x.", "the line y = −x": "The coordinates swapped and both changed sign → y = −x." }[k]] };
+  }}
+],
+"3-2": [
+  { title: "Translate a point", gen() {
+      for (;;) { const P = pt(), a = rz5(-6, 6), b = rz5(-6, 6), I = [P[0] + a, P[1] + b]; if (Math.abs(I[0]) > 8 || Math.abs(I[1]) > 8) continue;
+        const rule = `(x, y) → (x ${a < 0 ? "−" : "+"} ${Math.abs(a)}, y ${b < 0 ? "−" : "+"} ${Math.abs(b)})`;
+        return plotQ(`Plot the image of P${cs(...P)} under the translation ${rule}.`, P, I, [`Move ${Math.abs(a)} ${a > 0 ? "right" : "left"} and ${Math.abs(b)} ${b > 0 ? "up" : "down"}.`, `(${ng(P[0])} ${a < 0 ? "−" : "+"} ${Math.abs(a)}, ${ng(P[1])} ${b < 0 ? "−" : "+"} ${Math.abs(b)}) = ${cs(...I)}`]); }
+  }},
+  { title: "Find the translation rule", gen() {
+      for (;;) { const P = pt(), a = rz5(-6, 6), b = rz5(-6, 6), I = [P[0] + a, P[1] + b]; if (Math.abs(I[0]) > 9 || Math.abs(I[1]) > 9) continue;
+        return { type: "fields", prompt: `A translation maps P${cs(...P)} to P′${cs(...I)}. Complete the rule  (x, y) → (x + a, y + b).`,
+          fields: [{ label: "a =", answer: a }, { label: "b =", answer: b }], answer: null, answerText: `a = ${ng(a)}, b = ${ng(b)}`,
+          solution: [`a = ${ng(I[0])} − ${neg(p(P[0]))} = ${ng(a)}`, `b = ${ng(I[1])} − ${neg(p(P[1]))} = ${ng(b)}`] }; }
+  }},
+  { title: "Find the preimage", gen() {
+      for (;;) { const I = pt(), a = rz5(-6, 6), b = rz5(-6, 6), P = [I[0] - a, I[1] - b]; if (Math.abs(P[0]) > 9 || Math.abs(P[1]) > 9) continue;
+        return { type: "pair", prompt: `The translation (x, y) → (x ${a < 0 ? "−" : "+"} ${Math.abs(a)}, y ${b < 0 ? "−" : "+"} ${Math.abs(b)}) maps P to P′${cs(...I)}. Find P.`, format: "Type it like (4, -2)",
+          answer: P, answerText: cs(...P), solution: ["Undo the translation: subtract a and b.", `(${ng(I[0])} ${a < 0 ? "+" : "−"} ${Math.abs(a)}, ${ng(I[1])} ${b < 0 ? "+" : "−"} ${Math.abs(b)}) = ${cs(...P)}`] }; }
+  }}
+],
+"3-3": [
+  { title: "Rotate a point about the origin", gen() {
+      const P = pt(), deg = pick([90, 180, 270]), I = ROT[deg](P);
+      return plotQ(`Plot the image of P${cs(...P)} after a ${deg}° counterclockwise rotation about the origin.`, P, I, [`${deg}° rotation: ${ROT_RULE[deg]}`, `${cs(...P)} → ${cs(...I)}`]);
+  }},
+  { title: "Identify the rotation", gen() {
+      const P = pt(), deg = pick([90, 180, 270]), I = ROT[deg](P), ch = ["90°", "180°", "270°"];
+      return { type: "choice", prompt: `P${cs(...P)} is rotated counterclockwise about the origin to P′${cs(...I)}. What is the angle of rotation?`, choices: ch, answer: `${deg}°`, answerText: `${deg}°`,
+        solution: [`Check the rules: 90° ${ROT_RULE[90]}, 180° ${ROT_RULE[180]}, 270° ${ROT_RULE[270]}.`, `${cs(...P)} → ${cs(...I)} matches ${deg}°.`] };
+  }},
+  { title: "Rotate a vertex of a triangle", gen() {
+      const tri = [pt(), pt(), pt()], deg = pick([90, 180, 270]), names = ["A", "B", "C"], k = R(0, 2), I = ROT[deg](tri[k]);
+      return { type: "pair", prompt: `△ABC has A${cs(...tri[0])}, B${cs(...tri[1])}, C${cs(...tri[2])}. It is rotated ${deg}° counterclockwise about the origin. Find ${names[k]}′.`, format: "Type it like (4, -2)",
+        answer: I, answerText: cs(...I), solution: [`${deg}° rotation: ${ROT_RULE[deg]}`, `${names[k]}${cs(...tri[k])} → ${names[k]}′${cs(...I)}`] };
+  }}
+],
+"3-4": [
+  { title: "Name the rigid motion", gen() {
+      const P = pt(), kind = pick(["Reflection", "Translation", "Rotation", "Glide reflection"]); let I, why;
+      if (kind === "Reflection") { const k = pick(Object.keys(REFL)); I = REFL[k](P); why = `This is a reflection over ${k}.`; }
+      else if (kind === "Rotation") { const d = pick([90, 180, 270]); I = ROT[d](P); why = `This is a ${d}° rotation: ${ROT_RULE[d]}.`; }
+      else if (kind === "Translation") { const a = rz5(-5, 5), b = rz5(-5, 5); I = [P[0] + a, P[1] + b]; why = `Every point moves ${ng(a)} in x and ${ng(b)} in y: a translation.`; }
+      else { const a = rz5(-5, 5); I = [P[0] + a, -P[1]]; why = `Reflect over the x-axis, then slide ${ng(a)} parallel to it: a glide reflection.`; }
+      const rule = kind === "Translation" ? `(x, y) → (x ${I[0] - P[0] < 0 ? "−" : "+"} ${Math.abs(I[0] - P[0])}, y ${I[1] - P[1] < 0 ? "−" : "+"} ${Math.abs(I[1] - P[1])})`
+        : kind === "Glide reflection" ? `(x, y) → (x ${I[0] - P[0] < 0 ? "−" : "+"} ${Math.abs(I[0] - P[0])}, −y)` : kind === "Rotation" ? Object.values(ROT_RULE).find(r => { const d = Object.keys(ROT_RULE).find(k => ROT_RULE[k] === r); return ROT[d](P).join() === I.join(); })
+        : { "the x-axis": "(x, y) → (x, −y)", "the y-axis": "(x, y) → (−x, y)", "the line y = x": "(x, y) → (y, x)", "the line y = −x": "(x, y) → (−y, −x)" }[Object.keys(REFL).find(k => REFL[k](P).join() === I.join())];
+      return { type: "choice", prompt: `Which rigid motion is  ${rule}?`, choices: ["Reflection", "Translation", "Rotation", "Glide reflection"], answer: kind, answerText: kind, solution: [why] };
+  }},
+  { title: "Compositions of rigid motions", gen() {
+      for (;;) { const P = pt(), k = pick(["the x-axis", "the y-axis"]), a = rz5(-4, 4), b = rz5(-4, 4), M = REFL[k](P), I = [M[0] + a, M[1] + b];
+        if (Math.abs(I[0]) > 8 || Math.abs(I[1]) > 8) continue;
+        const tr = `(x, y) → (x ${a < 0 ? "−" : "+"} ${Math.abs(a)}, y ${b < 0 ? "−" : "+"} ${Math.abs(b)})`;
+        return plotQ(`Reflect P${cs(...P)} over ${k}, then translate by ${tr}. Plot the final image.`, P, I, [`Reflect: ${cs(...P)} → ${cs(...M)}`, `Translate: ${cs(...M)} → ${cs(...I)}`]); }
+  }},
+  { title: "Rigid motion vocabulary", gen() {
+      return vocab([
+        ["A rigid motion preserves ___.", "distance and angle measure", ["only distance", "only orientation", "only area"], "Rigid motions keep lengths and angles the same."],
+        ["Which transformation is NOT a rigid motion?", "dilation", ["reflection", "rotation", "translation"], "A dilation changes size, so it is not rigid."],
+        ["A glide reflection is a reflection followed by a ___ parallel to the line of reflection.", "translation", ["rotation", "dilation", "second reflection"], "Glide reflection = reflect + slide along the line."],
+        ["A composition of two reflections over parallel lines is a ___.", "translation", ["rotation", "reflection", "glide reflection"], "Two reflections over parallel lines = translation."],
+        ["A composition of two reflections over intersecting lines is a ___.", "rotation", ["translation", "reflection", "glide reflection"], "Two reflections over intersecting lines = rotation about the intersection point."],
+        ["Every rigid motion is a translation, reflection, rotation, or ___.", "glide reflection", ["dilation", "stretch", "shear"], "Those four are the only kinds of rigid motions in the plane."]
+      ], V34);
+  }}
+],
+"3-5": [
+  { title: "Lines of symmetry", gen() {
+      const shapes = [["a square", 4], ["a rectangle (not a square)", 2], ["a rhombus (not a square)", 2], ["an isosceles trapezoid", 1], ["a kite", 1], ["a parallelogram (not a rectangle or rhombus)", 0],
+        ["an equilateral triangle", 3], ["an isosceles triangle (not equilateral)", 1], ["a scalene triangle", 0], ...[5, 6, 8, 10, 12].map(n => [`a regular ${n}-gon`, n])];
+      const [nm, k] = pick(shapes);
+      return { prompt: `How many lines of symmetry does ${nm} have?`, answer: k, answerText: `${k}`, solution: [k === 0 ? "No line folds it onto itself." : `${k} line${k > 1 ? "s" : ""} of symmetry.`, ...(/regular/.test(nm) ? ["A regular n-gon has n lines of symmetry."] : [])] };
+  }},
+  { title: "Rotational symmetry", gen() {
+      const n = pick([3, 4, 5, 6, 8, 9, 10, 12]), ask = Math.random() < .6;
+      return ask ? { prompt: `What is the smallest angle of rotational symmetry of a regular ${n}-gon?`, answer: 360 / n, answerText: `${360 / n}°`, solution: [`360 ÷ ${n} = ${360 / n}°`] }
+        : { prompt: `A regular ${n}-gon maps onto itself after how many rotations of ${360 / n}° (its order of rotational symmetry)?`, answer: n, answerText: `${n}`, solution: [`360 ÷ ${360 / n} = ${n}`] };
+  }},
+  { title: "Symmetry in letters", gen() {
+      const LINE = new Set("AHIMOTUVWXYBCDEK".split("")), ROT2 = new Set("HINOSXZ".split(""));
+      const kind = pick(["line", "rot"]), pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      const set = kind === "line" ? LINE : ROT2, right = pick([...set]), wrong = shuffle(pool.filter(c => !set.has(c))).slice(0, 3);
+      return { type: "choice", prompt: kind === "line" ? "Which letter has at least one line of symmetry?" : "Which letter has 180° rotational symmetry (looks the same upside down)?",
+        choices: shuffle([right, ...wrong]), answer: right, answerText: right, solution: [kind === "line" ? `${right} can be folded onto itself.` : `${right} looks the same after a 180° turn.`] };
+  }}
+]
+};
+const vocab = (bank, memo) => { const q = noRepeat(bank, memo); return { type: "choice", prompt: q[0], choices: shuffle([q[1], ...q[2]]), answer: q[1], answerText: q[1], solution: [q[3]] }; };
+
+const OBJECTIVES = APPS["3-5"];
+
+/* ===================== CHECKING ANSWERS ===================== */
+// Evaluates typed math: numbers, fractions, √ (or sqrt), ^, parentheses, x and y, implicit multiplication (2√5, 3x, 1/3x).
+function evalExpr(src, vars) {
+  let s = String(src).toLowerCase().replace(/[−–—]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/")
+    .replace(/sqrt/g, "√").replace(/°/g, "").replace(/\s+/g, "");
+  s = s.replace(/(\d*\.?\d+)\/(\d*\.?\d+)(?=[xy(√])/g, "($1/$2)");
+  let i = 0;
+  const fail = () => { throw new Error("bad"); };
+  function primary() {
+    const c = s[i];
+    if (c === "(") { i++; const v = expr(); if (s[i] !== ")") fail(); i++; return v; }
+    if (c === "√") { i++; return Math.sqrt(power()); }
+    if (c === "x" || c === "y") { i++; if (!vars || !(c in vars)) fail(); return vars[c]; }
+    const m = /^\d*\.?\d+/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return +m[0];
+  }
+  function power() { const b = primary(); if (s[i] === "^") { i++; return Math.pow(b, unary()); } return b; }
+  function unary() { if (s[i] === "-") { i++; return -unary(); } if (s[i] === "+") { i++; return unary(); } return power(); }
+  function term() {
+    let v = unary();
+    for (;;) { const c = s[i];
+      if (c === "*") { i++; v *= unary(); } else if (c === "/") { i++; v /= unary(); }
+      else if (c && /[\d.(xy√]/.test(c)) v *= power(); else return v; }
+  }
+  function expr() { let v = term(); for (;;) { if (s[i] === "+") { i++; v += term(); } else if (s[i] === "-") { i++; v -= term(); } else return v; } }
+  try { const v = expr(); return i === s.length ? v : NaN; } catch (e) { return NaN; }
+}
+function numbersIn(s) {
+  return (String(s).replace(/[−–—]/g, "-").match(/-?\d*\.?\d+/g) || []).map(Number);
+}
+function toNumber(s) {     // "PA = 2√5" → 4.472…; falls back to the last number typed
+  const part = String(s).split("=").pop();
+  const v = evalExpr(part.replace(/[a-wz]+/gi, m => (m.toLowerCase() === "sqrt" ? m : "")));
+  if (isFinite(v)) return v;
+  const n = numbersIn(s); return n.length ? n[n.length - 1] : NaN;
+}
+function lineMatches(given, L) {   // L: a·x + b·y = c
+  const parts = String(given).replace(/[−–—]/g, "-").split("=");
+  if (parts.length !== 2) return false;
+  const F = (x, y) => evalExpr(parts[0], { x, y }) - evalExpr(parts[1], { x, y });
+  const on = [-3, 1.5, 4].map(t => (L.b !== 0 ? [t, (L.c - L.a * t) / L.b] : [L.c / L.a, t]));
+  const off = Math.abs(F(on[0][0] + L.a, on[0][1] + L.b));
+  if (!(off > 1e-9)) return false;
+  return on.every(([x, y]) => Math.abs(F(x, y)) < 1e-7 * Math.max(1, off));
+}
+function isSimplestFraction(given) {      // "6/8" is not simplest; "3/4", "-3/4", "5" are
+  const m = String(given).split("=").pop().replace(/[−–—]/g, "-").match(/(\d+)\s*\/\s*(\d+)/);
+  if (!m) return !/\//.test(given);
+  return gcd(+m[1], +m[2]) === 1 && +m[2] !== 1;
+}
+function radicalMatches(given, ans) {     // ans {out, inside}: must be written as out√inside
+  const t = String(given).split("=").pop().replace(/\s+/g, "").replace(/sqrt/gi, "√").replace(/[()]/g, "").replace(/[−–—]/g, "-");
+  if (ans.inside === 1) return Math.abs(evalExpr(t) - ans.out) < 1e-9;
+  const m = t.match(/^(-?\d*)\*?√(\d+)$/);
+  if (!m) return false;
+  const out = m[1] === "" ? 1 : m[1] === "-" ? -1 : +m[1];
+  return out === ans.out && +m[2] === ans.inside;
+}
+function factorMatches(given, poly) {     // poly [a, b, c] = ax² + bx + c; answer must be a product
+  const t = String(given).replace(/[−–—]/g, "-").split("=").pop();
+  if (/[\^²]/.test(t) || !/\(/.test(t)) return false;
+  for (const m of t.matchAll(/\(([^()]+)\)/g)) {     // each factor like (2x + 6) must not have a common factor left
+    const f = x => evalExpr(m[1], { x }), b = f(0), a = f(1) - b;
+    if (Math.abs(f(2) - (2 * a + b)) < 1e-9 && Number.isInteger(a) && Number.isInteger(b) && gcd(a, b) > 1) return false;
+  }
+  return [-2.5, -1, 0.5, 1.7, 3.2].every(x => Math.abs(evalExpr(t, { x }) - (poly[0] * x * x + poly[1] * x + poly[2])) < 1e-7);
+}
+function setMatches(given, roots) {       // "x = 3, x = -5" or "3 or -5", any order
+  const parts = String(given).replace(/[−–—]/g, "-").split(/,|;|\bor\b|\band\b|±/).map(s => s.trim()).filter(Boolean);
+  let vals = parts.map(s => evalExpr(s.split("=").pop()));
+  if (/±/.test(given)) { const v = evalExpr(String(given).replace(/[−–—]/g, "-").split("±").pop()); vals = [v, -v]; }
+  if (vals.some(v => !isFinite(v)) || vals.length !== roots.length) return false;
+  const a = vals.slice().sort((p, q) => p - q), b = roots.slice().sort((p, q) => p - q);
+  return a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+}
+function simplifyMatches(given, ans) {   // ans {x, y, c}: equivalent AND fully simplified (no parentheses, one term of each kind)
+  const t = String(given).replace(/[−–—]/g, "-").replace(/\s+/g, "").toLowerCase();
+  if (!t || /[()=]/.test(t)) return false;
+  const terms = t.replace(/(?!^)-/g, "+-").split("+").filter(Boolean), count = {};
+  for (const term of terms) { const k = /x/.test(term) && /y/.test(term) ? "xy" : /x/.test(term) ? "x" : /y/.test(term) ? "y" : "c"; count[k] = (count[k] || 0) + 1; if (count[k] > 1) return false; }
+  return [[1.5, -2], [-3, 0.5], [2.25, 4], [0, 0]].every(([x, y]) => Math.abs(evalExpr(t, { x, y }) - (ans.x * x + ans.y * y + ans.c)) < 1e-7);
+}
+function fieldCorrect(f, v) {
+  if (f.type === "fraction") return Math.abs(toNumber(v) - f.answer) < 1e-9;
+  if (f.type === "simplest") return Math.abs(toNumber(v) - f.answer) < 1e-9 && isSimplestFraction(v);
+  return Math.abs(toNumber(v) - f.answer) <= (f.tol ?? 0.01);
+}
+function isCorrect(prob, given) {
+  if (prob.type === "choice") return given === prob.answer;
+  if (prob.type === "fields") { const v = String(given).split("|"); return prob.fields.every((f, i) => fieldCorrect(f, v[i] ?? "")); }
+  if (prob.type === "plot") { const n = numbersIn(given); return n.length === 2 && n[0] === prob.answer[0] && n[1] === prob.answer[1]; }
+  if (prob.type === "graphline") {
+    const n = numbersIn(given); if (n.length !== 4 || (n[0] === n[2] && n[1] === n[3])) return false;
+    const { n: rise, d, b } = prob.answer, on = (x, y) => d * y === rise * x + d * b;
+    return on(n[0], n[1]) && on(n[2], n[3]);
+  }
+  if (prob.type === "simplify") return simplifyMatches(given, prob.answer);
+  if (prob.type === "fraction") return Math.abs(toNumber(given) - prob.answer) < 1e-9;   // 4/12 counts as 1/3
+  if (prob.type === "simplest") return Math.abs(toNumber(given) - prob.answer) < 1e-9 && isSimplestFraction(given);
+  if (prob.type === "radical") return radicalMatches(given, prob.answer);
+  if (prob.type === "factor") return factorMatches(given, prob.answer);
+  if (prob.type === "set") return setMatches(given, prob.answer);
+  if (prob.type === "line") return lineMatches(given, prob.answer);
+  const tol = prob.tol ?? 0.01;
+  if (Array.isArray(prob.answer)) {
+    const inner = String(given).replace(/[()\[\]]/g, "").split(/[,;]/);
+    let v = inner.length === 2 ? inner.map(t => evalExpr(t)) : [NaN, NaN];
+    if (!v.every(isFinite)) v = numbersIn(given);
+    return v.length >= 2 && Math.abs(v[0] - prob.answer[0]) <= tol && Math.abs(v[1] - prob.answer[1]) <= tol;
+  }
+  return Math.abs(toNumber(given) - prob.answer) <= tol;
+}
+
+/* ===================== STORAGE / SERVER ===================== */
+function store(key, val) { try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; } }
+function deviceId() {
+  let id = store("mastery_device");
+  if (!id) { id = Math.random().toString(36).slice(2, 10); store("mastery_device", id); }
+  return id || "unknown";
+}
+const TOTAL = OBJECTIVES.length, TITLES = OBJECTIVES.map(o => o.title);
+
+async function api(params, body) {
+  if (!CONFIG.SCRIPT_URL) return SIM.call(params, body);
+  if (body) {
+    const r = await fetch(CONFIG.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, book: CONFIG.BOOK }) });
+    return r.json();
+  }
+  const r = await fetch(CONFIG.SCRIPT_URL + "?" + new URLSearchParams({ ...params, book: CONFIG.BOOK }));
+  return r.json();
+}
+
+/* ----- Demo mode: a stand-in for the Google Sheet, kept on this device (same rules as the real script) ----- */
+const SIM = {
+  key: "mastery_sim_" + CONFIG.PREFIX + "v4",
+  db: null,
+  load() {
+    if (this.db) return this.db;
+    try { this.db = JSON.parse(store(this.key) || "null"); } catch (e) {}
+    if (!this.db) this.db = this.fresh();
+    return this.db;
+  },
+  save() { store(this.key, JSON.stringify(this.db)); },
+  fresh() {
+    const db = { settings: { open: true, goal: 3, flag: 5, pmax: 5, ppass: 4 }, progress: [], log: [], proofs: [] };
+    if (CONFIG.TEACHER_DEMO && !(typeof IS_PROOF !== "undefined" && IS_PROOF)) this.seed(db);
+    if (CONFIG.TEACHER_DEMO && typeof IS_PROOF !== "undefined" && IS_PROOF) this.seedProofs(db);
+    return db;
+  },
+  reset() { this.db = this.fresh(); this.save(); },
+  k: s => String(s || "").trim().replace(/\s+/g, " ").toLowerCase(),
+  parseFocus(s) { return String(s || "").split(/[^0-9]+/).filter(String).map(Number).filter(n => n >= 1 && n <= TOTAL).map(n => n - 1); },
+  row(db, student, track) {
+    let r = db.progress.find(x => this.k(x.student) === this.k(student) && x.track === track);
+    if (!r) { r = { student: student.trim(), track, obj: 1, title: TITLES[0], streak: 0, goal: "", focus: "", tried: 0, right: 0, last: Date.now(), streakFor: 1, mastered: "", streaks: {} };
+              db.progress.push(r); }
+    return r;
+  },
+  state(r, db) {
+    if (isFreeTrack(r.track)) {
+      return { free: true, streaks: { ...(r.streaks || {}) }, mastered: this.parseFocus(r.mastered), focusList: this.parseFocus(r.focus),
+               goal: Number(r.goal) || Number(db.settings.goal) || 3, objective: Math.max(0, (Number(r.obj) || 1) - 1) };
+    }
+    const path = Math.max(0, (Number(r.obj) || 1) - 1), focusList = this.parseFocus(r.focus);
+    const objective = focusList.length ? focusList[0] : path;
+    const streak = Number(r.streakFor) === objective + 1 ? Number(r.streak) || 0 : 0;
+    return { objective, path, focusList, streak, goal: Number(r.goal) || Number(db.settings.goal) || 3 };
+  },
+  proofState(db, student, track) {
+    const max = Number(db.settings.pmax) || 5, pass = Number(db.settings.ppass) || 4, out = {};
+    (db.proofs || []).forEach(r => {
+      if (this.k(r.student) !== this.k(student) || r.track !== track) return;
+      const st = out[r.title] = out[r.title] || { tries: 0, passed: false, approved: false, best: 0 };
+      st.tries++; if (r.score >= pass) st.passed = true; if (r.approve) st.approved = true; st.best = Math.max(st.best, r.score);
+      if (r.reopen) { st.tries = 0; st.passed = false; }
+    });
+    Object.values(out).forEach(st => { st.locked = !st.approved && !st.passed && st.tries >= max; });
+    return { proofs: out, max, pass };
+  },
+  call(params, body) {
+    const db = this.load(); db.proofs = db.proofs || [];
+    if (params && params.action === "proofs") return { ok: true, ...this.proofState(db, params.student, params.track) };
+    if (body && body.action === "proof") {
+      if (/class$/.test(body.track) && !db.settings.open) return { ok: false, closed: true };
+      const before = this.proofState(db, body.student, body.track), st = before.proofs[body.objTitle];
+      if (st && (st.approved || st.passed || st.locked)) return { ok: false, blocked: true, ...before };
+      db.proofs.push({ time: Date.now(), student: body.student.trim(), track: body.track, title: body.objTitle, attempt: (st ? st.tries : 0) + 1,
+        version: body.version, proof: body.proof, model: body.model, score: body.score, comments: body.comments,
+        claudeScore: "", claudeComments: "", teacherScore: "", teacherComments: "", approve: false, reopen: false, seconds: body.seconds });
+      this.save();
+      return { ok: true, ...this.proofState(db, body.student, body.track) };
+    }
+    if (params && params.action === "status") return { ok: true, inClassOpen: !!db.settings.open };
+    if (params) { const r = this.row(db, params.student, params.track); this.save(); return { ok: true, ...this.state(r, db) }; }
+    if (/class$/.test(body.track) && !db.settings.open) return { ok: false, closed: true };
+    return this.attempt(db, body);
+  },
+  attempt(db, b, when) {
+    const r = this.row(db, b.student, b.track), st = this.state(r, db);
+    if (st.free) {                       // homework: open practice, any topic
+      const i = b.objIndex, s = b.correct ? (st.streaks[i] || 0) + 1 : 0;
+      st.streaks[i] = s; let mastered = false;
+      if (s >= st.goal && !st.mastered.includes(i)) { st.mastered.push(i); mastered = true; }
+      Object.assign(r, { obj: i + 1, title: TITLES[i], streak: s, streakFor: i + 1, streaks: st.streaks,
+        mastered: st.mastered.sort((p, q) => p - q).map(n => n + 1).join(", "),
+        focus: st.focusList.filter(n => !st.mastered.includes(n)).map(n => n + 1).join(", "),
+        tried: r.tried + 1, right: r.right + (b.correct ? 1 : 0), last: when || Date.now() });
+      db.log.push({ time: when || Date.now(), student: r.student, track: b.track, objective: b.objTitle, problem: b.problem,
+        given: b.given, answer: b.correctAnswer, correct: b.correct, after: mastered ? "MASTERED" : s, seconds: b.seconds || 0 });
+      this.save();
+      return { ok: true, newlyMastered: mastered, ...this.state(r, db) };
+    }
+    let path = st.path, focus = st.focusList.slice(), streak = st.streak, mastered = false, resync = false;
+    if (b.objIndex !== st.objective) { resync = true; streak = 0; }
+    else {
+      streak = b.correct ? streak + 1 : 0;
+      if (streak >= st.goal) { mastered = true; streak = 0;
+        if (focus.length) { const done = focus.shift(); if (done === path) path++; } else path++; }
+    }
+    const now = focus.length ? focus[0] : path;
+    Object.assign(r, { obj: path + 1, title: now >= TOTAL ? "ALL MASTERED" : TITLES[now], streak,
+      focus: focus.map(n => n + 1).join(", "), tried: r.tried + 1, right: r.right + (b.correct ? 1 : 0),
+      last: when || Date.now(), streakFor: now + 1 });
+    db.log.push({ time: when || Date.now(), student: r.student, track: b.track, objective: b.objTitle, problem: b.problem,
+      given: b.given, answer: b.correctAnswer, correct: b.correct, after: mastered ? "MASTERED" : streak, seconds: b.seconds || 0 });
+    this.save();
+    return { ok: true, mastered, resync, ...this.state(r, db) };
+  },
+  summary(db) {
+    return db.progress.map(r => {
+      const st = this.state(r, db), misses = {};
+      db.log.filter(l => this.k(l.student) === this.k(r.student) && l.track === r.track && !l.correct)
+            .forEach(l => { misses[l.objective] = (misses[l.objective] || 0) + 1; });
+      let tough = "", tn = 0; Object.keys(misses).forEach(t => { if (misses[t] > tn) { tough = t; tn = misses[t]; } });
+      const cur = st.objective >= TOTAL ? "ALL MASTERED" : TITLES[st.objective];
+      return { student: r.student, track: r.track, cur: (st.free ? "last practiced: " : "") + cur, missKey: cur, focus: st.focusList.map(n => n + 1).join(", "),
+        mastered: `${st.free ? st.mastered.length : Math.min(st.path, TOTAL)} of ${TOTAL}`, tried: r.tried,
+        pct: r.tried ? Math.round(100 * r.right / r.tried) + "%" : "", missCur: misses[cur] || 0,
+        tough: tough ? `${tough} (${tn} miss${tn === 1 ? "" : "es"})` : "", last: r.last };
+    });
+  },
+  seedProofs(db) {   // one sample student with a passing proof and a weak one
+    const add = (student, i, rows) => { const pr = OBJECTIVES[i].gen(), g = gradeProof(pr, rows(pr));
+      db.proofs.push({ time: Date.now() - 86400000, student, track: CONFIG.PREFIX + "homework", title: OBJECTIVES[i].title, attempt: 1, version: pr.version,
+        proof: proofText(rows(pr)), model: proofText(pr.model), score: g.score, comments: g.comments.join(" "), claudeScore: "", claudeComments: "",
+        teacherScore: "", teacherComments: "", approve: false, reopen: false, seconds: 300 }); };
+    add("Maya Rivera", 0, pr => pr.model.map(m => ({ s: m[0], r: m[1] })));
+    add("Jordan Taylor", 0, pr => pr.model.slice(0, 3).map(m => ({ s: m[0], r: m[1] })));
+    Object.assign(db.proofs[0], { claudeScore: "4", claudeComments: "Complete and correct. Every statement has a valid reason, and the congruence is set up in the right order." });
+    Object.assign(db.proofs[1], { claudeScore: "1", claudeComments: "Good start: the givens and the first step are right. The proof stops before the triangles are shown congruent, so the conclusion is never reached." });
+  },
+  seed(db) {   // three sample students so the teacher view has something to show
+    const t0 = Date.now() - 3 * 86400000;
+    const plan = [["Maya Rivera", [1,1,1, 0,1,1,1, 1,0,0,1,1,1, 1,1]],
+                  ["Jordan Taylor", [1,1,1, 1,1,1, 1,1,1, 0,1,0,0,1,0,1,1,0,0]],
+                  ["Ava Lopez", [1,1,1, 1,1,1, 1,1,1, 1,1,1, 0,1,1,1, 1]]];
+    plan.forEach(([name, seq], si) => seq.forEach((c, i) => {
+      const r = this.row(db, name, CONFIG.PREFIX + "homework"), st = this.state(r, db);
+      const idx = st.free ? [...Array(TOTAL).keys()].find(n => !st.mastered.includes(n)) ?? TOTAL : st.objective;
+      if (idx >= TOTAL) return;
+      const pr = OBJECTIVES[idx].gen();
+      this.attempt(db, { student: name, track: CONFIG.PREFIX + "homework", objIndex: idx, objTitle: TITLES[idx],
+        problem: pr.prompt.replace(/<[^>]+>/g, ""), given: c ? pr.answerText : "?", correctAnswer: pr.answerText,
+        correct: !!c, seconds: 40 + ((i * 37) % 90) }, t0 + si * 3600000 + i * 120000);
+    }));
+  }
+};
+
+/* ===================== APP ===================== */
+const S = { student: null, idx: 0, path: 0, focus: false, streak: 0, goal: 3, prob: null, answered: false, busy: false,
+            active: 0, lastInput: Date.now(), demo: !CONFIG.SCRIPT_URL, view: "student" };
+const app = document.getElementById("app");
+["keydown", "pointerdown", "input"].forEach(ev => document.addEventListener(ev, () => { S.lastInput = Date.now(); }));
+setInterval(() => { if (!document.hidden && Date.now() - S.lastInput < 60000) S.active++; }, 1000);
+
+function setWho() {
+  const views = CONFIG.TEACHER_DEMO
+    ? `<span class="views"><button class="${S.view === "student" ? "on" : ""}" onclick="showView('student')">Student view</button><button class="${S.view === "teacher" ? "on" : ""}" onclick="showView('teacher')">Teacher sheet</button></span>` : "";
+  document.getElementById("who").innerHTML = views + (S.student && S.view === "student"
+    ? `<span>${esc(S.student)} <a href="#" onclick="switchStudent();return false;">Not you?</a></span>` : "");
+}
+function switchStudent() { store("mastery_student", ""); S.student = null; setWho(); showLogin(); }
+function applyState(res) {
+  S.goal = res.goal || 3; S.focusList = res.focusList || [];
+  S.free = !!res.free;
+  if (S.free) { S.streaks = res.streaks || {}; S.mastered = res.mastered || []; S.streak = S.streaks[S.idx] || 0; S.focus = S.focusList.includes(S.idx); return; }
+  S.idx = res.objective; S.path = res.path; S.focus = S.focusList.length > 0; S.streak = res.streak;
+}
+
+function showLogin() {
+  app.innerHTML = `<div class="card">
+    <h2>Sign in</h2>
+    <p class="note">Use the same name every time so your progress is saved.</p>
+    <label for="fn">First name</label><input type="text" id="fn" autocomplete="given-name">
+    <label for="ln">Last name</label><input type="text" id="ln" autocomplete="family-name">
+    <div style="margin-top:14px"><button id="go">Start</button></div>
+    <p class="note" id="err"></p></div>`;
+  const go = () => {
+    const f = document.getElementById("fn").value.trim(), l = document.getElementById("ln").value.trim();
+    if (!f || !l) { document.getElementById("err").textContent = "Please type your first and last name."; return; }
+    S.student = `${f} ${l}`.replace(/\s+/g, " ");
+    store("mastery_student", S.student); setWho(); start();
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("ln").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+}
+
+function showLocked() {
+  app.innerHTML = `<div class="card center">
+    <h2>In-class practice is closed</h2>
+    <p>This practice only opens during class. Wait for your teacher to open it.</p>
+    <button onclick="start()">Check again</button></div>`;
+}
+function showError(msg) {
+  app.innerHTML = `<div class="card center"><h2>Something went wrong</h2><p>${esc(msg)}</p>
+    <button onclick="start()">Try again</button></div>`;
+}
+
+async function start() {
+  if (!S.student) return showLogin();
+  if (typeof IS_PROOF !== "undefined" && IS_PROOF) return startProofs();
+  app.innerHTML = `<div class="card">Loading…</div>`;
+  try {
+    if (/class$/.test(CONFIG.TRACK)) {
+      const st = await api({ action: "status" });
+      if (!st.inClassOpen) return showLocked();
+    }
+    const pr = await api({ action: "progress", student: S.student, track: CONFIG.TRACK, total: TOTAL, objTitle: TITLES[0] });
+    if (!pr.ok) return showError(pr.error || "Could not load your progress.");
+    S.idx = pr.objective; applyState(pr);
+    if (S.free) showMenu(); else nextProblem();
+  } catch (e) { showError("Check your internet connection."); }
+}
+
+function pickTopic(i) { S.idx = i; S.streak = S.streaks[i] || 0; S.focus = S.focusList.includes(i); nextProblem(); window.scrollTo(0, 0); }
+
+function showMenu() {
+  const done = S.mastered.length, pct = Math.round(100 * done / TOTAL), last = S.idx;
+  const sugg = S.focusList.filter(i => !S.mastered.includes(i));
+  const item = i => {
+    const m = S.mastered.includes(i), st = S.streaks[i] || 0, f = S.focusList.includes(i);
+    return `<button class="topic ${m ? "mastered" : ""}" onclick="pickTopic(${i})">
+      <span class="tnum">${m ? "✓" : i + 1}</span>
+      <span class="tbody"><b>${esc(TITLES[i])}</b>
+        <span class="note">${m ? "Mastered" : st ? `${Math.min(st, S.goal)} of ${S.goal} in a row` : "Not started"}${f ? ` · <span class="sugg">🎯 Suggested by your teacher</span>` : ""}</span></span>
+      <span class="go">›</span></button>`;
+  };
+  app.innerHTML = `
+    ${S.demo && !CONFIG.TEACHER_DEMO ? `<div class="demo">Demo mode: progress is saved on this device only until the sheet link is added.</div>` : ""}
+    <div class="card">
+      <h2>Pick a topic</h2>
+      <p class="note">Practice any topic, in any order, as much as you want. Get ${S.goal} right in a row on the first try to master it.</p>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <p class="note" style="margin:6px 0 0">${done} of ${TOTAL} topics mastered</p>
+    </div>
+    ${sugg.length ? `<div class="card"><h2>🎯 Suggested by your teacher</h2>${sugg.map(item).join("")}</div>` : ""}
+    <div class="card"><h2>All topics</h2>${OBJECTIVES.map((_, i) => item(i)).join("")}</div>`;
+}
+
+function nextProblem() {
+  if (S.idx >= TOTAL) return showDone();
+  S.prob = OBJECTIVES[S.idx].gen(); S.answered = false; S.sel = []; S.active = 0; S.lastInput = Date.now();
+  render();
+  const inp = document.getElementById("ans"); if (inp) inp.focus();
+}
+
+function objectiveList() {
+  const done = Math.min(S.path, TOTAL), pct = Math.round(100 * done / TOTAL);
+  return `<div class="card"><details><summary>All objectives (${done} of ${TOTAL} mastered)</summary>
+    <ol class="objs">${OBJECTIVES.map((o, i) => {
+      const cls = i === S.idx ? "now" : i < S.path ? "done" : "locked";
+      return `<li class="${cls}">${cls === "done" ? "✓ " : cls === "locked" ? "🔒 " : "▶ "}${esc(o.title)}</li>`; }).join("")}</ol>
+    </details><div class="bar"><div style="width:${pct}%"></div></div></div>`;
+}
+
+function streakDots(n) {
+  let d = ""; for (let i = 0; i < S.goal; i++) d += `<span class="dot ${i < n ? "on" : ""}"></span>`;
+  return `<div class="streak">${d}<span>${n > S.goal ? `${n} in a row` : `${n} of ${S.goal} in a row`}</span></div>`;
+}
+
+function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.focus }) {
+  const pr = S.prob;
+  app.innerHTML = `
+    ${S.demo && !CONFIG.TEACHER_DEMO ? `<div class="demo">Demo mode: progress is saved on this device only until the sheet link is added.</div>` : ""}
+    <div class="card">
+      ${S.free ? `<button class="secondary small" onclick="showMenu()">‹ All topics</button><br>` : ""}
+      <span class="badge">${S.free ? "Topic" : "Objective"} ${head.idx + 1} of ${TOTAL}</span>
+      ${S.free && S.mastered.includes(head.idx) ? `<span class="badge done">✓ Mastered</span>` : ""}
+      ${head.focus ? `<span class="badge focus">🎯 ${S.free ? "Suggested by" : "Focus from"} your teacher</span>` : ""}
+      <h2>${esc(TITLES[head.idx])}</h2>
+      ${streakDots(head.streak)}
+      <p class="note">${S.free ? `Get ${S.goal} right in a row on the first try to master this topic. Keep practicing as long as you like.` : `Get ${S.goal} right in a row on the first try to move on.`}</p>
+    </div>
+    <div class="card">
+      <div class="prompt">${pr.prompt}</div>
+      ${pr.svg || ""}
+      ${pr.format ? `<p class="note">${pr.format}</p>` : ""}
+      ${pr.type === "plot" || pr.type === "graphline" ? `<div id="planeWrap"></div>
+        <div class="row" style="align-items:center"><span id="selTxt" class="note" style="flex:1"></span>
+        ${S.answered ? `<button id="next">Next problem →</button>` : `<button class="secondary" id="clr">Clear</button><button id="sub">Check</button>`}</div>`
+      : pr.type === "fields" ? `<div class="fields">${pr.fields.map((f, i) => `<label class="fld"><span>${f.label}</span><input type="text" id="f${i}" autocomplete="off" ${S.answered ? "disabled" : ""}></label>`).join("")}</div>
+        <div class="row">${S.answered ? `<button id="next">Next problem →</button>` : `<button id="sub">Check</button>`}</div>`
+      : pr.type === "choice" ? `<div class="choices">${pr.choices.map((c, i) => `<button class="choice ${S.answered ? (c === pr.answer ? "right" : c === S.lastGiven ? "wrong" : "") : ""}" data-i="${i}" ${S.answered ? "disabled" : ""}>${c}</button>`).join("")}</div>
+        ${S.answered ? `<div class="row"><button id="next">Next problem →</button></div>` : ""}`
+      : `<div class="row">
+        <input type="text" id="ans" inputmode="text" autocomplete="off" placeholder="Your answer" ${S.answered ? "disabled" : ""}>
+        ${S.answered ? `<button id="next">Next problem →</button>` : `<button id="sub">Check</button>`}
+      </div>`}
+      <div id="fb">${feedback}</div>
+    </div>
+    ${S.free ? `<div class="center"><button class="secondary" onclick="showMenu()">Pick a different topic</button></div>` : objectiveList()}`;
+  const inp = document.getElementById("ans");
+  if (pr.type === "plot" || pr.type === "graphline") setupPlane();
+  if (pr.type === "fields") {
+    const vals = S.answered ? String(S.lastGiven).split("|") : [];
+    pr.fields.forEach((f, i) => { const el = document.getElementById("f" + i); if (S.answered) el.value = vals[i] || "";
+      else el.addEventListener("keydown", e => { if (e.key === "Enter") { const nx = document.getElementById("f" + (i + 1)); nx ? nx.focus() : submit(); } }); });
+  }
+  if (S.answered) {
+    if (inp) inp.value = S.lastGiven;
+    document.getElementById("next").onclick = nextProblem;
+    document.getElementById("next").focus();
+  } else if (pr.type === "choice") {
+    app.querySelectorAll("button.choice").forEach(btn => btn.onclick = () => submit(pr.choices[btn.dataset.i]));
+  } else {
+    document.getElementById("sub").onclick = () => submit();
+    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  }
+}
+
+/* click-to-plot: one point (plot) or two points (graphline) */
+function needPts() { return S.prob.type === "graphline" ? 2 : 1; }
+function drawPlane() {
+  const pr = S.prob, base = pr.base || {}, lines = [...(base.lines || [])], pts = [...(base.points || [])], polys = [...(base.polys || [])];
+  if (pr.type === "graphline" && S.sel.length === 2 && S.sel[0][0] !== S.sel[1][0]) {
+    const [[x1, y1], [x2, y2]] = S.sel; lines.push({ n: y2 - y1, d: x2 - x1, b: y1 - ((y2 - y1) / (x2 - x1)) * x1, color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" });
+  }
+  if (S.answered && !S.lastCorrect) {
+    if (pr.type === "plot") pts.push({ x: pr.answer[0], y: pr.answer[1], color: "#12804a", label: "correct" });
+    else lines.push({ n: pr.answer.n, d: pr.answer.d, b: pr.answer.b, color: "#12804a", dash: true });
+  }
+  S.sel.forEach(([x, y]) => pts.push({ x, y, label: coord(x, y), color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" }));
+  document.getElementById("planeWrap").innerHTML = planeSVG({ lines, points: pts, polys, id: "plane" });
+  const need = needPts();
+  document.getElementById("selTxt").textContent = S.answered ? "" : S.sel.length ? `You picked ${S.sel.map(p => coord(...p)).join(" and ")}${S.sel.length < need ? " — tap one more point" : ""}` : `Tap the graph to plot ${need === 2 ? "two points" : "the point"}.`;
+  if (!S.answered) document.getElementById("plane").addEventListener("click", planeClick);
+}
+function planeClick(e) {
+  const r = e.currentTarget.getBoundingClientRect(), k = PL.VB / r.width;
+  const x = Math.round(((e.clientX - r.left) * k - PL.M) / PL.u) - PL.R, y = PL.R - Math.round(((e.clientY - r.top) * k - PL.M) / PL.u);
+  if (Math.abs(x) > PL.R || Math.abs(y) > PL.R) return;
+  if (S.sel.length >= needPts()) S.sel = [];
+  if (!S.sel.some(p => p[0] === x && p[1] === y)) S.sel.push([x, y]);
+  drawPlane();
+}
+function setupPlane() {
+  if (!S.answered) S.sel = S.sel || [];
+  drawPlane();
+  const clr = document.getElementById("clr"); if (clr) clr.onclick = () => { S.sel = []; drawPlane(); };
+}
+
+async function submit(choice) {
+  if (S.busy || S.answered) return;
+  const pt = S.prob.type;
+  let given;
+  if (choice !== undefined) given = choice;
+  else if (pt === "plot" || pt === "graphline") { if (S.sel.length < needPts()) { document.getElementById("selTxt").textContent = `Tap ${needPts() === 2 ? "two points" : "a point"} on the graph first.`; return; } given = S.sel.map(p => `(${p[0]}, ${p[1]})`).join("; "); }
+  else if (pt === "fields") { const v = S.prob.fields.map((_, i) => document.getElementById("f" + i).value.trim()); if (v.some(x => !x)) return; given = v.join(" | "); }
+  else given = document.getElementById("ans").value.trim();
+  if (!given) return;
+  S.busy = true; app.querySelectorAll("#sub, button.choice").forEach(b => b.disabled = true);
+  const correct = isCorrect(S.prob, given);
+  const tmp = document.createElement("div"); tmp.innerHTML = S.prob.prompt;
+  const before = { idx: S.idx, streak: S.streak, focus: S.focus };
+  const body = { action: "attempt", student: S.student, track: CONFIG.TRACK, objIndex: S.idx,
+    objTitle: TITLES[S.idx], total: TOTAL, titles: TITLES, problem: tmp.textContent, given,
+    correctAnswer: S.prob.answerText, correct, device: deviceId(), seconds: S.active };
+  let res;
+  try { res = await api(null, body); }
+  catch (e) { S.busy = false; app.querySelectorAll("#sub, button.choice").forEach(b => b.disabled = false);
+              document.getElementById("fb").innerHTML = `<div class="fb bad">Couldn't save — check your connection and press Check again.</div>`; return; }
+  S.busy = false;
+  if (res.closed) return showLocked();
+  if (!res.ok) return showError(res.error || "Could not save your answer.");
+  S.answered = true; S.lastGiven = given; S.lastCorrect = correct;
+  applyState(res);
+  const nextUp = S.idx < TOTAL ? `<div class="sol">Next up: ${esc(TITLES[S.idx])}${S.focus ? " (focus from your teacher)" : ""}</div>` : "";
+  let fb, head;
+  const unsimplified = correct && (S.prob.type === "fraction" ? !isSimplestFraction(given)
+    : S.prob.type === "fields" && S.prob.fields.some((f, i) => f.type === "fraction" && !isSimplestFraction(String(given).split("|")[i] || "")));
+  const lowNote = unsimplified ? `<div class="sol">In lowest terms: ${esc(S.prob.answerText)}</div>` : "";
+  if (S.free) {
+    const streakNote = S.streak >= S.goal ? `${S.streak} in a row.` : `${S.streak} of ${S.goal} in a row.`;
+    if (correct && res.newlyMastered) fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[S.idx])}”.</b><div class="sol">Keep practicing, or pick another topic.</div></div>`;
+    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}${lowNote}</div>`;
+    else fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
+          <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
+    S.focus = S.focusList.includes(S.idx);
+    return render(fb, { idx: S.idx, streak: S.streak, focus: before.focus });
+  }
+  if (res.resync) {
+    fb = `<div class="fb ${correct ? "good" : "bad"}"><b>${correct ? "Correct!" : "Not quite."}</b> Your teacher changed what you're working on.${nextUp}</div>`;
+    head = { ...before, streak: 0 };
+  } else if (correct && res.mastered) {
+    fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[before.idx])}”.</b>${nextUp}</div>`;
+    head = { ...before, streak: S.goal };
+  } else if (correct) {
+    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.${lowNote}</div>`;
+    head = { ...before, streak: S.streak };
+  } else {
+    fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
+          <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
+    head = { ...before, streak: 0 };
+  }
+  render(fb, head);
+}
+
+function showDone() {
+  app.innerHTML = `<div class="card center"><h2>🏆 All objectives mastered!</h2>
+    <p>Great work, ${esc(S.student)}. Let your teacher know you finished.</p></div>${objectiveList()}`;
+}
+
+/* ===================== TEACHER SHEET (demo only) ===================== */
+function showView(v) {
+  S.view = v; setWho();
+  if (v === "teacher") renderTeacher(); else start();
+}
+function fmt(t) { const d = new Date(t); return d.toLocaleDateString(undefined, { month: "numeric", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
+
+function renderTeacher() {
+  const db = SIM.load(), sum = SIM.summary(db), flag = Number(db.settings.flag) || 5;
+  const trackName = t => (/class$/.test(t) ? "In class" : "Homework");
+  app.innerHTML = `
+    <div class="demo">This is a stand-in for your Google Sheet so you can try it. Edits here work the same way as typing in the real sheet.</div>
+    <div class="card">
+      <h2>Mastery Settings</h2>
+      <label class="chk"><input type="checkbox" id="s_open" ${db.settings.open ? "checked" : ""}> In-class practice open</label>
+      <div class="row2"><span>Default streak goal</span><input type="number" min="1" max="10" id="s_goal" value="${db.settings.goal}"></div>
+      <div class="row2"><span>Flag after this many misses</span><input type="number" min="1" max="20" id="s_flag" value="${db.settings.flag}"></div>
+      <div class="row2"><span>Student page to show</span>
+        <select id="s_track"><option value="${CONFIG.PREFIX}homework" ${/homework$/.test(CONFIG.TRACK) ? "selected" : ""}>Homework</option>
+        <option value="${CONFIG.PREFIX}class" ${/class$/.test(CONFIG.TRACK) ? "selected" : ""}>In class</option></select></div>
+    </div>
+    ${typeof IS_PROOF !== "undefined" && IS_PROOF ? "" : `<div class="card">
+      <h2>Mastery Summary</h2>
+      ${sum.map(s => `<div class="scard ${s.missCur >= flag ? "stuck" : ""}">
+        <div class="shead"><b>${esc(s.student)}</b><span class="note">${trackName(s.track)} · ${s.mastered} mastered</span></div>
+        <div>Working on: <b>${esc(s.cur)}</b>${s.focus ? ` <span class="badge focus">🎯 focus left: ${esc(s.focus)}</span>` : ""}</div>
+        <div class="${s.missCur >= flag ? "flagtxt" : ""}">Misses on current: <b>${s.missCur}</b>${s.missCur >= flag ? " — stuck" : ""}</div>
+        <div class="note">Tried ${s.tried} · first-try ${s.pct || "—"}${s.tough ? ` · toughest: ${esc(s.tough)}` : ""}</div></div>`).join("") || `<p class="note">No students yet.</p>`}
+      <p class="note">Red = stuck (at least ${flag} misses on the current objective).</p>
+    </div>
+    <div class="card">
+      <h2>Mastery Progress</h2>
+      <p class="note">Edit the blue boxes. Focus example: <b>4, 6</b>. In class: only objectives 4 then 6, then back to normal. Homework: shown as "Suggested by your teacher".</p>
+      <table class="prog"><tr><th>Student</th><th>Obj #</th><th>Goal</th><th>Focus</th></tr>
+      ${db.progress.map((r, i) => { const st = SIM.state(r, db); return `<tr><td class="wrap"><b>${esc(r.student)}</b><br><span class="note">${trackName(r.track)} <br>${st.free ? `mastered: ${st.mastered.map(n => n + 1).join(", ") || "none"} · last #${st.objective + 1}` : `now #${st.objective >= TOTAL ? "done" : st.objective + 1} · streak ${st.streak}`}</span></td>
+        <td>${st.free ? `<span class="note">open</span>` : `<input class="cell" data-i="${i}" data-f="obj" type="number" inputmode="numeric" min="1" max="${TOTAL}" value="${r.obj}">`}</td>
+        <td><input class="cell" data-i="${i}" data-f="goal" type="number" inputmode="numeric" min="1" max="10" placeholder="${db.settings.goal}" value="${r.goal}"></td>
+        <td><input class="cell wide" data-i="${i}" data-f="focus" type="text" placeholder="4, 6" value="${esc(r.focus)}"></td></tr>`; }).join("")}</table>
+      <details style="margin-top:10px"><summary>Objective numbers</summary><ol class="objs">${TITLES.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>
+    </div>`}
+    ${typeof IS_PROOF !== "undefined" && IS_PROOF ? `<div class="card">
+      <h2>Mastery Proofs</h2>
+      <p class="note">Each try is one row. Purple = Claude (filled in when you ask Claude to "grade the proofs"). Yellow = yours.</p>
+      ${(db.proofs || []).slice().reverse().map((r, k) => { const i = db.proofs.length - 1 - k; return `<div class="scard">
+        <div class="shead"><b>${esc(r.student)}</b><span class="note">${esc(r.title)} · try ${r.attempt} · ${trackName(r.track)}</span></div>
+        <div>Auto score: <b class="${r.score >= (db.settings.ppass || 4) ? "okt" : "flagtxt"}">${r.score} / 4</b> <span class="note">${esc(r.comments)}</span></div>
+        <details><summary>Student proof</summary><pre class="pp">${esc(r.proof)}</pre></details>
+        <details><summary>Model proof</summary><pre class="pp">${esc(r.model)}</pre></details>
+        <div class="tgrade claude"><b>Claude score / comments:</b> <span class="note">${esc(r.claudeScore || "—")} ${esc(r.claudeComments || "")}</span></div>
+        <div class="tgrade teach"><label>Teacher score <input class="pcell" data-i="${i}" data-f="teacherScore" value="${esc(r.teacherScore)}" style="width:50px"></label>
+          <input class="pcell" data-i="${i}" data-f="teacherComments" placeholder="Teacher comments" value="${esc(r.teacherComments)}" style="flex:1"></div>
+        <div class="row2" style="justify-content:flex-start;gap:18px">
+          <label class="chk"><input type="checkbox" class="pchk" data-i="${i}" data-f="approve" ${r.approve ? "checked" : ""}> Approve mastery</label>
+          <label class="chk"><input type="checkbox" class="pchk" data-i="${i}" data-f="reopen" ${r.reopen ? "checked" : ""}> Reopen (5 more tries)</label></div>
+      </div>`; }).join("") || `<p class="note">No proofs yet.</p>`}
+    </div>` : ""}
+    <div class="card">
+      <h2>Mastery Log <span class="note">(latest 12)</span></h2>
+      ${db.log.slice(-12).reverse().map(l => `<div class="lrow ${l.correct ? "ok" : "no"}"><span>${l.correct ? "✓" : "✗"} <b>${esc(l.student)}</b> · ${esc(l.objective)}</span>
+        <span class="note">${esc(l.problem)} — answered ${esc(l.given)}${l.correct ? "" : ` (answer ${esc(l.answer)})`} · ${l.seconds}s · ${fmt(l.time)}</span></div>`).join("")}
+      <p class="note">The real sheet keeps every answer, with green and red cells.</p>
+    </div>
+    <div class="center"><button class="secondary" id="reset">Reset demo</button></div>`;
+  document.getElementById("s_open").onchange = e => { db.settings.open = e.target.checked; SIM.save(); };
+  document.getElementById("s_goal").onchange = e => { db.settings.goal = Number(e.target.value) || 3; SIM.save(); renderTeacher(); };
+  document.getElementById("s_flag").onchange = e => { db.settings.flag = Number(e.target.value) || 5; SIM.save(); renderTeacher(); };
+  document.getElementById("s_track").onchange = e => { CONFIG.TRACK = e.target.value; };
+  app.querySelectorAll("input.cell").forEach(inp => inp.onchange = () => {
+    const r = db.progress[inp.dataset.i], f = inp.dataset.f, v = inp.value.trim();
+    r[f] = f === "obj" ? Math.min(TOTAL, Math.max(1, Number(v) || 1)) : f === "goal" ? (v ? Number(v) : "") : v;
+    SIM.save(); renderTeacher();
+  });
+  app.querySelectorAll("input.pcell").forEach(inp => inp.onchange = () => { db.proofs[inp.dataset.i][inp.dataset.f] = inp.value; SIM.save(); });
+  app.querySelectorAll("input.pchk").forEach(inp => inp.onchange = () => { db.proofs[inp.dataset.i][inp.dataset.f] = inp.checked; SIM.save(); });
+  document.getElementById("reset").onclick = () => { SIM.reset(); renderTeacher(); };
+}
+
+/* ===================== GO ===================== */
+S.student = store("mastery_student") || null;
+setWho();
+if (S.student) start(); else showLogin();
+</script>
+</body>
+</html>

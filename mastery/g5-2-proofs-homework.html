@@ -179,7 +179,7 @@ function rightSVG(a, b, c) {
 const PL = { R: 8, u: 20, M: 22 }; PL.VB = 2 * PL.M + 2 * PL.R * PL.u;
 const PX = x => PL.M + (x + PL.R) * PL.u, PY = y => PL.M + (PL.R - y) * PL.u;
 let planeSeq = 0;
-function planeSVG({ lines = [], points = [], id = "" } = {}) {
+function planeSVG({ lines = [], points = [], polys = [], id = "" } = {}) {
   const { R, u, VB } = PL, cid = "clip" + (++planeSeq);
   let g = `<defs><clipPath id="${cid}"><rect x="${PX(-R)}" y="${PY(R)}" width="${2 * R * u}" height="${2 * R * u}"/></clipPath></defs>`;
   for (let i = -R; i <= R; i++) g += `<line x1="${PX(i)}" y1="${PY(-R)}" x2="${PX(i)}" y2="${PY(R)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/><line x1="${PX(-R)}" y1="${PY(i)}" x2="${PX(R)}" y2="${PY(i)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/>`;
@@ -190,6 +190,7 @@ function planeSVG({ lines = [], points = [], id = "" } = {}) {
     const y = x => (L.n * x) / L.d + L.b;
     g += `<line clip-path="url(#${cid})" x1="${PX(-R - 2)}" y1="${PY(y(-R - 2))}" x2="${PX(R + 2)}" y2="${PY(y(R + 2))}" stroke="${L.color || "#2f5bea"}" stroke-width="3" ${L.dash ? 'stroke-dasharray="8 6"' : ""}/>`;
   });
+  polys.forEach(Q => { g += `<polygon points="${Q.pts.map(p => `${PX(p[0])},${PY(p[1])}`).join(" ")}" fill="${Q.fill || "rgba(47,91,234,.10)"}" stroke="${Q.color || "#2f5bea"}" stroke-width="2.5" ${Q.dash ? 'stroke-dasharray="7 5"' : ""}/>`; });
   points.forEach(P => {
     g += `<circle cx="${PX(P.x)}" cy="${PY(P.y)}" r="${P.r || 5.5}" fill="${P.color || "#2f5bea"}" stroke="#fff" stroke-width="1.5"/>`;
     if (P.label) g += `<text x="${PX(P.x) + 8}" y="${PY(P.y) - 8}" font-size="13" font-weight="700" fill="${P.color || "#2f5bea"}">${P.label}</text>`;
@@ -324,14 +325,15 @@ function pnorm(s) {
   return " " + String(s || "").toUpperCase()
     .replace(/(^|[\s≅=,(])M?<(?=[A-Z])/g, "$1∠").replace(/^M<(?=[A-Z])/, "∠")      // "<ABC" or "m<B" typed for an angle
     .replace(/[̅‾¯]/g, "")
-    .replace(/MEASURE OF\s*/g, "∠").replace(/\bM\s*ANGLE\s*/g, "∠").replace(/\bANGLES?\s*/g, "∠").replace(/\bANG\s+/g, "∠")
+    .replace(/MEASURE OF\s*/g, "∠").replace(/\bM\s*ANGLE\s*/g, "∠").replace(/\bANGLES?\s*/g, "∠").replace(/\bANG\s+(?=[A-Z0-9][^≅=]*)(?![A-Z]{0,2}\s*(≅|=|CONG))/g, "∠")
     .replace(/\bTRIANGLES?\s*/g, "△").replace(/[Δ∆]/g, "△")
-    .replace(/\bLINE SEGMENTS?\s*|\bSEGMENTS?\s*|\bSEG\s+/g, "")
+    .replace(/\bLINE SEGMENTS?\s*|\bSEGMENTS?\s*|\bSEG\s+(?=[A-Z]{2}(?![A-Z]))/g, "")
     .replace(/IS CONGRUENT TO|CONGRUENT TO|CONGRUENT|\bCONG\b|~=|=/g, "≅")
     .replace(/IS PERPENDICULAR TO|PERPENDICULAR TO|\bPERP\b/g, "⊥")
+    .replace(/IS PARALLEL TO|PARALLEL TO|\|\|/g, "∥").replace(/ℓ/g, "L")
     .replace(/IS GREATER THAN|GREATER THAN/g, ">").replace(/IS LESS THAN|LESS THAN/g, "<")
     .replace(/\bM\s*∠/g, "∠")
-    .replace(/\s+/g, " ").replace(/\s*([≅⊥∠△<>+,])\s*/g, "$1") + " ";
+    .replace(/\s+/g, " ").replace(/\s*([≅⊥∠△<>+,∥])\s*/g, "$1") + " ";
 }
 const rxEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const segRx = (a, b) => new RegExp(`(?<![A-Z△∠])(?:${a}${b}|${b}${a})(?![A-Z])`, "g");
@@ -340,6 +342,7 @@ const hasSeg = (S, a, b) => countSeg(S, a, b) > 0;
 const angVariants = n => (n.length === 3 ? [n, n[2] + n[1] + n[0]] : [n]);
 const angRx = n => new RegExp(`∠(?:${angVariants(n).map(rxEsc).join("|")})(?![A-Z])`, "g");
 const hasAng = (S, n) => angRx(n).test(S);
+const angAny0 = (S, n) => (Array.isArray(n) ? n : [n]).some(x => hasAng(S, x));
 /* facts */
 const F = {
   segCong: (S, [a, b], [c, d]) => S.includes("≅") && (a + b === c + d || a + b === d + c ? countSeg(S, a, b) >= 2 : hasSeg(S, a, b) && hasSeg(S, c, d)),
@@ -352,6 +355,14 @@ const F = {
     }
     return false;
   },
+  par: (S, [a, b], [c, d]) => S.includes("∥") && hasSeg(S, a, b) && hasSeg(S, c, d),
+  linesPar: S => /(?<![A-Z])L∥M(?![A-Z])|(?<![A-Z])M∥L(?![A-Z])/.test(S),
+  slopeIs(S, [a, b], val) {     // "slope of AB = 2/3"
+    if (!/SLOPE/.test(S) || !hasSeg(S, a, b)) return false;
+    const nums = (S.replace(/[−–]/g, "-").split("≅").slice(1).join("≅").match(/-?\d+(?:\.\d+)?(?:\/-?\d+(?:\.\d+)?)?/g) || []);
+    return nums.some(t => { const [p, q] = t.split("/").map(Number); return Math.abs((q === undefined ? p : p / q) - val) < 0.01; });
+  },
+  sumIs180: (S, names) => /180/.test(S) && /\+/.test(S) && names.every(n => angAny0(S, n)),
   perp: (S, [a, b], [c, d]) => S.includes("⊥") && hasSeg(S, a, b) && hasSeg(S, c, d),
   rightAng: (S, n) => /RIGHT/.test(S) && hasAng(S, n),
   angGreater(S, big, small) {           // ∠big > ∠small  (or ∠small < ∠big)
@@ -382,6 +393,13 @@ const RS = {
   altitude: /ALTITUDE|PERPENDICULAR|⊥/,
   isosceles: /ISOSCELES|(TWO|2) (≅|CONGRUENT|EQUAL)/,
   hinge: /HINGE|SAS INEQUALITY/, hingeConv: /CONVERSE|SSS INEQUALITY/,
+  asa: /\bASA\b|ANGLE.?SIDE.?ANGLE/, vertical: /VERTICAL/, corresponding: /CORRESPOND/, altInt: /ALTERNATE INTERIOR|ALT\.? ?INT/,
+  sameSide: /SAME.?SIDE|CONSECUTIVE INTERIOR/, angleSum: /ANGLE.?SUM|SUM OF (THE )?ANGLES|180|TRIANGLE SUM/,
+  subtract: /SUBTRACT/, substitution: /SUBSTITUT|TRANSITIV/, congSupp: /SUPPLEMENT/, straight: /STRAIGHT|ANGLE ADDITION|LINEAR|180/,
+  slopes: /SLOPE/, parallelogram: /PARALLELOGRAM/, oppSides: /OPPOSITE SIDES|PARALLELOGRAM/, diagBisect: /DIAGONALS? .*BISECT|BISECT|PARALLELOGRAM/,
+  rhombus: /RHOMBUS/, rectangle: /RECTANGLE/, kite: /KITE|GIVEN/, defCong: /DEFINITION|DEF|CONGRUENT TRIANGLES|CORRESPOND/,
+  thirdAngles: /THIRD ANGLE|SUBTRACT|SUBSTITUT/, isoThm: /ISOSCELES|BASE ANGLES/, quadSum: /ANGLE ADDITION|ADD|SUBSTITUT/,
+  converseCorr: /CONVERSE/,
   sideAngle: /OPPOSITE|LONGER|LARGER|BIGGER|GREATER|THEOREM 5|TRIANGLE INEQUALITY|THM/,
   extAngThm: /EXTERIOR ANGLE/,
   positive: /POSITIVE|> ?0|GREATER THAN (0|ZERO)|ANGLE MEASURE|DEF/,
@@ -617,6 +635,100 @@ function triLabels(names, sides = {}, angs = {}) {
     ${side(a, b, sides[a + b], -8, 20)}${side(b, c, sides[b + c], 10, -4)}${side(a, c, sides[a + c], -30, -4)}
     ${angs[a] ? lbl(62, 168, angs[a], 'font-size="13" font-weight="700"') : ""}${angs[b] ? lbl(222, 168, angs[b], 'font-size="13" font-weight="700"') : ""}${angs[c] ? lbl(112, 70, angs[c], 'font-size="13" font-weight="700"') : ""}
     ${NS}</svg>`;
+}
+/* ===================== GEOMETRY FIGURES for Chapters 2, 3, 4, 6 ===================== */
+/* Two parallel lines ℓ (top) and m (bottom) cut by a transversal t, with angles 1–8.
+   1 2 / 3 4 at the top crossing, 5 6 / 7 8 at the bottom. Angles 1,4,5,8 are acute in the picture; 2,3,6,7 are obtuse. */
+const PAR_GROUP = n => ([1, 4, 5, 8].includes(n) ? "A" : "B");
+function parFig(labels = {}, opts = {}) {
+  const T = [150, 60], Bm = [205, 150];             // intersections with ℓ (y=60) and m (y=150)
+  const off = { 1: [-30, -10], 2: [14, -10], 3: [-34, 22], 4: [10, 22] };
+  const at = (P, k, txt) => `<text x="${P[0] + off[k][0]}" y="${P[1] + off[k][1]}" font-size="15" font-weight="700" fill="#2f5bea">${txt}</text>`;
+  let g = `<line x1="20" y1="60" x2="300" y2="60" stroke="currentColor" stroke-width="2.5"/><line x1="20" y1="150" x2="300" y2="150" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="117" y1="6" x2="238" y2="204" stroke="currentColor" stroke-width="2"/>
+    <text x="304" y="64" font-size="15" font-style="italic">${opts.l || "ℓ"}</text><text x="304" y="154" font-size="15" font-style="italic">${opts.m || "m"}</text>
+    <text x="242" y="205" font-size="15" font-style="italic">t</text>`;
+  [1, 2, 3, 4].forEach(k => { g += at(T, k, labels[k] ?? k); g += at(Bm, k, labels[k + 4] ?? (k + 4)); });
+  if (opts.arrows) g += `<path d="M262,55 l8,5 l-8,5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M262,145 l8,5 l-8,5" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  return `<svg class="fig" viewBox="0 0 330 215" aria-hidden="true" style="max-width:360px">${g}</svg>`;
+}
+/* Quadrilaterals: vertices drawn as A, B, C, D (clockwise from top-left) and diagonal point E */
+const QUAD = {
+  parallelogram: { A: [80, 40], B: [280, 40], C: [230, 175], D: [30, 175] },
+  rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
+  rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
+  square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
+  kite: { A: [150, 18], B: [245, 80], C: [150, 198], D: [55, 80] },
+  trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
+};
+function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, names = "ABCD", e = "E", right = false } = {}) {
+  const P = QUAD[kind], keys = ["A", "B", "C", "D"], cen = [(P.A[0] + P.C[0]) / 2, (P.A[1] + P.C[1]) / 2];
+  const ctr = [keys.reduce((s, k) => s + P[k][0], 0) / 4, keys.reduce((s, k) => s + P[k][1], 0) / 4];
+  const E = kind === "kite" ? [150, 80] : kind === "trapezoid" ? [150, 40 + (175 - 40) * (110 / 360)] : cen;
+  const out = (Q, d = 16) => { const v = [Q[0] - ctr[0], Q[1] - ctr[1]], L = Math.hypot(...v) || 1; return [Q[0] + v[0] / L * d, Q[1] + v[1] / L * d + 5]; };
+  let g = `<polygon points="${keys.map(k => P[k]).join(" ")}" fill="none" stroke="currentColor" stroke-width="3"/>`;
+  if (diag) g += `<line x1="${P.A[0]}" y1="${P.A[1]}" x2="${P.C[0]}" y2="${P.C[1]}" stroke="#2f5bea" stroke-width="2"/><line x1="${P.B[0]}" y1="${P.B[1]}" x2="${P.D[0]}" y2="${P.D[1]}" stroke="#2f5bea" stroke-width="2"/>
+    <text x="${E[0] + 8}" y="${E[1] - 6}" font-size="15" fill="#2f5bea">${e}</text>`;
+  if (right) g += `<path d="M${P.A[0]},${P.A[1] + 12} h12 v-12" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+  keys.forEach((k, i) => { const o = out(P[k]); g += `<text x="${o[0] - 5}" y="${o[1]}" font-size="16">${names[i]}</text>`; });
+  Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 18);
+    g += `<text x="${o[0]}" y="${o[1]}" font-size="14" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(angs).forEach(([k, t]) => { const Q = P[k], v = [ctr[0] - Q[0], ctr[1] - Q[1]], L = Math.hypot(...v);
+    g += `<text x="${Q[0] + v[0] / L * 30}" y="${Q[1] + v[1] / L * 30 + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
+    g += `<text x="${m[0] + 6}" y="${m[1] - 4}" font-size="13" font-weight="700" fill="#2f5bea">${t}</text>`; });
+  return `<svg class="fig" viewBox="0 0 300 215" aria-hidden="true">${g}</svg>`;
+}
+/* Proof figures (letters A–F, relabeled per version) */
+const FIG = {
+  bowtie: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><line x1="40" y1="40" x2="260" y2="170" stroke="currentColor" stroke-width="2.5"/><line x1="40" y1="170" x2="260" y2="40" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="40" y1="40" x2="40" y2="170" stroke="currentColor" stroke-width="2.5"/><line x1="260" y1="40" x2="260" y2="170" stroke="currentColor" stroke-width="2.5"/>
+    <text x="22" y="38" font-size="16">A</text><text x="22" y="182" font-size="16">B</text><text x="266" y="182" font-size="16">C</text><text x="266" y="38" font-size="16">D</text><text x="145" y="92" font-size="16">E</text></svg>`,
+  kiteTri: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="150,20 260,100 150,180 40,100" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="150" y1="20" x2="150" y2="180" stroke="#2f5bea" stroke-width="2"/>
+    <text x="144" y="14" font-size="16">A</text><text x="266" y="105" font-size="16">B</text><text x="144" y="196" font-size="16">C</text><text x="22" y="105" font-size="16">D</text></svg>`,
+  isoBis: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="150,20 260,175 40,175" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="150" y1="20" x2="150" y2="175" stroke="#2f5bea" stroke-width="2"/>
+    <text x="144" y="14" font-size="16">A</text><text x="264" y="192" font-size="16">B</text><text x="24" y="192" font-size="16">C</text><text x="144" y="194" font-size="16">D</text></svg>`,
+  overlap: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><line x1="40" y1="30" x2="270" y2="60" stroke="currentColor" stroke-width="2.5"/><line x1="40" y1="30" x2="230" y2="185" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="270" y1="60" x2="120" y2="95" stroke="#2f5bea" stroke-width="2"/><line x1="230" y1="185" x2="155" y2="45" stroke="#2f5bea" stroke-width="2"/>
+    <text x="22" y="30" font-size="16">A</text><text x="148" y="38" font-size="16">B</text><text x="276" y="64" font-size="16">C</text><text x="102" y="108" font-size="16">D</text><text x="236" y="196" font-size="16">E</text></svg>`,
+  shareBase: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="50,40 60,175 240,175 250,40" fill="none" stroke="currentColor" stroke-width="0"/>
+    <line x1="60" y1="175" x2="240" y2="175" stroke="currentColor" stroke-width="2.5"/><line x1="60" y1="175" x2="60" y2="40" stroke="currentColor" stroke-width="2.5"/><line x1="240" y1="175" x2="240" y2="40" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="60" y1="40" x2="240" y2="175" stroke="#2f5bea" stroke-width="2"/><line x1="240" y1="40" x2="60" y2="175" stroke="#2f5bea" stroke-width="2"/>
+    <path d="M60,163 h12 v12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M240,163 h-12 v12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="42" y="40" font-size="16">A</text><text x="42" y="192" font-size="16">B</text><text x="246" y="192" font-size="16">C</text><text x="246" y="40" font-size="16">D</text></svg>`,
+  triPar: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="40,170 260,170 140,50" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="20" y1="50" x2="290" y2="50" stroke="#2f5bea" stroke-width="2"/>
+    <text x="22" y="190" font-size="16">A</text><text x="134" y="40" font-size="16">B</text><text x="264" y="190" font-size="16">C</text>
+    <text x="100" y="68" font-size="14" font-weight="700" fill="#2f5bea">1</text><text x="134" y="78" font-size="14" font-weight="700" fill="#2f5bea">2</text><text x="164" y="68" font-size="14" font-weight="700" fill="#2f5bea">3</text>
+    <text x="278" y="44" font-size="14" font-style="italic">ℓ</text></svg>`,
+  quadDiag: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="80,35 280,35 230,170 30,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="80" y1="35" x2="230" y2="170" stroke="#2f5bea" stroke-width="2"/><line x1="280" y1="35" x2="30" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="68" y="28" font-size="16">A</text><text x="282" y="28" font-size="16">B</text><text x="234" y="188" font-size="16">C</text><text x="18" y="188" font-size="16">D</text><text x="148" y="92" font-size="16">E</text></svg>`,
+  quadOne: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="80,35 280,35 230,170 30,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="80" y1="35" x2="230" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="68" y="28" font-size="16">A</text><text x="282" y="28" font-size="16">B</text><text x="234" y="188" font-size="16">C</text><text x="18" y="188" font-size="16">D</text></svg>`,
+  quadBD: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="80,35 280,35 230,170 30,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="280" y1="35" x2="30" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="68" y="28" font-size="16">A</text><text x="282" y="28" font-size="16">B</text><text x="234" y="188" font-size="16">C</text><text x="18" y="188" font-size="16">D</text></svg>`,
+  quadSum: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="60,40 250,25 270,175 40,160" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="60" y1="40" x2="270" y2="175" stroke="#2f5bea" stroke-width="2"/>
+    <text x="44" y="36" font-size="16">A</text><text x="256" y="22" font-size="16">B</text><text x="276" y="190" font-size="16">C</text><text x="24" y="176" font-size="16">D</text></svg>`,
+  trapIso: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="95,40 205,40 275,170 25,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="95" y1="40" x2="275" y2="170" stroke="#2f5bea" stroke-width="2"/><line x1="205" y1="40" x2="25" y2="170" stroke="#2f5bea" stroke-width="2"/>
+    <text x="82" y="32" font-size="16">A</text><text x="208" y="32" font-size="16">D</text><text x="278" y="188" font-size="16">C</text><text x="12" y="188" font-size="16">B</text></svg>`,
+  rhombusDiag: `<svg class="fig" viewBox="0 0 300 200" aria-hidden="true"><polygon points="150,15 270,100 150,185 30,100" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="150" y1="15" x2="150" y2="185" stroke="#2f5bea" stroke-width="2"/><line x1="30" y1="100" x2="270" y2="100" stroke="#2f5bea" stroke-width="2"/>
+    <text x="144" y="11" font-size="16">A</text><text x="276" y="105" font-size="16">B</text><text x="144" y="199" font-size="16">C</text><text x="12" y="105" font-size="16">D</text><text x="156" y="94" font-size="16">E</text></svg>`,
+  coordPlane: ""
+};
+/* Coordinate figure on the −8..8 plane for slope proofs */
+function coordFig(pts, closed = true) {
+  const lines = []; const P = pts.map(p => ({ x: p[0], y: p[1], label: p[2], color: "#14213d" }));
+  let svg = planeSVG({ points: P });
+  const path = pts.map(p => `${PX(p[0])},${PY(p[1])}`).join(" ");
+  return svg.replace("</svg>", `<polygon points="${path}" fill="none" stroke="#2f5bea" stroke-width="2.5" ${closed ? "" : 'style="display:none"'}/></svg>`);
 }
 /* ===================== CHAPTER 5 PROOFS — one OBJECTIVES list per lesson =====================
    Each gen() picks new letters, so every try is a new version. 4 key steps = 4 points. */
@@ -1250,7 +1362,7 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
 /* click-to-plot: one point (plot) or two points (graphline) */
 function needPts() { return S.prob.type === "graphline" ? 2 : 1; }
 function drawPlane() {
-  const pr = S.prob, lines = [], pts = [];
+  const pr = S.prob, base = pr.base || {}, lines = [...(base.lines || [])], pts = [...(base.points || [])], polys = [...(base.polys || [])];
   if (pr.type === "graphline" && S.sel.length === 2 && S.sel[0][0] !== S.sel[1][0]) {
     const [[x1, y1], [x2, y2]] = S.sel; lines.push({ n: y2 - y1, d: x2 - x1, b: y1 - ((y2 - y1) / (x2 - x1)) * x1, color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" });
   }
@@ -1259,7 +1371,7 @@ function drawPlane() {
     else lines.push({ n: pr.answer.n, d: pr.answer.d, b: pr.answer.b, color: "#12804a", dash: true });
   }
   S.sel.forEach(([x, y]) => pts.push({ x, y, label: coord(x, y), color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" }));
-  document.getElementById("planeWrap").innerHTML = planeSVG({ lines, points: pts, id: "plane" });
+  document.getElementById("planeWrap").innerHTML = planeSVG({ lines, points: pts, polys, id: "plane" });
   const need = needPts();
   document.getElementById("selTxt").textContent = S.answered ? "" : S.sel.length ? `You picked ${S.sel.map(p => coord(...p)).join(" and ")}${S.sel.length < need ? " — tap one more point" : ""}` : `Tap the graph to plot ${need === 2 ? "two points" : "the point"}.`;
   if (!S.answered) document.getElementById("plane").addEventListener("click", planeClick);
