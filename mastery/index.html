@@ -17,10 +17,11 @@ h1{margin:6px 0 0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 .dots{display:flex;gap:6px;flex:none}.dots span{width:18px;height:18px;border-radius:50%;background:var(--accent)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
 .top{display:flex;gap:14px;align-items:center}
-.icon{flex:none;width:52px;height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:1.6rem}
+.icon{flex:none;width:52px;height:52px;font-weight:800;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:1.6rem}
 .title{font-weight:700;font-size:1.2rem}
 .desc{color:var(--muted);font-size:.93rem;margin-top:2px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kind{flex-basis:100%;font-weight:700;font-size:.9rem;color:var(--muted);margin-bottom:-4px}
 .btn{flex:1;min-width:150px;text-align:center;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px;border:2px solid var(--accent)}
 .btn.hw{background:var(--accent);color:#fff}
 .btn.cls{color:var(--accent);background:transparent}
@@ -44,9 +45,17 @@ h1{margin:6px 0 0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 // ---------- TEACHER: add modules here ----------
 // Each module has a homework page and an in-class page (in-class only opens when B1 is checked in Mastery Settings).
 var MODULES = [
-  { icon: "△", title: "Chapter 5: Circumcenter", desc: "Perpendicular bisectors, finding the circumcenter, and its properties. 9 skills.",
-    homework: "ch5-homework.html", inclass: "ch5-inclass.html" },
-  { icon: "➗", title: "Algebra for Geometry", desc: "Integers, fractions, equations, proportions, slope, lines, radicals, factoring, and quadratics. 12 skills.",
+  { icon: "5-1", title: "5-1 Perpendicular and Angle Bisectors", desc: "Perpendicular and angle bisector theorems, equations of bisectors.",
+    homework: "g5-1-apps-homework.html", inclass: "g5-1-apps-class.html", phomework: "g5-1-proofs-homework.html", pinclass: "g5-1-proofs-class.html" },
+  { icon: "5-2", title: "5-2 Bisectors in Triangles", desc: "Circumcenter and incenter.",
+    homework: "g5-2-apps-homework.html", inclass: "g5-2-apps-class.html", phomework: "g5-2-proofs-homework.html", pinclass: "g5-2-proofs-class.html" },
+  { icon: "5-3", title: "5-3 Medians and Altitudes", desc: "Centroid and orthocenter.",
+    homework: "g5-3-apps-homework.html", inclass: "g5-3-apps-class.html", phomework: "g5-3-proofs-homework.html", pinclass: "g5-3-proofs-class.html" },
+  { icon: "5-4", title: "5-4 Inequalities in One Triangle", desc: "Sides and angles, the Triangle Inequality, exterior angles.",
+    homework: "g5-4-apps-homework.html", inclass: "g5-4-apps-class.html", phomework: "g5-4-proofs-homework.html", pinclass: "g5-4-proofs-class.html" },
+  { icon: "5-5", title: "5-5 Inequalities in Two Triangles", desc: "The Hinge Theorem and its converse.",
+    homework: "g5-5-apps-homework.html", inclass: "g5-5-apps-class.html", phomework: "g5-5-proofs-homework.html", pinclass: "g5-5-proofs-class.html" },
+  { icon: "\u2797", title: "Algebra for Geometry", desc: "Integers, fractions, equations, proportions, slope, lines, radicals, factoring, and quadratics. 12 skills.",
     homework: "algebra-homework.html", inclass: "algebra-inclass.html" }
 ];
 // ------------------------------------------------
@@ -55,8 +64,12 @@ var MODULES = [
   document.getElementById("list").innerHTML = MODULES.map(function (m) {
     return '<div class="card" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
       '</div><div class="desc">' + esc(m.desc) + '</div></div></div><div class="btns">' +
+      (m.phomework ? '<span class="kind">Applications</span>' : '') +
       '<a class="btn hw" href="' + esc(m.homework) + '">Homework<small>Any topic, anytime</small></a>' +
-      '<a class="btn cls" href="' + esc(m.inclass) + '">In Class<small>Only during class</small></a></div></div>';
+      '<a class="btn cls" href="' + esc(m.inclass) + '">In Class<small>Only during class</small></a></div>' +
+      (m.phomework ? '<div class="btns"><span class="kind">Proofs</span>' +
+        '<a class="btn hw" href="' + esc(m.phomework) + '">Homework<small>Model proof after each try</small></a>' +
+        '<a class="btn cls" href="' + esc(m.pinclass) + '">In Class<small>Only during class</small></a></div>' : '') + '</div>';
   }).join("");
 })();
 </script>
