@@ -92,6 +92,11 @@
   .tbody .note { font-size:14px; }
   .sugg { color:#b35c00; font-weight:600; }
   .go { color:var(--accent); font-size:22px; font-weight:700; }
+  .fields { display:grid; gap:10px; margin-bottom:10px; }
+  label.fld { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:17px; margin:0; }
+  label.fld span { flex:none; min-width:120px; font-weight:600; }
+  label.fld input { flex:1 1 auto; min-width:0; width:100%; }
+  svg.plane { max-width:420px; touch-action:manipulation; cursor:crosshair; }
   label.chk { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:16px; }
 </style>
 </head>
@@ -109,6 +114,7 @@ const CONFIG = {
   TRACK: "alg-class",        // track name in the sheet; ends in "class" for the in-class page
   PREFIX: "alg-",      // "" for Chapter 5, "alg-" for Algebra for Geometry
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbybuc6vIWuVdgMJGryr3Qj7RMw9ekpVRBk4sWIF-UlWn0lVo74tdxTmo7a-r8Kzw69R/exec",            // paste your Apps Script web app URL between the quotes
+  BOOK: "geometry",         // which class sheet: "geometry" or "algebra"
   TEACHER_DEMO: false  // true only on the demo page
 };
 
@@ -151,10 +157,34 @@ function rightSVG(a, b, c) {
     <text x="172" y="92" font-size="18" font-weight="700">${c}</text></svg>`;
 }
 
+/* ----- four-quadrant coordinate plane, −8..8 (used for graphs and click-to-plot) ----- */
+const PL = { R: 8, u: 20, M: 22 }; PL.VB = 2 * PL.M + 2 * PL.R * PL.u;
+const PX = x => PL.M + (x + PL.R) * PL.u, PY = y => PL.M + (PL.R - y) * PL.u;
+let planeSeq = 0;
+function planeSVG({ lines = [], points = [], id = "" } = {}) {
+  const { R, u, VB } = PL, cid = "clip" + (++planeSeq);
+  let g = `<defs><clipPath id="${cid}"><rect x="${PX(-R)}" y="${PY(R)}" width="${2 * R * u}" height="${2 * R * u}"/></clipPath></defs>`;
+  for (let i = -R; i <= R; i++) g += `<line x1="${PX(i)}" y1="${PY(-R)}" x2="${PX(i)}" y2="${PY(R)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/><line x1="${PX(-R)}" y1="${PY(i)}" x2="${PX(R)}" y2="${PY(i)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/>`;
+  g += `<line x1="${PX(-R)}" y1="${PY(0)}" x2="${PX(R)}" y2="${PY(0)}" stroke="currentColor" stroke-width="1.8"/><line x1="${PX(0)}" y1="${PY(-R)}" x2="${PX(0)}" y2="${PY(R)}" stroke="currentColor" stroke-width="1.8"/>`;
+  for (let i = -R + 2; i < R; i += 2) if (i) g += `<text x="${PX(i)}" y="${PY(0) + 14}" font-size="10" text-anchor="middle" fill="#667085">${i}</text><text x="${PX(0) - 4}" y="${PY(i) + 4}" font-size="10" text-anchor="end" fill="#667085">${i}</text>`;
+  g += `<text x="${PX(R) + 6}" y="${PY(0) + 4}" font-size="12">x</text><text x="${PX(0) + 4}" y="${PY(R) - 6}" font-size="12">y</text>`;
+  lines.forEach(L => {
+    const y = x => (L.n * x) / L.d + L.b;
+    g += `<line clip-path="url(#${cid})" x1="${PX(-R - 2)}" y1="${PY(y(-R - 2))}" x2="${PX(R + 2)}" y2="${PY(y(R + 2))}" stroke="${L.color || "#2f5bea"}" stroke-width="3" ${L.dash ? 'stroke-dasharray="8 6"' : ""}/>`;
+  });
+  points.forEach(P => {
+    g += `<circle cx="${PX(P.x)}" cy="${PY(P.y)}" r="${P.r || 5.5}" fill="${P.color || "#2f5bea"}" stroke="#fff" stroke-width="1.5"/>`;
+    if (P.label) g += `<text x="${PX(P.x) + 8}" y="${PY(P.y) - 8}" font-size="13" font-weight="700" fill="${P.color || "#2f5bea"}">${P.label}</text>`;
+  });
+  return `<svg class="fig plane" ${id ? `id="${id}"` : ""} viewBox="0 0 ${VB} ${VB}" aria-hidden="true">${g}</svg>`;
+}
+const coord = (x, y) => `(${ng(x)}, ${ng(y)})`;
+
 /* ===================== MATH + DRAWING HELPERS ===================== */
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 function frac(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? `${n}` : `${n}/${d}`; }
 const neg = s => String(s).replace(/^-/, "−");
+const ng = n => neg(String(n));
 const cx = n => (n === 1 ? "x" : n === -1 ? "−x" : `${neg(n)}x`);
 const minusX = (v, name = "x") => (v === 0 ? name : v > 0 ? `${name} − ${v}` : `${name} + ${-v}`);
 function simplifyRoot(n) { let out = 1, inside = n; for (let k = 2; k * k <= inside; k++) while (inside % (k * k) === 0) { inside /= k * k; out *= k; } return { out, inside }; }
@@ -273,8 +303,8 @@ const ROOT_FMT = "You can type a radical like √20 or 2√5 (or sqrt20), or a d
    types: number (default) | simplest (fraction in lowest terms) | line | radical | factor | set | pair | choice */
 const nz = (a, b) => { let v; do { v = R(a, b); } while (v === 0); return v; };
 const sq = n => (n < 0 ? `(${n})` : `${n}`);
-const ng = n => neg(String(n));
 const FRAC_FMT = "Type a fraction in lowest terms, like 3/4 or -7/2 (or a whole number).";
+const SLOPE_FMT_A = "Type the slope as a fraction or whole number, like 2/3, -3, or 0.";
 function polyText(a, b, c) {    // ax² + bx + c
   const t = [];
   if (a) t.push(`${a === 1 ? "" : a === -1 ? "−" : ng(a)}x²`);
@@ -351,8 +381,8 @@ const OBJECTIVES = [
   { title: "A6 Slope from two points", gen() {
       let x1, y1, x2, y2; do { x1 = R(0, 10); y1 = R(0, 10); x2 = R(0, 10); y2 = R(0, 10); } while (x1 === x2 || y1 === y2);
       const m = frac(y2 - y1, x2 - x1);
-      return { type: "simplest", prompt: `Find the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2}).`,
-        svg: gridSVG([{ x: x1, y: y1, label: "" }, { x: x2, y: y2, label: "" }], false), format: FRAC_FMT,
+      return { type: "fraction", prompt: `Find the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2}).`,
+        svg: gridSVG([{ x: x1, y: y1, label: "" }, { x: x2, y: y2, label: "" }], false), format: SLOPE_FMT_A,
         answer: (y2 - y1) / (x2 - x1), answerText: neg(m),
         solution: ["m = (y₂ − y₁)/(x₂ − x₁)", `= (${y2} − ${y1})/(${x2} − ${x1}) = ${ng(y2 - y1)}/${x2 - x1 < 0 ? `(${ng(x2 - x1)})` : x2 - x1}`, `= ${neg(m)}`] };
   }},
@@ -366,7 +396,7 @@ const OBJECTIVES = [
         slopeLine = [`Solve for y: ${B === 1 ? "" : B}y = ${linear(-A, C)} → slope = ${neg(frac(n, d))}`];
       } else { given = lineSI(n, d, 0, 0).replace(/x$/, `x ${b > 0 ? "+" : "−"} ${Math.abs(b)}`); slopeLine = [`The slope is ${neg(frac(n, d))}`]; }
       const ans = perp ? -d / n : n / d, ansTxt = perp ? frac(-d, n) : frac(n, d);
-      return { type: "simplest", prompt: `What is the slope of a line ${perp ? "perpendicular" : "parallel"} to  ${given}?`, format: FRAC_FMT,
+      return { type: "fraction", prompt: `What is the slope of a line ${perp ? "perpendicular" : "parallel"} to  ${given}?`, format: SLOPE_FMT_A,
         answer: ans, answerText: neg(ansTxt),
         solution: [...slopeLine, perp ? `Perpendicular → opposite reciprocal: flip it and change the sign → ${neg(ansTxt)}` : `Parallel lines have the same slope: ${neg(ansTxt)}`] };
   }},
@@ -529,8 +559,29 @@ function setMatches(given, roots) {       // "x = 3, x = -5" or "3 or -5", any o
   const a = vals.slice().sort((p, q) => p - q), b = roots.slice().sort((p, q) => p - q);
   return a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
 }
+function simplifyMatches(given, ans) {   // ans {x, y, c}: equivalent AND fully simplified (no parentheses, one term of each kind)
+  const t = String(given).replace(/[−–—]/g, "-").replace(/\s+/g, "").toLowerCase();
+  if (!t || /[()=]/.test(t)) return false;
+  const terms = t.replace(/(?!^)-/g, "+-").split("+").filter(Boolean), count = {};
+  for (const term of terms) { const k = /x/.test(term) && /y/.test(term) ? "xy" : /x/.test(term) ? "x" : /y/.test(term) ? "y" : "c"; count[k] = (count[k] || 0) + 1; if (count[k] > 1) return false; }
+  return [[1.5, -2], [-3, 0.5], [2.25, 4], [0, 0]].every(([x, y]) => Math.abs(evalExpr(t, { x, y }) - (ans.x * x + ans.y * y + ans.c)) < 1e-7);
+}
+function fieldCorrect(f, v) {
+  if (f.type === "fraction") return Math.abs(toNumber(v) - f.answer) < 1e-9;
+  if (f.type === "simplest") return Math.abs(toNumber(v) - f.answer) < 1e-9 && isSimplestFraction(v);
+  return Math.abs(toNumber(v) - f.answer) <= (f.tol ?? 0.01);
+}
 function isCorrect(prob, given) {
   if (prob.type === "choice") return given === prob.answer;
+  if (prob.type === "fields") { const v = String(given).split("|"); return prob.fields.every((f, i) => fieldCorrect(f, v[i] ?? "")); }
+  if (prob.type === "plot") { const n = numbersIn(given); return n.length === 2 && n[0] === prob.answer[0] && n[1] === prob.answer[1]; }
+  if (prob.type === "graphline") {
+    const n = numbersIn(given); if (n.length !== 4 || (n[0] === n[2] && n[1] === n[3])) return false;
+    const { n: rise, d, b } = prob.answer, on = (x, y) => d * y === rise * x + d * b;
+    return on(n[0], n[1]) && on(n[2], n[3]);
+  }
+  if (prob.type === "simplify") return simplifyMatches(given, prob.answer);
+  if (prob.type === "fraction") return Math.abs(toNumber(given) - prob.answer) < 1e-9;   // 4/12 counts as 1/3
   if (prob.type === "simplest") return Math.abs(toNumber(given) - prob.answer) < 1e-9 && isSimplestFraction(given);
   if (prob.type === "radical") return radicalMatches(given, prob.answer);
   if (prob.type === "factor") return factorMatches(given, prob.answer);
@@ -558,10 +609,10 @@ const TOTAL = OBJECTIVES.length, TITLES = OBJECTIVES.map(o => o.title);
 async function api(params, body) {
   if (!CONFIG.SCRIPT_URL) return SIM.call(params, body);
   if (body) {
-    const r = await fetch(CONFIG.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const r = await fetch(CONFIG.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, book: CONFIG.BOOK }) });
     return r.json();
   }
-  const r = await fetch(CONFIG.SCRIPT_URL + "?" + new URLSearchParams(params));
+  const r = await fetch(CONFIG.SCRIPT_URL + "?" + new URLSearchParams({ ...params, book: CONFIG.BOOK }));
   return r.json();
 }
 
@@ -760,7 +811,7 @@ function showMenu() {
 
 function nextProblem() {
   if (S.idx >= TOTAL) return showDone();
-  S.prob = OBJECTIVES[S.idx].gen(); S.answered = false; S.active = 0; S.lastInput = Date.now();
+  S.prob = OBJECTIVES[S.idx].gen(); S.answered = false; S.sel = []; S.active = 0; S.lastInput = Date.now();
   render();
   const inp = document.getElementById("ans"); if (inp) inp.focus();
 }
@@ -796,7 +847,12 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
       <div class="prompt">${pr.prompt}</div>
       ${pr.svg || ""}
       ${pr.format ? `<p class="note">${pr.format}</p>` : ""}
-      ${pr.type === "choice" ? `<div class="choices">${pr.choices.map((c, i) => `<button class="choice ${S.answered ? (c === pr.answer ? "right" : c === S.lastGiven ? "wrong" : "") : ""}" data-i="${i}" ${S.answered ? "disabled" : ""}>${c}</button>`).join("")}</div>
+      ${pr.type === "plot" || pr.type === "graphline" ? `<div id="planeWrap"></div>
+        <div class="row" style="align-items:center"><span id="selTxt" class="note" style="flex:1"></span>
+        ${S.answered ? `<button id="next">Next problem →</button>` : `<button class="secondary" id="clr">Clear</button><button id="sub">Check</button>`}</div>`
+      : pr.type === "fields" ? `<div class="fields">${pr.fields.map((f, i) => `<label class="fld"><span>${f.label}</span><input type="text" id="f${i}" autocomplete="off" ${S.answered ? "disabled" : ""}></label>`).join("")}</div>
+        <div class="row">${S.answered ? `<button id="next">Next problem →</button>` : `<button id="sub">Check</button>`}</div>`
+      : pr.type === "choice" ? `<div class="choices">${pr.choices.map((c, i) => `<button class="choice ${S.answered ? (c === pr.answer ? "right" : c === S.lastGiven ? "wrong" : "") : ""}" data-i="${i}" ${S.answered ? "disabled" : ""}>${c}</button>`).join("")}</div>
         ${S.answered ? `<div class="row"><button id="next">Next problem →</button></div>` : ""}`
       : `<div class="row">
         <input type="text" id="ans" inputmode="text" autocomplete="off" placeholder="Your answer" ${S.answered ? "disabled" : ""}>
@@ -806,6 +862,12 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
     </div>
     ${S.free ? `<div class="center"><button class="secondary" onclick="showMenu()">Pick a different topic</button></div>` : objectiveList()}`;
   const inp = document.getElementById("ans");
+  if (pr.type === "plot" || pr.type === "graphline") setupPlane();
+  if (pr.type === "fields") {
+    const vals = S.answered ? String(S.lastGiven).split("|") : [];
+    pr.fields.forEach((f, i) => { const el = document.getElementById("f" + i); if (S.answered) el.value = vals[i] || "";
+      else el.addEventListener("keydown", e => { if (e.key === "Enter") { const nx = document.getElementById("f" + (i + 1)); nx ? nx.focus() : submit(); } }); });
+  }
   if (S.answered) {
     if (inp) inp.value = S.lastGiven;
     document.getElementById("next").onclick = nextProblem;
@@ -814,13 +876,49 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
     app.querySelectorAll("button.choice").forEach(btn => btn.onclick = () => submit(pr.choices[btn.dataset.i]));
   } else {
     document.getElementById("sub").onclick = () => submit();
-    inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
   }
+}
+
+/* click-to-plot: one point (plot) or two points (graphline) */
+function needPts() { return S.prob.type === "graphline" ? 2 : 1; }
+function drawPlane() {
+  const pr = S.prob, lines = [], pts = [];
+  if (pr.type === "graphline" && S.sel.length === 2 && S.sel[0][0] !== S.sel[1][0]) {
+    const [[x1, y1], [x2, y2]] = S.sel; lines.push({ n: y2 - y1, d: x2 - x1, b: y1 - ((y2 - y1) / (x2 - x1)) * x1, color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" });
+  }
+  if (S.answered && !S.lastCorrect) {
+    if (pr.type === "plot") pts.push({ x: pr.answer[0], y: pr.answer[1], color: "#12804a", label: "correct" });
+    else lines.push({ n: pr.answer.n, d: pr.answer.d, b: pr.answer.b, color: "#12804a", dash: true });
+  }
+  S.sel.forEach(([x, y]) => pts.push({ x, y, label: coord(x, y), color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" }));
+  document.getElementById("planeWrap").innerHTML = planeSVG({ lines, points: pts, id: "plane" });
+  const need = needPts();
+  document.getElementById("selTxt").textContent = S.answered ? "" : S.sel.length ? `You picked ${S.sel.map(p => coord(...p)).join(" and ")}${S.sel.length < need ? " — tap one more point" : ""}` : `Tap the graph to plot ${need === 2 ? "two points" : "the point"}.`;
+  if (!S.answered) document.getElementById("plane").addEventListener("click", planeClick);
+}
+function planeClick(e) {
+  const r = e.currentTarget.getBoundingClientRect(), k = PL.VB / r.width;
+  const x = Math.round(((e.clientX - r.left) * k - PL.M) / PL.u) - PL.R, y = PL.R - Math.round(((e.clientY - r.top) * k - PL.M) / PL.u);
+  if (Math.abs(x) > PL.R || Math.abs(y) > PL.R) return;
+  if (S.sel.length >= needPts()) S.sel = [];
+  if (!S.sel.some(p => p[0] === x && p[1] === y)) S.sel.push([x, y]);
+  drawPlane();
+}
+function setupPlane() {
+  if (!S.answered) S.sel = S.sel || [];
+  drawPlane();
+  const clr = document.getElementById("clr"); if (clr) clr.onclick = () => { S.sel = []; drawPlane(); };
 }
 
 async function submit(choice) {
   if (S.busy || S.answered) return;
-  const given = choice !== undefined ? choice : document.getElementById("ans").value.trim();
+  const pt = S.prob.type;
+  let given;
+  if (choice !== undefined) given = choice;
+  else if (pt === "plot" || pt === "graphline") { if (S.sel.length < needPts()) { document.getElementById("selTxt").textContent = `Tap ${needPts() === 2 ? "two points" : "a point"} on the graph first.`; return; } given = S.sel.map(p => `(${p[0]}, ${p[1]})`).join("; "); }
+  else if (pt === "fields") { const v = S.prob.fields.map((_, i) => document.getElementById("f" + i).value.trim()); if (v.some(x => !x)) return; given = v.join(" | "); }
+  else given = document.getElementById("ans").value.trim();
   if (!given) return;
   S.busy = true; app.querySelectorAll("#sub, button.choice").forEach(b => b.disabled = true);
   const correct = isCorrect(S.prob, given);
@@ -836,14 +934,17 @@ async function submit(choice) {
   S.busy = false;
   if (res.closed) return showLocked();
   if (!res.ok) return showError(res.error || "Could not save your answer.");
-  S.answered = true; S.lastGiven = given;
+  S.answered = true; S.lastGiven = given; S.lastCorrect = correct;
   applyState(res);
   const nextUp = S.idx < TOTAL ? `<div class="sol">Next up: ${esc(TITLES[S.idx])}${S.focus ? " (focus from your teacher)" : ""}</div>` : "";
   let fb, head;
+  const unsimplified = correct && (S.prob.type === "fraction" ? !isSimplestFraction(given)
+    : S.prob.type === "fields" && S.prob.fields.some((f, i) => f.type === "fraction" && !isSimplestFraction(String(given).split("|")[i] || "")));
+  const lowNote = unsimplified ? `<div class="sol">In lowest terms: ${esc(S.prob.answerText)}</div>` : "";
   if (S.free) {
     const streakNote = S.streak >= S.goal ? `${S.streak} in a row.` : `${S.streak} of ${S.goal} in a row.`;
     if (correct && res.newlyMastered) fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[S.idx])}”.</b><div class="sol">Keep practicing, or pick another topic.</div></div>`;
-    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}</div>`;
+    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}${lowNote}</div>`;
     else fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
           <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
     S.focus = S.focusList.includes(S.idx);
@@ -856,7 +957,7 @@ async function submit(choice) {
     fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[before.idx])}”.</b>${nextUp}</div>`;
     head = { ...before, streak: S.goal };
   } else if (correct) {
-    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.</div>`;
+    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.${lowNote}</div>`;
     head = { ...before, streak: S.streak };
   } else {
     fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
@@ -880,7 +981,7 @@ function fmt(t) { const d = new Date(t); return d.toLocaleDateString(undefined, 
 
 function renderTeacher() {
   const db = SIM.load(), sum = SIM.summary(db), flag = Number(db.settings.flag) || 5;
-  const trackName = t => (/^alg-/.test(t) ? "Algebra " : "") + (/class$/.test(t) ? "In class" : "Homework");
+  const trackName = t => (/class$/.test(t) ? "In class" : "Homework");
   app.innerHTML = `
     <div class="demo">This is a stand-in for your Google Sheet so you can try it. Edits here work the same way as typing in the real sheet.</div>
     <div class="card">
