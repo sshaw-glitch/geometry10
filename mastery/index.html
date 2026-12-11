@@ -300,7 +300,7 @@ var MODULES = [
 (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   document.getElementById("list").innerHTML = MODULES.map(function (m) {
-    if (m.heading) return '<h2 class="ch">' + esc(m.heading) + '</h2>';
+    if (m.heading) { var hid = /Chapter (\d)/.test(m.heading) ? 'ch' + m.heading.match(/Chapter (\d)/)[1] : 'algebra'; return '<h2 class="ch" id="' + hid + '">' + esc(m.heading) + '</h2>'; }
     return '<div class="card" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
       '</div><div class="desc">' + esc(m.desc) + '</div></div></div><div class="btns">' +
       (m.phomework ? '<span class="kind">Applications</span>' : '') +
