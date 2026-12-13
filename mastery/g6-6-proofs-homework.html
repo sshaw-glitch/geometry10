@@ -106,6 +106,11 @@
   table.ptable textarea { overflow:hidden; min-height:38px; }
   table.ptable textarea, table.ptable input { width:100%; min-width:0; font-size:16px; padding:6px; border:1px solid var(--line); border-radius:6px; font-family:inherit; resize:vertical; }
   table.ptable.model td { font-size:15px; }
+  #rsug { position:fixed; display:none; z-index:50; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.15); overflow-y:auto; }
+  #rsug .sg { padding:8px 12px; font-size:15px; line-height:1.35; cursor:pointer; border-bottom:1px solid #eef1f6; white-space:normal; }
+  #rsug .sg:last-child { border-bottom:none; }
+  #rsug .sg.on, #rsug .sg:hover { background:#eef2ff; }
+  #rsug .sg b { color:var(--accent); }
   .syms { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
   button.sym { padding:6px 12px; font-size:18px; background:#eef2ff; color:var(--accent); min-width:44px; }
   pre.pp { white-space:pre-wrap; font-family:inherit; font-size:14px; background:#f6f8fc; padding:8px; border-radius:8px; margin:6px 0; }
@@ -555,11 +560,55 @@ function openProof(i) {
   window.scrollTo(0, 0);
 }
 function grow(el) { if (el.tagName === "TEXTAREA") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }
-function wire(el) { el.addEventListener("focus", () => { lastField = el; }); el.addEventListener("input", () => grow(el)); }
+function wire(el) { el.addEventListener("focus", () => { lastField = el; }); el.addEventListener("input", () => grow(el)); if (el.classList.contains("pr")) wireReason(el); }
+/* ----- reason suggestions: a custom list that shows every reason in full ----- */
+let SUG = null;
+function sugBox() {
+  if (!SUG) { SUG = { el: document.createElement("div"), field: null, items: [], k: -1 }; SUG.el.id = "rsug"; document.body.appendChild(SUG.el);
+    window.addEventListener("resize", () => sugPlace()); window.addEventListener("scroll", () => sugPlace(), true); }
+  return SUG;
+}
+function sugHide() { if (SUG) { SUG.el.style.display = "none"; SUG.field = null; SUG.k = -1; } }
+function sugPlace() {
+  const b = SUG; if (!b || !b.field || b.el.style.display === "none") return;
+  const r = b.field.getBoundingClientRect(), w = Math.min(Math.max(r.width, 360), window.innerWidth - 16);
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), below = window.innerHeight - r.bottom;
+  b.el.style.width = w + "px"; b.el.style.left = left + "px";
+  if (below < 220 && r.top > below) { b.el.style.top = ""; b.el.style.bottom = (window.innerHeight - r.top + 4) + "px"; b.el.style.maxHeight = Math.min(320, r.top - 12) + "px"; }
+  else { b.el.style.bottom = ""; b.el.style.top = (r.bottom + 4) + "px"; b.el.style.maxHeight = Math.min(320, below - 12) + "px"; }
+}
+function sugShow(field) {
+  const b = sugBox(), q = field.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  b.items = REASONS.filter(r => { const t = r.toLowerCase(); return words.every(w => t.includes(w)); });
+  if (q && b.items.length === 1 && b.items[0].toLowerCase() === q) b.items = [];
+  if (!b.items.length) return sugHide();
+  b.field = field; b.k = -1;
+  b.el.innerHTML = b.items.map((r, i) => { const m = r.match(/^(Theorem [\d-]+)(:\s*)(.*)$/);
+    return `<div class="sg" data-i="${i}">${m ? `<b>${esc(m[1])}</b> ${esc(m[3])}` : esc(r)}</div>`; }).join("");
+  b.el.querySelectorAll(".sg").forEach(d => { d.onmousedown = e => e.preventDefault(); d.onclick = () => sugPick(+d.dataset.i); d.onmouseenter = () => sugMark(+d.dataset.i); });
+  b.el.style.display = "block"; b.el.scrollTop = 0; sugPlace();
+}
+function sugMark(i) { const b = SUG; b.k = i; b.el.querySelectorAll(".sg").forEach((d, j) => d.classList.toggle("on", j === i));
+  const d = b.el.children[i]; if (d) { const top = d.offsetTop, bot = top + d.offsetHeight; if (top < b.el.scrollTop) b.el.scrollTop = top; else if (bot > b.el.scrollTop + b.el.clientHeight) b.el.scrollTop = bot - b.el.clientHeight; } }
+function sugPick(i) { const b = SUG, f = b.field; if (!f) return; f.value = b.items[i]; grow(f); sugHide(); f.focus(); f.selectionStart = f.selectionEnd = f.value.length; }
+function wireReason(el) {
+  el.addEventListener("focus", () => sugShow(el));
+  el.addEventListener("input", () => sugShow(el));
+  el.addEventListener("blur", () => setTimeout(() => { if (SUG && SUG.field === el) sugHide(); }, 150));
+  el.addEventListener("keydown", e => {
+    const open = SUG && SUG.field === el && SUG.el.style.display !== "none";
+    if (e.key === "Enter") { e.preventDefault(); if (open && SUG.k >= 0) sugPick(SUG.k); else sugHide(); return; }
+    if (!open) { if (e.key === "ArrowDown") { sugShow(el); e.preventDefault(); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); sugMark(Math.min(SUG.items.length - 1, SUG.k + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sugMark(Math.max(0, SUG.k - 1)); }
+    else if (e.key === "Escape") sugHide();
+    else if (e.key === "Tab" && SUG.k >= 0) { e.preventDefault(); sugPick(SUG.k); }
+  });
+}
 function rowHtml(n, v = {}) {
   return `<tr class="prow"><td class="pn">${n}</td>
     <td><textarea class="ps" rows="1" placeholder="Statement">${esc(v.s || "")}</textarea></td>
-    <td><input class="pr" list="reasons" placeholder="Reason" value="${esc(v.r || "")}"></td></tr>`;
+    <td><textarea class="pr" rows="1" placeholder="Reason (type to search)">${esc(v.r || "")}</textarea></td></tr>`;
 }
 function renderProof(result) {
   const pr = S.prob, st = (S.pst.proofs || {})[OBJECTIVES[S.idx].title] || { tries: 0 }, max = S.pst.max || 5;
@@ -579,7 +628,6 @@ function renderProof(result) {
           : Array.from({ length: 6 }, () => ({})).map((v, i) => rowHtml(i + 1, v)).join("")}</tbody></table>
       ${result ? "" : `<div class="syms">${SYMS.map(x => `<button class="sym" data-s="${x}">${x}</button>`).join("")}</div>
         <div class="row"><button class="secondary" id="addrow">+ Add row</button><button id="psub">Check my proof</button></div>`}
-      <datalist id="reasons">${REASONS.map(r => `<option value="${esc(r)}">`).join("")}</datalist>
       <div id="fb">${result ? result.fb : ""}</div>
     </div>
     ${showModel ? `<div class="card"><h2>Model proof</h2><table class="ptable model"><thead><tr><th></th><th>Statements</th><th>Reasons</th></tr></thead>
