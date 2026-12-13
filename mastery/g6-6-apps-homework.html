@@ -642,7 +642,7 @@ function eqP(lo = 6, hi = 50) { let a, b, c, x, val; do { x = R(2, 9); a = R(2, 
 const slv = q => [`${term(q.a, q.b)} = ${term(q.c, q.d)}`, `${cx(q.a - q.c)} = ${neg(q.d - q.b)}`, `x = ${q.x}`];
 const NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
 const NG = n => NAMES[n] ? `${NAMES[n]} (${n} sides)` : `${n}-gon`;
-const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [], V64E = [], V64C = [], V65E = [], V65C = [];
+const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [], V64E = [], V64C = [], V65E = [], V65C = [], V66K = [], V66E = [], V66C = [];
 function supp(q) { return [`(${term(q.a, q.b)}) + (${term(q.c, q.d)}) = 180`, `${term(q.a + q.c, q.b + q.d)} = 180`, `x = ${q.x}`]; }
 function suppPair() { for (;;) { const x = R(5, 25), a = R(2, 6), b = R(-10, 30), c = R(1, 5), A = a * x + b, d = 180 - A - c * x; if (A < 30 || A > 150 || Math.abs(d) > 60) continue; return { a, b, c, d, x, A, B: 180 - A }; } }
 
@@ -1117,7 +1117,80 @@ const APPS = {
           choices: ["Square", "Rectangle", "Rhombus", "Parallelogram"], answer: kind, answerText: kind,
           solution: [`AB² = ${L(u)}, AD² = ${L(v)} → sides ${L(u) === L(v) ? "all congruent" : "not all congruent"}`, `Slopes of AB and AD ${dot === 0 ? "are opposite reciprocals → right angles" : "are not opposite reciprocals → no right angles"}`, `So it is a ${kind.toLowerCase()}.`] };
       }
+  }},
+  /* ---------- book-style skills (Lesson 6-6 exercises) ---------- */
+  { title: "Classify the parallelogram (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, h = R(3, 15), t = R(20, 70);
+      const cases = [
+        [`The diagonals meet at ${E}, and ${A}${E} = ${B}${E} = ${C}${E} = ${D}${E} = ${h}.`, "Rectangle", "All four halves are equal, so the diagonals are congruent → rectangle. (Nothing says they are perpendicular.)"],
+        [`The diagonals meet at ${E}, and ${A}${C} ⊥ ${B}${D}.`, "Rhombus", "Perpendicular diagonals → rhombus."],
+        [`The diagonals are congruent and perpendicular.`, "Square", "Congruent → rectangle; perpendicular → rhombus; both → square."],
+        [`Diagonal ${A}${C} bisects ∠${A} and ∠${C}, and ${A}${C} ≅ ${B}${D}.`, "Square", "A diagonal bisects angles → rhombus; congruent diagonals → rectangle; both → square."],
+        [`m∠${B}${A}${C} = m∠${D}${A}${C} = ${t}°.`, "Rhombus", `Diagonal ${A}${C} bisects ∠${A} → rhombus.`],
+        [`m∠${B}${A}${C} = m∠${D}${A}${C} = 45° and m∠${B}${C}${A} = m∠${D}${C}${A} = 45°.`, "Square", `${A}${C} bisects the angles → rhombus, and m∠${A} = 90° → rectangle. So it's a square.`],
+        [`m∠${A} = 90°.`, "Rectangle", "A parallelogram with one right angle has four right angles → rectangle."],
+        [`${A}${B} ≅ ${B}${C}.`, "Rhombus", "Two consecutive sides congruent → all four sides congruent → rhombus."],
+        [`${A}${B} ≅ ${A}${D} and m∠${A} = 90°.`, "Square", "Consecutive sides congruent → rhombus; a right angle → rectangle; both → square."],
+        [`m∠${A}${B}${C} = ${180 - 2 * t}° and m∠${B}${A}${C} = ${t}°.`, "Rhombus", `In △${A}${B}${C}: m∠${B}${C}${A} = 180 − ${180 - 2 * t} − ${t} = ${t}°, so the triangle is isosceles: ${A}${B} ≅ ${B}${C} → rhombus.`],
+        [`The diagonals meet at ${E}. m∠${E}${A}${B} = ${t}° and m∠${E}${B}${A} = ${90 - t}°.`, "Rhombus", `m∠${A}${E}${B} = 180 − ${t} − ${90 - t} = 90°, so the diagonals are perpendicular → rhombus.`],
+        [`The diagonals meet at ${E}. m∠${E}${A}${B} = ${t}° and m∠${E}${B}${A} = ${t}°.`, "Rectangle", `△${A}${E}${B} is isosceles, so ${A}${E} = ${B}${E}; doubling, ${A}${C} = ${B}${D} → rectangle.`]
+      ];
+      const [info, ans, why] = noRepeat(cases, V66K);
+      return { type: "choice", prompt: `${names} is a parallelogram. ${info} What is the most specific name for ${names}?`, choices: ["Parallelogram", "Rectangle", "Rhombus", "Square"], answer: ans, answerText: ans, solution: [why] };
+  }},
+  { title: "Find x to make it special (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 3);
+      if (kind === 0) { const q = eqP(5, 30), ask = R(0, 1);
+        return { prompt: `${names} is a parallelogram with diagonals meeting at ${E}. ${A}${E} = ${term(q.a, q.b)} and ${B}${E} = ${term(q.c, q.d)}. ${ask ? `For what value of x is ${names} a rectangle?` : `If ${names} is a rectangle, find ${A}${C}.`}`,
+          svg: quadFig("rectangle", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), BE: term(q.c, q.d) } }), answer: ask ? q.x : 2 * q.val, answerText: ask ? `x = ${q.x}` : `${A}${C} = ${2 * q.val}`,
+          solution: ["For a rectangle the diagonals are congruent, so their halves are equal: " + A + E + " = " + B + E + ".", ...slv(q), ...(ask ? [] : [`${A}${C} = 2 · ${q.val} = ${2 * q.val}`])] }; }
+      if (kind === 1) { let a, b, x; do { a = R(2, 9); x = R(4, 25); b = 90 - a * x; } while (Math.abs(b) > 40 || b === 0);
+        return { prompt: `${names} is a parallelogram with diagonals meeting at ${E}. m∠${A}${E}${B} = (${term(a, b)})°. For what value of x is ${names} a rhombus?`, svg: quadFig("rhombus", { names, e: E, diag: true }),
+          answer: x, answerText: `x = ${x}`, solution: ["For a rhombus the diagonals must be perpendicular: " + term(a, b) + " = 90.", `x = ${x}`] }; }
+      if (kind === 2) { const q = eqP(20, 70), ask = R(0, 1);
+        return { prompt: `${names} is a parallelogram. m∠${B}${A}${C} = (${term(q.a, q.b)})° and m∠${D}${A}${C} = (${term(q.c, q.d)})°. ${ask ? `For what value of x is ${names} a rhombus?` : `If ${names} is a rhombus, find m∠${B}${A}${D}.`}`,
+          svg: quadFig("rhombus", { names, e: E, diag: true }), answer: ask ? q.x : 2 * q.val, answerText: ask ? `x = ${q.x}` : `${2 * q.val}°`,
+          solution: [`For a rhombus, diagonal ${A}${C} must bisect ∠${A}.`, ...slv(q), ...(ask ? [] : [`m∠${B}${A}${D} = 2 · ${q.val} = ${2 * q.val}°`])] }; }
+      const t = R(20, 70);
+      return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. m∠${A}${B}${E} = ${t}°. Find m∠${B}${A}${E}.`, svg: quadFig("rhombus", { names, e: E, diag: true }),
+        answer: 90 - t, answerText: `${90 - t}°`, solution: [`In a rhombus the diagonals are perpendicular: m∠${A}${E}${B} = 90°.`, `m∠${B}${A}${E} = 180 − 90 − ${t} = ${90 - t}°`] };
+  }},
+  { title: "Rectangle perimeter from the diagonals", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, [a, b, c] = pick([[5, 12, 13], [10, 24, 26], [6, 8, 10], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25]]), h = c / 2;
+      if (!Number.isInteger(h)) return this.gen();
+      const P = 2 * (a + b);
+      return { prompt: `In parallelogram ${names}, the diagonals meet at ${E} and ${A}${E} = ${B}${E} = ${C}${E} = ${D}${E} = ${h}. ${A}${B} = ${b}. Find the perimeter of ${names}.`,
+        svg: quadFig("rectangle", { names, e: E, diag: true, sides: { AB: `${b}` }, diagLabels: { AE: `${h}`, BE: `${h}`, CE: `${h}`, DE: `${h}` } }), answer: P, answerText: `${P}`,
+        solution: [`The diagonals are congruent (${c} each), so ${names} is a rectangle.`, `${B}${C} = √(${c}² − ${b}²) = ${a}`, `Perimeter = 2(${b} + ${a}) = ${P}`] };
+  }},
+  { title: "Rhombus diagonal on the coordinate plane", gen() {
+      for (;;) { const W = [R(-6, 2), R(-6, 2)], p = R(-4, 4), q = R(-4, 4); if (!p || !q || gcd(Math.abs(p), Math.abs(q)) > 2) continue;
+        const Y = [W[0] + 2 * p, W[1] + 2 * q]; if (Math.abs(Y[0]) > 9 || Math.abs(Y[1]) > 12) continue;
+        const M = [W[0] + p, W[1] + q]; let n = -p, d = q; if (d < 0) { n = -n; d = -d; }
+        const text = lineSI(n, d, M[0], M[1]);
+        return { type: "line", prompt: `WXYZ is a rhombus with W${coord(...W)} and Y${coord(...Y)}. Write an equation of line XZ.`, format: LINE_FMT,
+          answer: { a: n, b: -d, c: n * M[0] - d * M[1] }, answerText: text,
+          solution: ["The diagonals of a rhombus are perpendicular bisectors of each other.", `Midpoint of WY = ${coord(...M)}`, `Slope of WY = ${neg(frac(q, p))}, so slope of XZ = ${neg(frac(n, d))}`, linePS(n, d, M[0], M[1]), text] }; }
+  }},
+  { title: "Error analysis: conditions", gen() {
+      return vocab([
+        ["Sergio says DEFG is a square because its diagonals are congruent and perpendicular. Nothing says DEFG is a parallelogram. What is his error?", "These tests only work for parallelograms; DEFG isn't known to be one", ["Congruent diagonals make a rhombus", "Perpendicular diagonals make a rectangle", "There is no error"], "The conditions in this lesson start with “a parallelogram is a … if”."],
+        ["Becky sees diagonal PR bisect ∠P into 50° and 50° and ∠R into 48° and 48°, and says PQRS is a rhombus. What is her error?", "∠P = 100° and ∠R = 96° are opposite angles that aren't congruent, so PQRS isn't even a parallelogram", ["She should add the angles to 180°", "A diagonal can only bisect one angle", "There is no error"], "The rhombus test only applies to parallelograms."],
+        ["A student says a parallelogram with congruent diagonals is a rhombus. What is the error?", "Congruent diagonals make a rectangle; perpendicular diagonals make a rhombus", ["Congruent diagonals make a kite", "Diagonals can't be congruent", "There is no error"], "Rectangle ↔ congruent diagonals."],
+        ["A student says: “The diagonals of parallelogram ABCD are perpendicular, so it's a square.” What is the error?", "Perpendicular diagonals only show a rhombus; you also need congruent diagonals for a square", ["It should be a rectangle", "Perpendicular diagonals show a kite", "There is no error"], "Square needs both conditions."]
+      ], V66E);
+  }},
+  { title: "Conditions: concepts", gen() {
+      return vocab([
+        ["Which biconditional is true for parallelograms?", "A parallelogram is a rectangle if and only if its diagonals are congruent", ["A parallelogram is a rectangle if and only if its diagonals are perpendicular", "A parallelogram is a rhombus if and only if its diagonals are congruent", "Every quadrilateral with congruent diagonals is a rectangle"], "Theorem 6-21 and its converse."],
+        ["Which properties of the diagonals help classify a parallelogram?", "Whether they are congruent, perpendicular, or bisect the angles", ["Only whether they bisect each other", "Only their total length", "Whether they are parallel"], "Congruent → rectangle; perpendicular or angle-bisecting → rhombus."],
+        ["The longer diagonal of a rhombus is 3 times the shorter diagonal x. What is the perimeter?", "2√10 · x", ["8x", "4x", "6x"], "Half-diagonals x/2 and 3x/2 → side = (x/2)√10 → perimeter = 4 · (x/2)√10 = 2√10 x."],
+        ["Every square is also a ___.", "rectangle and rhombus", ["kite only", "trapezoid", "neither rectangle nor rhombus"], "A square meets both sets of conditions."],
+        ["A parallelogram's diagonals bisect its angles AND are congruent. What is it?", "Square", ["Rectangle", "Rhombus", "Kite"], "Angle-bisecting → rhombus; congruent → rectangle."],
+        ["In a parallelogram, m∠1 + m∠2 = 90°, where ∠1 and ∠2 are the two acute angles of a triangle formed by the diagonals and one side. What is it?", "Rhombus", ["Rectangle", "Square", "None of these"], "The third angle (where the diagonals meet) is 90° → perpendicular diagonals → rhombus."]
+      ], V66C);
   }}
+
 ]
 };
 

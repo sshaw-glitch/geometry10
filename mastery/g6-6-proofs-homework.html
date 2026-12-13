@@ -950,7 +950,33 @@ const PROOFS = {
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(A, E, B), v3(A, E, D)) && /RIGHT|PERPENDICULAR|⊥/.test(r.R + r.S)), miss: `∠${A}${E}${B} ≅ ∠${A}${E}${D} (right angles).` },
           { test: rows => tri(rows, A + E + B, A + E + D, RS.sas), miss: `Prove △${A}${E}${B} ≅ △${A}${E}${D} by SAS.` },
           { test: rows => anyRow(rows, r => segOK(r, A, B, A, D, RS.cpctc)) && anyRow(rows, r => /RHOMBUS/.test(r.S)), miss: `Get ${A}${B} ≅ ${A}${D} by CPCTC, then conclude ${A}${B}${C}${D} is a rhombus.` }] };
+  }},
+  { title: "A parallelogram with congruent diagonals is a rectangle", gen() {
+      const [A, B, C, D] = pickLetters(4), names = A + B + C + D;
+      const aB = [...v3(A, B, C)], aA = [...v3(B, A, D)];
+      return { version: names, svg: quadFig("rectangle", { names, e: "", diag: true }), given: [`${names} is a parallelogram`, `<u>${A}${C}</u> ≅ <u>${B}${D}</u>`], prove: `${names} is a rectangle`,
+        model: [[`${names} is a parallelogram; ${A}${C} ≅ ${B}${D}`, "Given"], [`${B}${C} ≅ ${A}${D}`, "Opposite sides of a parallelogram are congruent"], [`${A}${B} ≅ ${A}${B}`, "Reflexive Property"],
+          [`△${A}${B}${C} ≅ △${B}${A}${D}`, "SSS"], [`∠${A}${B}${C} ≅ ∠${B}${A}${D}`, "CPCTC"], [`m∠${A}${B}${C} + m∠${B}${A}${D} = 180`, "Consecutive angles of a parallelogram are supplementary"],
+          [`m∠${A}${B}${C} = m∠${B}${A}${D} = 90`, "Substitution and Division"], [`${names} is a rectangle`, "Definition of rectangle (a parallelogram with right angles)"]],
+        keys: [
+          { test: rows => anyRow(rows, r => segOK(r, B, C, A, D, RS.oppSides)), miss: `${B}${C} ≅ ${A}${D} (opposite sides of a parallelogram).` },
+          { test: rows => tri(rows, A + B + C, B + A + D, RS.sss), miss: `Prove △${A}${B}${C} ≅ △${B}${A}${D} by SSS (use ${A}${B} ≅ ${A}${B}, Reflexive).` },
+          { test: rows => anyRow(rows, r => angAnyC(r.S, aB, aA) && RS.cpctc.test(r.R)), miss: `∠${A}${B}${C} ≅ ∠${B}${A}${D} by CPCTC.` },
+          { test: rows => anyRow(rows, r => /90|RIGHT/.test(r.S)) && anyRow(rows, r => /RECTANGLE/.test(r.S)), miss: `These congruent angles are also supplementary, so each is 90°. Conclude ${names} is a rectangle.` }] };
+  }},
+  { title: "Congruent base angles at a diagonal make a rectangle", gen() {
+      const [A, B, C, D, E] = pickLetters(5), names = A + B + C + D;
+      return { version: names + E, svg: quadFig("rectangle", { names, e: E, diag: true }), given: [`${names} is a parallelogram`, `∠${A}${B}${E} ≅ ∠${B}${A}${E}`], prove: `${names} is a rectangle`,
+        model: [[`${names} is a parallelogram; ∠${A}${B}${E} ≅ ∠${B}${A}${E}`, "Given"], [`${A}${E} ≅ ${B}${E}`, "Converse of the Isosceles Triangle Theorem"],
+          [`${A}${E} ≅ ${E}${C}; ${B}${E} ≅ ${E}${D}`, "Diagonals of a parallelogram bisect each other"], [`${A}${C} = 2·${A}${E}; ${B}${D} = 2·${B}${E}`, "Segment Addition Postulate"],
+          [`${A}${C} ≅ ${B}${D}`, "Substitution"], [`${names} is a rectangle`, "A parallelogram with congruent diagonals is a rectangle"]],
+        keys: [
+          { test: rows => anyRow(rows, r => F.segCong(r.S, [A, E], [B, E]) && RS.isosceles.test(r.R)), miss: `∠${A}${B}${E} ≅ ∠${B}${A}${E}, so ${A}${E} ≅ ${B}${E} (Converse of the Isosceles Triangle Theorem).` },
+          { test: rows => anyRow(rows, r => (F.segCong(r.S, [A, E], [E, C]) || F.segCong(r.S, [B, E], [E, D])) && RS.diagBisect.test(r.R)), miss: "The diagonals of a parallelogram bisect each other." },
+          { test: rows => anyRow(rows, r => F.segCong(r.S, [A, C], [B, D]) || (/≅|=/.test(r.S) && hasSeg(r.S, A, C) && hasSeg(r.S, B, D) && !/2/.test(r.S))), miss: `Conclude the diagonals are congruent: ${A}${C} ≅ ${B}${D}.` },
+          { test: rows => anyRow(rows, r => /RECTANGLE/.test(r.S) && /DIAGONAL|CONGRUENT|≅|6-21|THEOREM/.test(r.R)), miss: `A parallelogram with congruent diagonals is a rectangle.` }] };
   }}
+
 ]
 };
 
