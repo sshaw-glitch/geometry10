@@ -656,7 +656,7 @@ function parFig(labels = {}, opts = {}) {
 const QUAD = {
   parallelogram: { A: [80, 40], B: [280, 40], C: [230, 175], D: [30, 175] },
   rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
-  rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
+  rhombus: { A: [150, 32], B: [270, 110], C: [150, 188], D: [30, 110] },
   square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
   kite: { A: [150, 34], B: [245, 92], C: [150, 188], D: [55, 92] },
   trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
@@ -875,7 +875,32 @@ const PROOFS = {
           { test: rows => refl(rows, B, D), miss: `${B}${D} ≅ ${B}${D} (Reflexive Property).` },
           { test: rows => tri(rows, A + B + D, C + D + B, RS.sas), miss: `Prove △${A}${B}${D} ≅ △${C}${D}${B} by SAS.` },
           { test: rows => anyRow(rows, r => segOK(r, A, D, C, B, RS.cpctc)) && anyRow(rows, r => /PARALLELOGRAM/.test(r.S)), miss: `Get ${A}${D} ≅ ${C}${B} by CPCTC, then conclude ${A}${B}${C}${D} is a parallelogram.` }] };
+  }},
+  { title: "An angle supplementary to both consecutive angles", gen() {
+      const [A, B, C, D] = pickLetters(4), names = A + B + C + D;
+      return { version: names, svg: quadFig("parallelogram", { names }), given: [`m∠${A} + m∠${B} = 180`, `m∠${A} + m∠${D} = 180`], prove: `${names} is a parallelogram`,
+        model: [[`m∠${A} + m∠${B} = 180; m∠${A} + m∠${D} = 180`, "Given"], [`${A}${D} ∥ ${B}${C}`, "Converse of the Same-Side Interior Angles Theorem"],
+          [`${A}${B} ∥ ${D}${C}`, "Converse of the Same-Side Interior Angles Theorem"], [`${names} is a parallelogram`, "Definition of parallelogram"]],
+        keys: [
+          { test: rows => anyRow(rows, r => F.par(r.S, [A, D], [B, C])), miss: `∠${A} and ∠${B} are same-side interior angles (transversal ${A}${B}) and are supplementary, so ${A}${D} ∥ ${B}${C}.` },
+          { test: rows => anyRow(rows, r => F.par(r.S, [A, B], [D, C])), miss: `∠${A} and ∠${D} are same-side interior angles (transversal ${A}${D}) and are supplementary, so ${A}${B} ∥ ${D}${C}.` },
+          { test: rows => anyRow(rows, r => (F.par(r.S, [A, D], [B, C]) || F.par(r.S, [A, B], [D, C])) && RS.converse.test(r.R)), miss: "The reason for the parallel lines is the Converse of the Same-Side Interior Angles Theorem." },
+          { test: rows => anyRow(rows, r => /PARALLELOGRAM/.test(r.S) && /DEF|BOTH PAIRS|OPPOSITE SIDES.*∥|PARALLEL/.test(r.R)), miss: `Conclude ${names} is a parallelogram (definition: both pairs of opposite sides parallel).` }] };
+  }},
+  { title: "Both pairs of opposite angles congruent", gen() {
+      const [A, B, C, D] = pickLetters(4), names = A + B + C + D, at = (p, v, n) => [v, ...v3(p, v, n)];
+      const aA = at(D, A, B), aB = at(A, B, C), aC = at(B, C, D), aD = at(C, D, A);
+      return { version: names, svg: quadFig("parallelogram", { names }), given: [`∠${A} ≅ ∠${C}`, `∠${B} ≅ ∠${D}`], prove: `${names} is a parallelogram`,
+        model: [[`∠${A} ≅ ∠${C}; ∠${B} ≅ ∠${D}`, "Given"], [`m∠${A} + m∠${B} + m∠${C} + m∠${D} = 360`, "Polygon Angle-Sum Theorem"], [`m∠${A} + m∠${B} + m∠${A} + m∠${B} = 360`, "Substitution"],
+          [`m∠${A} + m∠${B} = 180`, "Division Property of Equality"], [`m∠${A} + m∠${D} = 180`, "Substitution"], [`${A}${D} ∥ ${B}${C}; ${A}${B} ∥ ${D}${C}`, "Converse of the Same-Side Interior Angles Theorem"],
+          [`${names} is a parallelogram`, "Definition of parallelogram"]],
+        keys: [
+          { test: rows => anyRow(rows, r => /360/.test(r.S) && [aA, aB, aC, aD].filter(n => angAny0(r.S, n)).length >= 2), miss: `Start with the Polygon Angle-Sum Theorem: m∠${A} + m∠${B} + m∠${C} + m∠${D} = 360, then substitute.` },
+          { test: rows => anyRow(rows, r => F.sumIs180(r.S, [aA, aB]) || F.sumIs180(r.S, [aC, aD]) || F.sumIs180(r.S, [aB, aC]) || F.sumIs180(r.S, [aA, aD])), miss: `Get m∠${A} + m∠${B} = 180 (divide by 2).` },
+          { test: rows => anyRow(rows, r => F.par(r.S, [A, D], [B, C]) || F.par(r.S, [A, B], [D, C])), miss: "Use the Converse of the Same-Side Interior Angles Theorem to get parallel sides." },
+          { test: rows => anyRow(rows, r => /PARALLELOGRAM/.test(r.S)) && anyRow(rows, r => F.par(r.S, [A, D], [B, C])) && anyRow(rows, r => F.par(r.S, [A, B], [D, C])), miss: `Show both pairs of opposite sides are parallel, then conclude ${names} is a parallelogram.` }] };
   }}
+
 ],
 "6-5": [
   { title: "Diagonals of a rectangle are congruent", gen() {
@@ -899,7 +924,20 @@ const PROOFS = {
           { test: rows => tri(rows, A + E + B, A + E + D, RS.sss), miss: `Prove △${A}${E}${B} ≅ △${A}${E}${D} by SSS (with ${A}${E} ≅ ${A}${E}).` },
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(A, E, B), v3(A, E, D)) && RS.cpctc.test(r.R)), miss: `Use CPCTC: ∠${A}${E}${B} ≅ ∠${A}${E}${D}.` },
           { test: rows => anyRow(rows, r => F.perp(r.S, [A, C], [B, D])) && anyRow(rows, r => /RIGHT/.test(r.S) || /LINEAR|SUPPLEMENT|RIGHT/.test(r.R)), miss: `They form a linear pair, so they are right angles: ${A}${C} ⊥ ${B}${D}.` }] };
+  }},
+  { title: "Each diagonal of a rhombus bisects a pair of opposite angles", gen() {
+      const [A, B, C, D, E] = pickLetters(5), names = A + B + C + D;
+      const bA1 = [...v3(B, A, C), ...v3(B, A, E)], bA2 = [...v3(D, A, C), ...v3(D, A, E)], bC1 = [...v3(B, C, A), ...v3(B, C, E)], bC2 = [...v3(D, C, A), ...v3(D, C, E)];
+      return { version: names + E, svg: quadFig("rhombus", { names, e: E, diag: true }), given: [`${names} is a rhombus`], prove: `∠${B}${A}${C} ≅ ∠${D}${A}${C}, ∠${B}${C}${A} ≅ ∠${D}${C}${A}`,
+        model: [[`${names} is a rhombus`, "Given"], [`${A}${B} ≅ ${A}${D}; ${C}${B} ≅ ${C}${D}`, "Definition of rhombus"], [`${A}${C} ≅ ${A}${C}`, "Reflexive Property"],
+          [`△${A}${B}${C} ≅ △${A}${D}${C}`, "SSS"], [`∠${B}${A}${C} ≅ ∠${D}${A}${C}; ∠${B}${C}${A} ≅ ∠${D}${C}${A}`, "CPCTC"]],
+        keys: [
+          { test: rows => anyRow(rows, r => (F.segCong(r.S, [A, B], [A, D]) || F.segCong(r.S, [C, B], [C, D])) && RS.rhombus.test(r.R)), miss: `All sides of a rhombus are congruent: ${A}${B} ≅ ${A}${D} and ${C}${B} ≅ ${C}${D} (definition of rhombus).` },
+          { test: rows => refl(rows, A, C), miss: `${A}${C} ≅ ${A}${C} (Reflexive Property).` },
+          { test: rows => tri(rows, A + B + C, A + D + C, RS.sss), miss: `Prove △${A}${B}${C} ≅ △${A}${D}${C} by SSS.` },
+          { test: rows => anyRow(rows, r => (angAnyC(r.S, bA1, bA2) || angAnyC(r.S, bC1, bC2)) && RS.cpctc.test(r.R)), miss: `Finish with CPCTC: ∠${B}${A}${C} ≅ ∠${D}${A}${C} and ∠${B}${C}${A} ≅ ∠${D}${C}${A}.` }] };
   }}
+
 ],
 "6-6": [
   { title: "A parallelogram with perpendicular diagonals is a rhombus", gen() {

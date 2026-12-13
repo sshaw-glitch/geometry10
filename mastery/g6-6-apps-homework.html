@@ -425,7 +425,7 @@ function parFig(labels = {}, opts = {}) {
 const QUAD = {
   parallelogram: { A: [80, 40], B: [280, 40], C: [230, 175], D: [30, 175] },
   rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
-  rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
+  rhombus: { A: [150, 32], B: [270, 110], C: [150, 188], D: [30, 110] },
   square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
   kite: { A: [150, 34], B: [245, 92], C: [150, 188], D: [55, 92] },
   trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
@@ -642,7 +642,7 @@ function eqP(lo = 6, hi = 50) { let a, b, c, x, val; do { x = R(2, 9); a = R(2, 
 const slv = q => [`${term(q.a, q.b)} = ${term(q.c, q.d)}`, `${cx(q.a - q.c)} = ${neg(q.d - q.b)}`, `x = ${q.x}`];
 const NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
 const NG = n => NAMES[n] ? `${NAMES[n]} (${n} sides)` : `${n}-gon`;
-const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [];
+const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [], V64E = [], V64C = [], V65E = [], V65C = [];
 function supp(q) { return [`(${term(q.a, q.b)}) + (${term(q.c, q.d)}) = 180`, `${term(q.a + q.c, q.b + q.d)} = 180`, `x = ${q.x}`]; }
 function suppPair() { for (;;) { const x = R(5, 25), a = R(2, 6), b = R(-10, 30), c = R(1, 5), A = a * x + b, d = 180 - A - c * x; if (A < 30 || A > 150 || Math.abs(d) > 60) continue; return { a, b, c, d, x, A, B: 180 - A }; } }
 
@@ -904,7 +904,77 @@ const APPS = {
         return { type: "choice", prompt: `Is ABCD with A${coord(...A)}, B${coord(...B)}, C${coord(...C)}, D${coord(...D)} a parallelogram?`, svg: coordFig([[...A, "A"], [...B, "B"], [...C, "C"], [...D, "D"]]),
           choices: ["Yes", "No"], answer: yes ? "Yes" : "No", answerText: yes ? "Yes" : "No",
           solution: ["Check whether the diagonals bisect each other (same midpoint).", `Midpoint of AC = ${coord(...m1)}, midpoint of BD = ${coord(...m2)}`, yes ? "Same midpoint, so it's a parallelogram." : "Different midpoints, so it's not a parallelogram."] }; }
+  }},
+  /* ---------- book-style skills (Lesson 6-4 exercises) ---------- */
+  { title: "What must it be to make a parallelogram?", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2), pos = "ABCD";
+      if (kind === 0) { const t = R(35, 145), k = R(0, 3), j = (k + R(1, 3)) % 4, opp = (j - k + 4) % 4 === 2, v = opp ? t : 180 - t, L = i => nm[i];
+        return { prompt: `What must m∠${L(j)} be for quadrilateral ${names} to be a parallelogram? m∠${L(k)} = ${t}°.`, svg: quadFig("parallelogram", { names, angs: { [pos[k]]: `${t}°`, [pos[j]]: "?" } }),
+          answer: v, answerText: `${v}°`, solution: [opp ? `∠${L(j)} is opposite ∠${L(k)}; both pairs of opposite angles must be congruent.` : `∠${L(j)} is consecutive to ∠${L(k)}; consecutive angles must be supplementary.`, opp ? `m∠${L(j)} = ${t}°` : `m∠${L(j)} = 180 − ${t} = ${180 - t}°`] }; }
+      if (kind === 1) { const q = eqP(6, 40);
+        return { prompt: `The diagonals of quadrilateral ${names} meet at ${E}. ${A}${E} = ${term(q.a, q.b)} and ${E}${C} = ${term(q.c, q.d)}. What must ${A}${C} be for ${names} to be a parallelogram (with ${B}${E} = ${E}${D})?`,
+          svg: quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), CE: term(q.c, q.d) } }), answer: 2 * q.val, answerText: `${A}${C} = ${2 * q.val}`,
+          solution: ["The diagonals must bisect each other: " + A + E + " = " + E + C + ".", ...slv(q), `${A}${C} = 2 · ${q.val} = ${2 * q.val}`] }; }
+      const q = eqP(6, 40), s = R(5, 30);
+      return { prompt: `In quadrilateral ${names}, ${A}${B} = ${term(q.a, q.b)}, ${D}${C} = ${term(q.c, q.d)}, and ${A}${D} = ${B}${C} = ${s}. What must ${A}${B} be for ${names} to be a parallelogram?`,
+        svg: quadFig("parallelogram", { names, sides: { AB: term(q.a, q.b), CD: term(q.c, q.d), AD: `${s}`, BC: `${s}` } }), answer: q.val, answerText: `${A}${B} = ${q.val}`,
+        solution: ["Both pairs of opposite sides must be congruent: " + A + B + " = " + D + C + ".", ...slv(q), `${A}${B} = ${q.val}`] };
+  }},
+  { title: "Solve for both variables (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, [u, w] = pick([["x", "y"], ["z", "w"], ["a", "b"], ["s", "t"], ["p", "q"]].filter(([p, q]) => !names.includes(p.toUpperCase()) && !names.includes(q.toUpperCase()))), kind = R(0, 2);
+      const tv = (a, b, v) => a < 0 ? `${b} − ${a === -1 ? "" : -a}${v}` : `${a === 1 ? "" : a}${v}` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+      const mk = (V, v) => { for (;;) { const s = R(2, 25), a = pick([-1, 1, 2, 3, 4, 5, 6]), c = pick([1, 2, 3, 4, 5]); if (a === c) continue; const b = V - a * s, d = V - c * s; if (Math.abs(b) > 70 || Math.abs(d) > 70 || (a < 0 && b <= 0)) continue;
+        return { s, L: tv(a, b, v), Rr: tv(c, d, v), V, a, b, c, d }; } };
+      const steps = (e, v) => `${e.L} = ${e.Rr} → ${v} = ${e.s}`;
+      let e1, e2, svg, why;
+      if (kind === 0) { e1 = mk(R(6, 40), u); e2 = mk(R(6, 40), w); why = "Both pairs of opposite sides must be congruent.";
+        svg = quadFig("parallelogram", { names, sides: { AB: e1.L, CD: e1.Rr, AD: e2.L, BC: e2.Rr } }); }
+      else if (kind === 1) { const V = R(45, 135); e1 = mk(V, u); e2 = mk(180 - V, w); why = "Both pairs of opposite angles must be congruent.";
+        svg = quadFig("parallelogram", { names, angs: { A: `(${e1.L})°`, C: `(${e1.Rr})°`, B: `(${e2.L})°`, D: `(${e2.Rr})°` } }); }
+      else { e1 = mk(R(4, 30), u); e2 = mk(R(4, 30), w); why = "The diagonals must bisect each other.";
+        svg = quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: e1.L, CE: e1.Rr, BE: e2.L, DE: e2.Rr } }); }
+      const where = kind === 0 ? `${A}${B} = ${e1.L}, ${D}${C} = ${e1.Rr}, ${A}${D} = ${e2.L}, ${B}${C} = ${e2.Rr}` : kind === 1 ? `m∠${A} = (${e1.L})°, m∠${C} = (${e1.Rr})°, m∠${B} = (${e2.L})°, m∠${D} = (${e2.Rr})°` : `The diagonals meet at ${E}: ${A}${E} = ${e1.L}, ${E}${C} = ${e1.Rr}, ${B}${E} = ${e2.L}, ${E}${D} = ${e2.Rr}`;
+      return { type: "fields", prompt: `${where}. For what values of ${u} and ${w} is ${names} a parallelogram?`, svg,
+        fields: [{ label: `${u} =`, answer: e1.s }, { label: `${w} =`, answer: e2.s }], answer: null, answerText: `${u} = ${e1.s}, ${w} = ${e2.s}`, solution: [why, steps(e1, u), steps(e2, w)] };
+  }},
+  { title: "Is it a parallelogram? Explain (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 5);
+      const POOL = { Y1: "Yes — both pairs of opposite sides are congruent", Y2: "Yes — both pairs of opposite angles are congruent", Y3: "Yes — one pair of opposite sides is congruent and parallel", Y4: "Yes — the diagonals bisect each other",
+        N1: "No — the congruent sides are consecutive, not opposite", N2: "No — the opposite angles are not congruent", N3: "No — it could be an isosceles trapezoid", N4: "No — the diagonals do not bisect each other" };
+      let ans, prompt, svg, sol;
+      if (kind === 0) { const p = R(8, 25), q = p + R(1, 6); ans = "Y1"; prompt = `${A}${B} = ${p}, ${B}${C} = ${q}, ${C}${D} = ${p}, ${D}${A} = ${q}.`; svg = quadFig("parallelogram", { names, sides: { AB: `${p}`, BC: `${q}`, CD: `${p}`, AD: `${q}` } }); sol = ["Each pair of opposite sides is congruent."]; }
+      else if (kind === 1) { const p = R(8, 25), q = p + R(1, 6); ans = "N1"; prompt = `${A}${B} = ${p}, ${A}${D} = ${p}, ${C}${B} = ${q}, ${C}${D} = ${q}.`; svg = quadFig("kite", { names, sides: { AB: `${p}`, AD: `${p}`, BC: `${q}`, CD: `${q}` } }); sol = ["The equal sides share a vertex (consecutive), like a kite. Opposite sides are not congruent."]; }
+      else if (kind === 2) { const a = R(40, 80), yes = R(0, 1), b = 180 - a + (yes ? 0 : pick([-6, -4, 4, 6])), d = 360 - 2 * a - b;
+        ans = yes ? "Y2" : "N2"; prompt = `m∠${A} = ${a}°, m∠${B} = ${b}°, m∠${C} = ${a}°.`; svg = quadFig("parallelogram", { names, angs: { A: `${a}°`, B: `${b}°`, C: `${a}°` } });
+        sol = [`The angles of a quadrilateral add to 360°, so m∠${D} = 360 − ${a} − ${b} − ${a} = ${d}°.`, yes ? `∠${B} ≅ ∠${D} and ∠${A} ≅ ∠${C}: both pairs of opposite angles are congruent.` : `m∠${B} = ${b}° but m∠${D} = ${d}°, so opposite angles are not congruent.`]; }
+      else if (kind === 3) { const p = R(8, 25); ans = "Y3"; prompt = `${A}${B} ∥ ${D}${C} and ${A}${B} = ${D}${C} = ${p}.`; svg = quadFig("parallelogram", { names, sides: { AB: `${p}`, CD: `${p}` }, ticks: [["AB", 1], ["CD", 1]] }); sol = ["One pair of opposite sides is both congruent and parallel."]; }
+      else if (kind === 4) { const p = R(8, 25); ans = "N3"; prompt = `${A}${B} ∥ ${D}${C} and ${A}${D} = ${B}${C} = ${p}.`; svg = quadFig("trapezoid", { names, sides: { AD: `${p}`, BC: `${p}` } }); sol = ["The parallel pair and the congruent pair are different pairs — an isosceles trapezoid fits this."]; }
+      else { const a = R(3, 15), b = R(3, 15), yes = R(0, 1), c = yes ? a : a + pick([-2, -1, 1, 2]); ans = yes ? "Y4" : "N4";
+        prompt = `The diagonals meet at ${E}. ${A}${E} = ${a}, ${E}${C} = ${c}, ${B}${E} = ${b}, ${E}${D} = ${b}.`; svg = quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: `${a}`, CE: `${c}`, BE: `${b}`, DE: `${b}` } });
+        sol = [yes ? `${E} is the midpoint of both diagonals.` : `${A}${E} ≠ ${E}${C}, so ${E} is not the midpoint of ${A}${C}.`]; }
+      const others = shuffle(Object.keys(POOL).filter(k => k !== ans && k[0] !== ans[0])).slice(0, 2).concat(shuffle(Object.keys(POOL).filter(k => k !== ans && k[0] === ans[0])).slice(0, 1));
+      return { type: "choice", prompt: `Is quadrilateral ${names} a parallelogram? ${prompt}`, svg, choices: shuffle([ans, ...others].map(k => POOL[k])), answer: POOL[ans], answerText: POOL[ans], solution: sol };
+  }},
+  { title: "Error analysis: proving parallelograms", gen() {
+      return vocab([
+        ["Rochelle says ABCD is a parallelogram because AC = BD and quadrilaterals with congruent diagonals are parallelograms. What is her error?", "Congruent diagonals do not prove a parallelogram (an isosceles trapezoid has them)", ["The diagonals must be perpendicular", "AC and BD are sides, not diagonals", "There is no error"], "The test is diagonals that BISECT each other, not congruent diagonals."],
+        ["Ahmed says: one pair of opposite sides is congruent and the OTHER pair is parallel, so it's a parallelogram. What is his error?", "The same pair must be both congruent and parallel; his figure could be an isosceles trapezoid", ["He needs all four sides congruent", "Parallel sides can never be congruent", "There is no error"], "Theorem 6-15 needs ONE pair that is both congruent and parallel."],
+        ["A student says a quadrilateral with two consecutive angles supplementary must be a parallelogram. What is the error?", "One angle must be supplementary to BOTH of its consecutive angles", ["The angles must be complementary", "All four angles must be 90°", "There is no error"], "A trapezoid has one pair of supplementary consecutive angles but isn't a parallelogram."],
+        ["A student says a quadrilateral is a parallelogram because one pair of opposite angles is congruent. What is the error?", "BOTH pairs of opposite angles must be congruent", ["Opposite angles must be supplementary", "Only adjacent angles matter", "There is no error"], "A kite has one pair of congruent opposite angles."],
+        ["A student says the diagonals of a quadrilateral are perpendicular, so it is a parallelogram. What is the error?", "Perpendicular diagonals don't prove it; the diagonals must bisect each other", ["Diagonals of a parallelogram are never perpendicular", "It must be a square", "There is no error"], "A kite has perpendicular diagonals but is not a parallelogram."]
+      ], V64E);
+  }},
+  { title: "Proving parallelograms: concepts", gen() {
+      return vocab([
+        ["Which is enough to show a quadrilateral is a parallelogram?", pick(["Both pairs of opposite sides are congruent", "The diagonals bisect each other", "Both pairs of opposite angles are congruent", "One pair of opposite sides is congruent and parallel"]), ["The diagonals are congruent", "One pair of opposite sides is parallel", "Two consecutive sides are congruent"], "These are the tests from the lesson."],
+        ["In WXYZ, only ∠X and ∠Z are marked congruent. Is that enough to show WXYZ is a parallelogram?", "No — you need both pairs of opposite angles congruent", ["Yes, one pair is enough", "Yes, if ∠W is acute", "No, angles can never prove it"], "One pair of congruent opposite angles could be a kite."],
+        ["If ABCD is a parallelogram, how does AC compare to BD?", "They are not necessarily equal; they bisect each other", ["AC = BD always", "AC = 2 · BD", "AC ⊥ BD always"], "Only rectangles have congruent diagonals."],
+        ["A rectangle has four right angles. Which theorem shows it's a parallelogram?", "Both pairs of opposite angles are congruent (all are 90°)", ["Its diagonals are perpendicular", "One pair of sides is parallel", "It has four sides"], "Opposite angles are 90° and 90°, so both pairs are congruent (also each angle is supplementary to its neighbors)."],
+        ["Given a drawing of a quadrilateral, which tools could show it is a parallelogram?", "A ruler to compare opposite sides (or diagonal halves) or a protractor to compare opposite angles", ["Only a compass", "A calculator", "You can't tell from a drawing"], "Measure opposite sides, opposite angles, or the diagonal halves."],
+        ["In quadrilateral ABCD, ∠A is supplementary to both ∠B and ∠D. What can you conclude?", "ABCD is a parallelogram", ["ABCD is a trapezoid only", "ABCD is a kite", "Nothing"], "Theorem 6-12: an angle supplementary to both consecutive angles makes a parallelogram."]
+      ], V64C);
   }}
+
 ],
 "6-5": [
   { title: "Rectangle diagonals", gen() {
@@ -928,7 +998,89 @@ const APPS = {
       const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20]]);
       return { prompt: `The diagonals of a rhombus are ${2 * a} and ${2 * b}. Find the length of a side.`, svg: quadFig("rhombus", { diag: true }), answer: c, answerText: `${c}`,
         solution: ["The diagonals bisect each other at right angles.", `Half-diagonals: ${a} and ${b}`, `Side = √(${a}² + ${b}²) = ${c}`] };
+  }},
+  /* ---------- book-style skills (Lesson 6-5 exercises) ---------- */
+  { title: "Rhombus: lengths and angles (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 4), r = v => Math.round(v * 10) / 10;
+      const fig = (extra, dl = {}) => quadFig("rhombus", { names, e: E, diag: true, extra, diagLabels: dl });
+      if (kind === 0) { const h = pick([R(3, 15), R(25, 99) / 10]);
+        return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. ${D}${E} = ${h}. Find ${D}${B}.`, svg: fig([], { DE: `${h}` }), answer: 2 * h, tol: 0.001, answerText: `${D}${B} = ${r(2 * h)}`,
+          solution: ["The diagonals of a rhombus bisect each other.", `${D}${B} = 2 · ${h} = ${r(2 * h)}`] }; }
+      if (kind === 1) { const h = R(30, 90) / 10, s = r(h + R(4, 30) / 10), o = Math.sqrt(s * s - h * h);
+        return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. ${D}${E} = ${h} and the side ${D}${A} = ${s}. Find ${A}${C}. Round to the nearest tenth.`, svg: fig([[84, 64, `${s}`, "end"]], { DE: `${h}` }),
+          answer: 2 * o, tol: 0.051, answerText: `${A}${C} ≈ ${r(2 * o)}`,
+          solution: ["The diagonals are perpendicular, so △" + A + E + D + " is a right triangle.", `${A}${E} = √(${s}² − ${h}²) ≈ ${r(o * 100) / 100}`, `${A}${C} = 2 · ${A}${E} ≈ ${r(2 * o)}`] }; }
+      const t = R(25, 70), ask = R(0, 2);
+      const svg = fig([[160, 68, `${t}°`, "start"]]);
+      if (ask === 0) return { prompt: `${names} is a rhombus. m∠${B}${A}${E} = ${t}°. Find m∠${D}${C}${B}.`, svg, answer: 2 * t, answerText: `${2 * t}°`,
+        solution: [`The diagonal ${A}${C} bisects ∠${A} and ∠${C}, and opposite angles are congruent.`, `m∠${D}${C}${B} = m∠${D}${A}${B} = 2 · ${t} = ${2 * t}°`] };
+      if (ask === 1) return { prompt: `${names} is a rhombus. m∠${B}${A}${E} = ${t}°. Find m∠${A}${D}${C}.`, svg, answer: 180 - 2 * t, answerText: `${180 - 2 * t}°`,
+        solution: [`m∠${D}${A}${B} = 2 · ${t} = ${2 * t}°`, `Consecutive angles are supplementary: m∠${A}${D}${C} = 180 − ${2 * t} = ${180 - 2 * t}°`] };
+      return { prompt: `${names} is a rhombus. m∠${B}${A}${E} = ${t}°. Find m∠${A}${B}${E}.`, svg, answer: 90 - t, answerText: `${90 - t}°`,
+        solution: [`The diagonals are perpendicular: m∠${A}${E}${B} = 90°.`, `m∠${A}${B}${E} = 180 − 90 − ${t} = ${90 - t}°`] };
+  }},
+  { title: "Rectangle: lengths and angles (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2), r = v => Math.round(v * 10) / 10;
+      if (kind === 0) { const w = R(3, 12), l = R(w + 2, 20), d = Math.hypot(w, l), ask = R(0, 1);
+        return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. ${A}${B} = ${l} and ${B}${C} = ${w}. Find ${ask ? `${A}${C}` : `${B}${E}`}. Round to the nearest tenth.`,
+          svg: quadFig("rectangle", { names, e: E, diag: true, sides: { AB: `${l}`, BC: `${w}` } }), answer: ask ? d : d / 2, tol: 0.051, answerText: ask ? `${A}${C} ≈ ${r(d)}` : `${B}${E} ≈ ${r(d / 2)}`,
+          solution: [`${A}${C} = √(${l}² + ${w}²) ≈ ${r(d * 100) / 100}`, ask ? `${A}${C} ≈ ${r(d)}` : `Rectangle diagonals are congruent and bisect each other: ${B}${E} = ½ · ${B}${D} = ½ · ${A}${C} ≈ ${r(d / 2)}`] }; }
+      if (kind === 1) { const h = R(4, 12), s = R(2, 2 * h - 2), o = Math.sqrt(4 * h * h - s * s), ask = R(0, 1);
+        return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. ${C}${E} = ${h} and ${B}${C} = ${s}. Find ${ask ? `${B}${D}` : `${A}${B}`}.${ask ? "" : " Round to the nearest tenth."}`,
+          svg: quadFig("rectangle", { names, e: E, diag: true, sides: { BC: `${s}` }, diagLabels: { CE: `${h}` } }), answer: ask ? 2 * h : o, tol: 0.051, answerText: ask ? `${B}${D} = ${2 * h}` : `${A}${B} ≈ ${r(o)}`,
+          solution: ask ? [`${A}${C} = 2 · ${h} = ${2 * h}`, `Rectangle diagonals are congruent: ${B}${D} = ${2 * h}`] : [`${A}${C} = 2 · ${h} = ${2 * h}`, `△${A}${B}${C} is a right triangle: ${A}${B} = √(${2 * h}² − ${s}²) ≈ ${r(o)}`] }; }
+      const t = R(25, 65), ask = R(0, 2), vals = [t, 180 - 2 * t, 90 - t], names2 = [`∠${C}${D}${E}`, `∠${A}${E}${B}`, `∠${A}${D}${E}`];
+      return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. m∠${E}${C}${D} = ${t}°. Find m${names2[ask]}.`,
+        svg: quadFig("rectangle", { names, e: E, diag: true, extra: [[226, 166, `${t}°`, "end"]] }), answer: vals[ask], answerText: `${vals[ask]}°`,
+        solution: [`The diagonals are congruent and bisect each other, so ${E}${C} = ${E}${D} and △${E}${C}${D} is isosceles.`,
+          ...[[`m∠${C}${D}${E} = m∠${E}${C}${D} = ${t}°`], [`m∠${C}${E}${D} = 180 − 2 · ${t} = ${180 - 2 * t}°`, `∠${A}${E}${B} is vertical to ∠${C}${E}${D}: ${180 - 2 * t}°`], [`m∠${C}${D}${E} = ${t}°`, `m∠${A}${D}${E} = 90 − ${t} = ${90 - t}°`]][ask]] };
+  }},
+  { title: "Square: lengths and angles (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 4), r = v => Math.round(v * 10) / 10;
+      const fig = (o = {}) => quadFig("square", { names, e: E, diag: true, ...o });
+      if (kind === 0) return { prompt: `${names} is a square with diagonals meeting at ${E}. Find m∠${A}${E}${B}.`, svg: fig(), answer: 90, answerText: "90°", solution: ["The diagonals of a square are perpendicular (a square is a rhombus)."] };
+      if (kind === 1) return { prompt: `${names} is a square with diagonals meeting at ${E}. Find m∠${B}${A}${E}.`, svg: fig(), answer: 45, answerText: "45°", solution: [`Each diagonal bisects a 90° angle: 90 ÷ 2 = 45°.`] };
+      if (kind === 2) { const h = R(3, 15); return { prompt: `${names} is a square with diagonals meeting at ${E}. ${D}${E} = ${h}. Find ${A}${C}.`, svg: fig({ diagLabels: { DE: `${h}` } }), answer: 2 * h, answerText: `${A}${C} = ${2 * h}`,
+        solution: [`${D}${B} = 2 · ${h} = ${2 * h}`, `The diagonals of a square are congruent: ${A}${C} = ${2 * h}`] }; }
+      const s = R(3, 12), d = s * Math.SQRT2;
+      if (kind === 3) return { prompt: `${names} is a square with side ${s} and diagonals meeting at ${E}. Find ${C}${E}. Round to the nearest tenth.`, svg: fig({ sides: { AD: `${s}` } }), answer: d / 2, tol: 0.051, answerText: `${C}${E} ≈ ${r(d / 2)}`,
+        solution: [`Diagonal = √(${s}² + ${s}²) = ${s}√2 ≈ ${r(d * 100) / 100}`, `${C}${E} = half the diagonal ≈ ${r(d / 2)}`] };
+      return { prompt: `${names} is a square with side ${s} and diagonals meeting at ${E}. Find the perimeter of △${A}${E}${D}. Round to the nearest tenth.`, svg: fig({ sides: { AD: `${s}` } }), answer: s + d, tol: 0.051, answerText: `≈ ${r(s + d)}`,
+        solution: [`${A}${E} = ${D}${E} = half of ${s}√2 ≈ ${r(d / 2 * 100) / 100}`, `Perimeter = ${s} + 2 · ${r(d / 2 * 100) / 100} ≈ ${r(s + d)}`] };
+  }},
+  { title: "Special parallelograms with algebra", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2);
+      if (kind === 0) { const q = eqP(20, 70), ask = R(0, 2), vals = [q.val, 180 - 2 * q.val, 90], qs = [`m∠${A}${C}${D}`, `m∠${A}${B}${C}`, `m∠${B}${E}${A}`];
+        if (q.val >= 89) return this.gen();
+        return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. m∠${B}${C}${A} = (${term(q.a, q.b)})° and m∠${A}${C}${D} = (${term(q.c, q.d)})°. Find ${qs[ask]}.`, svg: quadFig("rhombus", { names, e: E, diag: true }),
+          answer: vals[ask], answerText: `${vals[ask]}°`,
+          solution: ask === 2 ? ["The diagonals of a rhombus are perpendicular, so the angle is 90°. (No algebra needed!)"] : [`Diagonal ${A}${C} bisects ∠${C}: ${term(q.a, q.b)} = ${term(q.c, q.d)}`, ...slv(q).slice(1), `m∠${A}${C}${D} = ${q.val}°`, ...(ask === 1 ? [`m∠${B}${C}${D} = ${2 * q.val}°, so m∠${A}${B}${C} = 180 − ${2 * q.val} = ${180 - 2 * q.val}°`] : [])] }; }
+      if (kind === 1) { const q = eqP(4, 30), ask = R(0, 1);
+        return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. ${A}${E} = ${term(q.a, q.b)} and ${D}${E} = ${term(q.c, q.d)}. Find ${ask ? A + C : D + E}.`, svg: quadFig("rectangle", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), DE: term(q.c, q.d) } }),
+          answer: ask ? 2 * q.val : q.val, answerText: `${ask ? A + C : D + E} = ${ask ? 2 * q.val : q.val}`, solution: ["Rectangle diagonals are congruent and bisect each other, so all four halves are equal.", ...slv(q), ask ? `${A}${C} = 2 · ${q.val} = ${2 * q.val}` : `${D}${E} = ${q.val}`] }; }
+      const q = eqP(20, 70); if (q.val >= 89) return this.gen();
+      return { prompt: `${names} is a rhombus. Diagonal ${A}${C} makes angles of (${term(q.a, q.b)})° and (${term(q.c, q.d)})° with sides ${A}${B} and ${A}${D}. Find x.`, svg: quadFig("rhombus", { names, e: E, diag: true }),
+        answer: q.x, answerText: `x = ${q.x}`, solution: ["Each diagonal of a rhombus bisects a pair of opposite angles, so the two angles are equal.", ...slv(q)] };
+  }},
+  { title: "Error analysis: special parallelograms", gen() {
+      return vocab([
+        ["QRST is a rectangle with diagonals meeting at P. Ramona says the diagonals are perpendicular, so the four triangles are congruent by SAS. What is her error?", "Rectangle diagonals are congruent but not necessarily perpendicular", ["Rectangle diagonals don't bisect each other", "She should have used SSS", "There is no error"], "Only rhombuses (and squares) have perpendicular diagonals."],
+        ["ABCD is a rhombus with diagonals meeting at E. Malcolm says AE ≅ BE ≅ CE ≅ DE. What is his error?", "Rhombus diagonals bisect each other but are not necessarily congruent, so AE need not equal BE", ["Rhombus diagonals don't bisect each other", "AB and CD are not congruent", "There is no error"], "AE ≅ CE and BE ≅ DE, but AE and BE can be different."],
+        ["A student says the diagonals of every rhombus are congruent. What is the error?", "That is true for rectangles; rhombus diagonals are perpendicular", ["Rhombus diagonals are parallel", "Rhombuses have no diagonals", "There is no error"], "Congruent diagonals belong to rectangles."],
+        ["A student says a rectangle's diagonals bisect its angles. What is the error?", "Rhombus diagonals bisect the angles; a rectangle's generally do not", ["Rectangle diagonals bisect only one angle", "Rectangles have no angle bisectors", "There is no error"], "In a non-square rectangle, a diagonal does not split a 90° angle into 45° and 45°."]
+      ], V65E);
+  }},
+  { title: "Special parallelograms: concepts", gen() {
+      return vocab([
+        ["Which property belongs to rectangles but not to every parallelogram?", "Congruent diagonals", ["Diagonals bisect each other", "Opposite sides parallel", "Opposite angles congruent"], "Rectangle diagonals are congruent."],
+        ["Which property belongs to rhombuses but not to every parallelogram?", pick(["Perpendicular diagonals", "Diagonals bisect opposite angles"]), ["Congruent diagonals", "Diagonals bisect each other", "Opposite sides parallel"], "Rhombus diagonals are perpendicular and bisect the angles."],
+        ["Is any quadrilateral with four congruent sides a rhombus?", "Yes — opposite sides are congruent, so it's a parallelogram with all sides congruent", ["No, it must also have right angles", "Only if the diagonals are congruent", "No, it could be a kite"], "Both pairs of opposite sides congruent → parallelogram; four equal sides → rhombus."],
+        ["Which properties does a square have?", "All properties of both rectangles and rhombuses", ["Only rectangle properties", "Only rhombus properties", "Only parallelogram properties"], "A square is both a rectangle and a rhombus."],
+        ["A square is cut into 4 triangles along its diagonals and rearranged into a rectangle. Which has the greater perimeter?", "The rectangle — it includes the diagonal pieces, which are longer than half a side", ["The square", "They are equal", "It can't be determined"], "Area stays the same, but the new outline uses diagonal segments."],
+        ["In a rhombus, the diagonals form what kind of triangles?", "Four congruent right triangles", ["Four equilateral triangles", "Two obtuse triangles only", "Four isosceles right triangles always"], "Perpendicular diagonals that bisect each other make 4 congruent right triangles."]
+      ], V65C);
   }}
+
 ],
 "6-6": [
   { title: "Which special parallelogram?", gen() {

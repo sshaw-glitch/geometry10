@@ -425,7 +425,7 @@ function parFig(labels = {}, opts = {}) {
 const QUAD = {
   parallelogram: { A: [80, 40], B: [280, 40], C: [230, 175], D: [30, 175] },
   rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
-  rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
+  rhombus: { A: [150, 32], B: [270, 110], C: [150, 188], D: [30, 110] },
   square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
   kite: { A: [150, 34], B: [245, 92], C: [150, 188], D: [55, 92] },
   trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
@@ -642,7 +642,7 @@ function eqP(lo = 6, hi = 50) { let a, b, c, x, val; do { x = R(2, 9); a = R(2, 
 const slv = q => [`${term(q.a, q.b)} = ${term(q.c, q.d)}`, `${cx(q.a - q.c)} = ${neg(q.d - q.b)}`, `x = ${q.x}`];
 const NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
 const NG = n => NAMES[n] ? `${NAMES[n]} (${n} sides)` : `${n}-gon`;
-const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [], V64E = [], V64C = [];
+const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [], V64E = [], V64C = [], V65E = [], V65C = [];
 function supp(q) { return [`(${term(q.a, q.b)}) + (${term(q.c, q.d)}) = 180`, `${term(q.a + q.c, q.b + q.d)} = 180`, `x = ${q.x}`]; }
 function suppPair() { for (;;) { const x = R(5, 25), a = R(2, 6), b = R(-10, 30), c = R(1, 5), A = a * x + b, d = 180 - A - c * x; if (A < 30 || A > 150 || Math.abs(d) > 60) continue; return { a, b, c, d, x, A, B: 180 - A }; } }
 
@@ -998,7 +998,89 @@ const APPS = {
       const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20]]);
       return { prompt: `The diagonals of a rhombus are ${2 * a} and ${2 * b}. Find the length of a side.`, svg: quadFig("rhombus", { diag: true }), answer: c, answerText: `${c}`,
         solution: ["The diagonals bisect each other at right angles.", `Half-diagonals: ${a} and ${b}`, `Side = √(${a}² + ${b}²) = ${c}`] };
+  }},
+  /* ---------- book-style skills (Lesson 6-5 exercises) ---------- */
+  { title: "Rhombus: lengths and angles (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 4), r = v => Math.round(v * 10) / 10;
+      const fig = (extra, dl = {}) => quadFig("rhombus", { names, e: E, diag: true, extra, diagLabels: dl });
+      if (kind === 0) { const h = pick([R(3, 15), R(25, 99) / 10]);
+        return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. ${D}${E} = ${h}. Find ${D}${B}.`, svg: fig([], { DE: `${h}` }), answer: 2 * h, tol: 0.001, answerText: `${D}${B} = ${r(2 * h)}`,
+          solution: ["The diagonals of a rhombus bisect each other.", `${D}${B} = 2 · ${h} = ${r(2 * h)}`] }; }
+      if (kind === 1) { const h = R(30, 90) / 10, s = r(h + R(4, 30) / 10), o = Math.sqrt(s * s - h * h);
+        return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. ${D}${E} = ${h} and the side ${D}${A} = ${s}. Find ${A}${C}. Round to the nearest tenth.`, svg: fig([[84, 64, `${s}`, "end"]], { DE: `${h}` }),
+          answer: 2 * o, tol: 0.051, answerText: `${A}${C} ≈ ${r(2 * o)}`,
+          solution: ["The diagonals are perpendicular, so △" + A + E + D + " is a right triangle.", `${A}${E} = √(${s}² − ${h}²) ≈ ${r(o * 100) / 100}`, `${A}${C} = 2 · ${A}${E} ≈ ${r(2 * o)}`] }; }
+      const t = R(25, 70), ask = R(0, 2);
+      const svg = fig([[160, 68, `${t}°`, "start"]]);
+      if (ask === 0) return { prompt: `${names} is a rhombus. m∠${B}${A}${E} = ${t}°. Find m∠${D}${C}${B}.`, svg, answer: 2 * t, answerText: `${2 * t}°`,
+        solution: [`The diagonal ${A}${C} bisects ∠${A} and ∠${C}, and opposite angles are congruent.`, `m∠${D}${C}${B} = m∠${D}${A}${B} = 2 · ${t} = ${2 * t}°`] };
+      if (ask === 1) return { prompt: `${names} is a rhombus. m∠${B}${A}${E} = ${t}°. Find m∠${A}${D}${C}.`, svg, answer: 180 - 2 * t, answerText: `${180 - 2 * t}°`,
+        solution: [`m∠${D}${A}${B} = 2 · ${t} = ${2 * t}°`, `Consecutive angles are supplementary: m∠${A}${D}${C} = 180 − ${2 * t} = ${180 - 2 * t}°`] };
+      return { prompt: `${names} is a rhombus. m∠${B}${A}${E} = ${t}°. Find m∠${A}${B}${E}.`, svg, answer: 90 - t, answerText: `${90 - t}°`,
+        solution: [`The diagonals are perpendicular: m∠${A}${E}${B} = 90°.`, `m∠${A}${B}${E} = 180 − 90 − ${t} = ${90 - t}°`] };
+  }},
+  { title: "Rectangle: lengths and angles (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2), r = v => Math.round(v * 10) / 10;
+      if (kind === 0) { const w = R(3, 12), l = R(w + 2, 20), d = Math.hypot(w, l), ask = R(0, 1);
+        return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. ${A}${B} = ${l} and ${B}${C} = ${w}. Find ${ask ? `${A}${C}` : `${B}${E}`}. Round to the nearest tenth.`,
+          svg: quadFig("rectangle", { names, e: E, diag: true, sides: { AB: `${l}`, BC: `${w}` } }), answer: ask ? d : d / 2, tol: 0.051, answerText: ask ? `${A}${C} ≈ ${r(d)}` : `${B}${E} ≈ ${r(d / 2)}`,
+          solution: [`${A}${C} = √(${l}² + ${w}²) ≈ ${r(d * 100) / 100}`, ask ? `${A}${C} ≈ ${r(d)}` : `Rectangle diagonals are congruent and bisect each other: ${B}${E} = ½ · ${B}${D} = ½ · ${A}${C} ≈ ${r(d / 2)}`] }; }
+      if (kind === 1) { const h = R(4, 12), s = R(2, 2 * h - 2), o = Math.sqrt(4 * h * h - s * s), ask = R(0, 1);
+        return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. ${C}${E} = ${h} and ${B}${C} = ${s}. Find ${ask ? `${B}${D}` : `${A}${B}`}.${ask ? "" : " Round to the nearest tenth."}`,
+          svg: quadFig("rectangle", { names, e: E, diag: true, sides: { BC: `${s}` }, diagLabels: { CE: `${h}` } }), answer: ask ? 2 * h : o, tol: 0.051, answerText: ask ? `${B}${D} = ${2 * h}` : `${A}${B} ≈ ${r(o)}`,
+          solution: ask ? [`${A}${C} = 2 · ${h} = ${2 * h}`, `Rectangle diagonals are congruent: ${B}${D} = ${2 * h}`] : [`${A}${C} = 2 · ${h} = ${2 * h}`, `△${A}${B}${C} is a right triangle: ${A}${B} = √(${2 * h}² − ${s}²) ≈ ${r(o)}`] }; }
+      const t = R(25, 65), ask = R(0, 2), vals = [t, 180 - 2 * t, 90 - t], names2 = [`∠${C}${D}${E}`, `∠${A}${E}${B}`, `∠${A}${D}${E}`];
+      return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. m∠${E}${C}${D} = ${t}°. Find m${names2[ask]}.`,
+        svg: quadFig("rectangle", { names, e: E, diag: true, extra: [[226, 166, `${t}°`, "end"]] }), answer: vals[ask], answerText: `${vals[ask]}°`,
+        solution: [`The diagonals are congruent and bisect each other, so ${E}${C} = ${E}${D} and △${E}${C}${D} is isosceles.`,
+          ...[[`m∠${C}${D}${E} = m∠${E}${C}${D} = ${t}°`], [`m∠${C}${E}${D} = 180 − 2 · ${t} = ${180 - 2 * t}°`, `∠${A}${E}${B} is vertical to ∠${C}${E}${D}: ${180 - 2 * t}°`], [`m∠${C}${D}${E} = ${t}°`, `m∠${A}${D}${E} = 90 − ${t} = ${90 - t}°`]][ask]] };
+  }},
+  { title: "Square: lengths and angles (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 4), r = v => Math.round(v * 10) / 10;
+      const fig = (o = {}) => quadFig("square", { names, e: E, diag: true, ...o });
+      if (kind === 0) return { prompt: `${names} is a square with diagonals meeting at ${E}. Find m∠${A}${E}${B}.`, svg: fig(), answer: 90, answerText: "90°", solution: ["The diagonals of a square are perpendicular (a square is a rhombus)."] };
+      if (kind === 1) return { prompt: `${names} is a square with diagonals meeting at ${E}. Find m∠${B}${A}${E}.`, svg: fig(), answer: 45, answerText: "45°", solution: [`Each diagonal bisects a 90° angle: 90 ÷ 2 = 45°.`] };
+      if (kind === 2) { const h = R(3, 15); return { prompt: `${names} is a square with diagonals meeting at ${E}. ${D}${E} = ${h}. Find ${A}${C}.`, svg: fig({ diagLabels: { DE: `${h}` } }), answer: 2 * h, answerText: `${A}${C} = ${2 * h}`,
+        solution: [`${D}${B} = 2 · ${h} = ${2 * h}`, `The diagonals of a square are congruent: ${A}${C} = ${2 * h}`] }; }
+      const s = R(3, 12), d = s * Math.SQRT2;
+      if (kind === 3) return { prompt: `${names} is a square with side ${s} and diagonals meeting at ${E}. Find ${C}${E}. Round to the nearest tenth.`, svg: fig({ sides: { AD: `${s}` } }), answer: d / 2, tol: 0.051, answerText: `${C}${E} ≈ ${r(d / 2)}`,
+        solution: [`Diagonal = √(${s}² + ${s}²) = ${s}√2 ≈ ${r(d * 100) / 100}`, `${C}${E} = half the diagonal ≈ ${r(d / 2)}`] };
+      return { prompt: `${names} is a square with side ${s} and diagonals meeting at ${E}. Find the perimeter of △${A}${E}${D}. Round to the nearest tenth.`, svg: fig({ sides: { AD: `${s}` } }), answer: s + d, tol: 0.051, answerText: `≈ ${r(s + d)}`,
+        solution: [`${A}${E} = ${D}${E} = half of ${s}√2 ≈ ${r(d / 2 * 100) / 100}`, `Perimeter = ${s} + 2 · ${r(d / 2 * 100) / 100} ≈ ${r(s + d)}`] };
+  }},
+  { title: "Special parallelograms with algebra", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2);
+      if (kind === 0) { const q = eqP(20, 70), ask = R(0, 2), vals = [q.val, 180 - 2 * q.val, 90], qs = [`m∠${A}${C}${D}`, `m∠${A}${B}${C}`, `m∠${B}${E}${A}`];
+        if (q.val >= 89) return this.gen();
+        return { prompt: `${names} is a rhombus with diagonals meeting at ${E}. m∠${B}${C}${A} = (${term(q.a, q.b)})° and m∠${A}${C}${D} = (${term(q.c, q.d)})°. Find ${qs[ask]}.`, svg: quadFig("rhombus", { names, e: E, diag: true }),
+          answer: vals[ask], answerText: `${vals[ask]}°`,
+          solution: ask === 2 ? ["The diagonals of a rhombus are perpendicular, so the angle is 90°. (No algebra needed!)"] : [`Diagonal ${A}${C} bisects ∠${C}: ${term(q.a, q.b)} = ${term(q.c, q.d)}`, ...slv(q).slice(1), `m∠${A}${C}${D} = ${q.val}°`, ...(ask === 1 ? [`m∠${B}${C}${D} = ${2 * q.val}°, so m∠${A}${B}${C} = 180 − ${2 * q.val} = ${180 - 2 * q.val}°`] : [])] }; }
+      if (kind === 1) { const q = eqP(4, 30), ask = R(0, 1);
+        return { prompt: `${names} is a rectangle with diagonals meeting at ${E}. ${A}${E} = ${term(q.a, q.b)} and ${D}${E} = ${term(q.c, q.d)}. Find ${ask ? A + C : D + E}.`, svg: quadFig("rectangle", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), DE: term(q.c, q.d) } }),
+          answer: ask ? 2 * q.val : q.val, answerText: `${ask ? A + C : D + E} = ${ask ? 2 * q.val : q.val}`, solution: ["Rectangle diagonals are congruent and bisect each other, so all four halves are equal.", ...slv(q), ask ? `${A}${C} = 2 · ${q.val} = ${2 * q.val}` : `${D}${E} = ${q.val}`] }; }
+      const q = eqP(20, 70); if (q.val >= 89) return this.gen();
+      return { prompt: `${names} is a rhombus. Diagonal ${A}${C} makes angles of (${term(q.a, q.b)})° and (${term(q.c, q.d)})° with sides ${A}${B} and ${A}${D}. Find x.`, svg: quadFig("rhombus", { names, e: E, diag: true }),
+        answer: q.x, answerText: `x = ${q.x}`, solution: ["Each diagonal of a rhombus bisects a pair of opposite angles, so the two angles are equal.", ...slv(q)] };
+  }},
+  { title: "Error analysis: special parallelograms", gen() {
+      return vocab([
+        ["QRST is a rectangle with diagonals meeting at P. Ramona says the diagonals are perpendicular, so the four triangles are congruent by SAS. What is her error?", "Rectangle diagonals are congruent but not necessarily perpendicular", ["Rectangle diagonals don't bisect each other", "She should have used SSS", "There is no error"], "Only rhombuses (and squares) have perpendicular diagonals."],
+        ["ABCD is a rhombus with diagonals meeting at E. Malcolm says AE ≅ BE ≅ CE ≅ DE. What is his error?", "Rhombus diagonals bisect each other but are not necessarily congruent, so AE need not equal BE", ["Rhombus diagonals don't bisect each other", "AB and CD are not congruent", "There is no error"], "AE ≅ CE and BE ≅ DE, but AE and BE can be different."],
+        ["A student says the diagonals of every rhombus are congruent. What is the error?", "That is true for rectangles; rhombus diagonals are perpendicular", ["Rhombus diagonals are parallel", "Rhombuses have no diagonals", "There is no error"], "Congruent diagonals belong to rectangles."],
+        ["A student says a rectangle's diagonals bisect its angles. What is the error?", "Rhombus diagonals bisect the angles; a rectangle's generally do not", ["Rectangle diagonals bisect only one angle", "Rectangles have no angle bisectors", "There is no error"], "In a non-square rectangle, a diagonal does not split a 90° angle into 45° and 45°."]
+      ], V65E);
+  }},
+  { title: "Special parallelograms: concepts", gen() {
+      return vocab([
+        ["Which property belongs to rectangles but not to every parallelogram?", "Congruent diagonals", ["Diagonals bisect each other", "Opposite sides parallel", "Opposite angles congruent"], "Rectangle diagonals are congruent."],
+        ["Which property belongs to rhombuses but not to every parallelogram?", pick(["Perpendicular diagonals", "Diagonals bisect opposite angles"]), ["Congruent diagonals", "Diagonals bisect each other", "Opposite sides parallel"], "Rhombus diagonals are perpendicular and bisect the angles."],
+        ["Is any quadrilateral with four congruent sides a rhombus?", "Yes — opposite sides are congruent, so it's a parallelogram with all sides congruent", ["No, it must also have right angles", "Only if the diagonals are congruent", "No, it could be a kite"], "Both pairs of opposite sides congruent → parallelogram; four equal sides → rhombus."],
+        ["Which properties does a square have?", "All properties of both rectangles and rhombuses", ["Only rectangle properties", "Only rhombus properties", "Only parallelogram properties"], "A square is both a rectangle and a rhombus."],
+        ["A square is cut into 4 triangles along its diagonals and rearranged into a rectangle. Which has the greater perimeter?", "The rectangle — it includes the diagonal pieces, which are longer than half a side", ["The square", "They are equal", "It can't be determined"], "Area stays the same, but the new outline uses diagonal segments."],
+        ["In a rhombus, the diagonals form what kind of triangles?", "Four congruent right triangles", ["Four equilateral triangles", "Two obtuse triangles only", "Four isosceles right triangles always"], "Perpendicular diagonals that bisect each other make 4 congruent right triangles."]
+      ], V65C);
   }}
+
 ],
 "6-6": [
   { title: "Which special parallelogram?", gen() {
