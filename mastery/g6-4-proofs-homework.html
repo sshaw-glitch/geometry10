@@ -875,7 +875,32 @@ const PROOFS = {
           { test: rows => refl(rows, B, D), miss: `${B}${D} ≅ ${B}${D} (Reflexive Property).` },
           { test: rows => tri(rows, A + B + D, C + D + B, RS.sas), miss: `Prove △${A}${B}${D} ≅ △${C}${D}${B} by SAS.` },
           { test: rows => anyRow(rows, r => segOK(r, A, D, C, B, RS.cpctc)) && anyRow(rows, r => /PARALLELOGRAM/.test(r.S)), miss: `Get ${A}${D} ≅ ${C}${B} by CPCTC, then conclude ${A}${B}${C}${D} is a parallelogram.` }] };
+  }},
+  { title: "An angle supplementary to both consecutive angles", gen() {
+      const [A, B, C, D] = pickLetters(4), names = A + B + C + D;
+      return { version: names, svg: quadFig("parallelogram", { names }), given: [`m∠${A} + m∠${B} = 180`, `m∠${A} + m∠${D} = 180`], prove: `${names} is a parallelogram`,
+        model: [[`m∠${A} + m∠${B} = 180; m∠${A} + m∠${D} = 180`, "Given"], [`${A}${D} ∥ ${B}${C}`, "Converse of the Same-Side Interior Angles Theorem"],
+          [`${A}${B} ∥ ${D}${C}`, "Converse of the Same-Side Interior Angles Theorem"], [`${names} is a parallelogram`, "Definition of parallelogram"]],
+        keys: [
+          { test: rows => anyRow(rows, r => F.par(r.S, [A, D], [B, C])), miss: `∠${A} and ∠${B} are same-side interior angles (transversal ${A}${B}) and are supplementary, so ${A}${D} ∥ ${B}${C}.` },
+          { test: rows => anyRow(rows, r => F.par(r.S, [A, B], [D, C])), miss: `∠${A} and ∠${D} are same-side interior angles (transversal ${A}${D}) and are supplementary, so ${A}${B} ∥ ${D}${C}.` },
+          { test: rows => anyRow(rows, r => (F.par(r.S, [A, D], [B, C]) || F.par(r.S, [A, B], [D, C])) && RS.converse.test(r.R)), miss: "The reason for the parallel lines is the Converse of the Same-Side Interior Angles Theorem." },
+          { test: rows => anyRow(rows, r => /PARALLELOGRAM/.test(r.S) && /DEF|BOTH PAIRS|OPPOSITE SIDES.*∥|PARALLEL/.test(r.R)), miss: `Conclude ${names} is a parallelogram (definition: both pairs of opposite sides parallel).` }] };
+  }},
+  { title: "Both pairs of opposite angles congruent", gen() {
+      const [A, B, C, D] = pickLetters(4), names = A + B + C + D, at = (p, v, n) => [v, ...v3(p, v, n)];
+      const aA = at(D, A, B), aB = at(A, B, C), aC = at(B, C, D), aD = at(C, D, A);
+      return { version: names, svg: quadFig("parallelogram", { names }), given: [`∠${A} ≅ ∠${C}`, `∠${B} ≅ ∠${D}`], prove: `${names} is a parallelogram`,
+        model: [[`∠${A} ≅ ∠${C}; ∠${B} ≅ ∠${D}`, "Given"], [`m∠${A} + m∠${B} + m∠${C} + m∠${D} = 360`, "Polygon Angle-Sum Theorem"], [`m∠${A} + m∠${B} + m∠${A} + m∠${B} = 360`, "Substitution"],
+          [`m∠${A} + m∠${B} = 180`, "Division Property of Equality"], [`m∠${A} + m∠${D} = 180`, "Substitution"], [`${A}${D} ∥ ${B}${C}; ${A}${B} ∥ ${D}${C}`, "Converse of the Same-Side Interior Angles Theorem"],
+          [`${names} is a parallelogram`, "Definition of parallelogram"]],
+        keys: [
+          { test: rows => anyRow(rows, r => /360/.test(r.S) && [aA, aB, aC, aD].filter(n => angAny0(r.S, n)).length >= 2), miss: `Start with the Polygon Angle-Sum Theorem: m∠${A} + m∠${B} + m∠${C} + m∠${D} = 360, then substitute.` },
+          { test: rows => anyRow(rows, r => F.sumIs180(r.S, [aA, aB]) || F.sumIs180(r.S, [aC, aD]) || F.sumIs180(r.S, [aB, aC]) || F.sumIs180(r.S, [aA, aD])), miss: `Get m∠${A} + m∠${B} = 180 (divide by 2).` },
+          { test: rows => anyRow(rows, r => F.par(r.S, [A, D], [B, C]) || F.par(r.S, [A, B], [D, C])), miss: "Use the Converse of the Same-Side Interior Angles Theorem to get parallel sides." },
+          { test: rows => anyRow(rows, r => /PARALLELOGRAM/.test(r.S)) && anyRow(rows, r => F.par(r.S, [A, D], [B, C])) && anyRow(rows, r => F.par(r.S, [A, B], [D, C])), miss: `Show both pairs of opposite sides are parallel, then conclude ${names} is a parallelogram.` }] };
   }}
+
 ],
 "6-5": [
   { title: "Diagonals of a rectangle are congruent", gen() {

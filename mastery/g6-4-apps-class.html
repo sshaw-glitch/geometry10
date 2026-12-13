@@ -642,7 +642,7 @@ function eqP(lo = 6, hi = 50) { let a, b, c, x, val; do { x = R(2, 9); a = R(2, 
 const slv = q => [`${term(q.a, q.b)} = ${term(q.c, q.d)}`, `${cx(q.a - q.c)} = ${neg(q.d - q.b)}`, `x = ${q.x}`];
 const NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
 const NG = n => NAMES[n] ? `${NAMES[n]} (${n} sides)` : `${n}-gon`;
-const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [];
+const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [], V64E = [], V64C = [];
 function supp(q) { return [`(${term(q.a, q.b)}) + (${term(q.c, q.d)}) = 180`, `${term(q.a + q.c, q.b + q.d)} = 180`, `x = ${q.x}`]; }
 function suppPair() { for (;;) { const x = R(5, 25), a = R(2, 6), b = R(-10, 30), c = R(1, 5), A = a * x + b, d = 180 - A - c * x; if (A < 30 || A > 150 || Math.abs(d) > 60) continue; return { a, b, c, d, x, A, B: 180 - A }; } }
 
@@ -904,7 +904,77 @@ const APPS = {
         return { type: "choice", prompt: `Is ABCD with A${coord(...A)}, B${coord(...B)}, C${coord(...C)}, D${coord(...D)} a parallelogram?`, svg: coordFig([[...A, "A"], [...B, "B"], [...C, "C"], [...D, "D"]]),
           choices: ["Yes", "No"], answer: yes ? "Yes" : "No", answerText: yes ? "Yes" : "No",
           solution: ["Check whether the diagonals bisect each other (same midpoint).", `Midpoint of AC = ${coord(...m1)}, midpoint of BD = ${coord(...m2)}`, yes ? "Same midpoint, so it's a parallelogram." : "Different midpoints, so it's not a parallelogram."] }; }
+  }},
+  /* ---------- book-style skills (Lesson 6-4 exercises) ---------- */
+  { title: "What must it be to make a parallelogram?", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2), pos = "ABCD";
+      if (kind === 0) { const t = R(35, 145), k = R(0, 3), j = (k + R(1, 3)) % 4, opp = (j - k + 4) % 4 === 2, v = opp ? t : 180 - t, L = i => nm[i];
+        return { prompt: `What must m∠${L(j)} be for quadrilateral ${names} to be a parallelogram? m∠${L(k)} = ${t}°.`, svg: quadFig("parallelogram", { names, angs: { [pos[k]]: `${t}°`, [pos[j]]: "?" } }),
+          answer: v, answerText: `${v}°`, solution: [opp ? `∠${L(j)} is opposite ∠${L(k)}; both pairs of opposite angles must be congruent.` : `∠${L(j)} is consecutive to ∠${L(k)}; consecutive angles must be supplementary.`, opp ? `m∠${L(j)} = ${t}°` : `m∠${L(j)} = 180 − ${t} = ${180 - t}°`] }; }
+      if (kind === 1) { const q = eqP(6, 40);
+        return { prompt: `The diagonals of quadrilateral ${names} meet at ${E}. ${A}${E} = ${term(q.a, q.b)} and ${E}${C} = ${term(q.c, q.d)}. What must ${A}${C} be for ${names} to be a parallelogram (with ${B}${E} = ${E}${D})?`,
+          svg: quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), CE: term(q.c, q.d) } }), answer: 2 * q.val, answerText: `${A}${C} = ${2 * q.val}`,
+          solution: ["The diagonals must bisect each other: " + A + E + " = " + E + C + ".", ...slv(q), `${A}${C} = 2 · ${q.val} = ${2 * q.val}`] }; }
+      const q = eqP(6, 40), s = R(5, 30);
+      return { prompt: `In quadrilateral ${names}, ${A}${B} = ${term(q.a, q.b)}, ${D}${C} = ${term(q.c, q.d)}, and ${A}${D} = ${B}${C} = ${s}. What must ${A}${B} be for ${names} to be a parallelogram?`,
+        svg: quadFig("parallelogram", { names, sides: { AB: term(q.a, q.b), CD: term(q.c, q.d), AD: `${s}`, BC: `${s}` } }), answer: q.val, answerText: `${A}${B} = ${q.val}`,
+        solution: ["Both pairs of opposite sides must be congruent: " + A + B + " = " + D + C + ".", ...slv(q), `${A}${B} = ${q.val}`] };
+  }},
+  { title: "Solve for both variables (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, [u, w] = pick([["x", "y"], ["z", "w"], ["a", "b"], ["s", "t"], ["p", "q"]].filter(([p, q]) => !names.includes(p.toUpperCase()) && !names.includes(q.toUpperCase()))), kind = R(0, 2);
+      const tv = (a, b, v) => a < 0 ? `${b} − ${a === -1 ? "" : -a}${v}` : `${a === 1 ? "" : a}${v}` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+      const mk = (V, v) => { for (;;) { const s = R(2, 25), a = pick([-1, 1, 2, 3, 4, 5, 6]), c = pick([1, 2, 3, 4, 5]); if (a === c) continue; const b = V - a * s, d = V - c * s; if (Math.abs(b) > 70 || Math.abs(d) > 70 || (a < 0 && b <= 0)) continue;
+        return { s, L: tv(a, b, v), Rr: tv(c, d, v), V, a, b, c, d }; } };
+      const steps = (e, v) => `${e.L} = ${e.Rr} → ${v} = ${e.s}`;
+      let e1, e2, svg, why;
+      if (kind === 0) { e1 = mk(R(6, 40), u); e2 = mk(R(6, 40), w); why = "Both pairs of opposite sides must be congruent.";
+        svg = quadFig("parallelogram", { names, sides: { AB: e1.L, CD: e1.Rr, AD: e2.L, BC: e2.Rr } }); }
+      else if (kind === 1) { const V = R(45, 135); e1 = mk(V, u); e2 = mk(180 - V, w); why = "Both pairs of opposite angles must be congruent.";
+        svg = quadFig("parallelogram", { names, angs: { A: `(${e1.L})°`, C: `(${e1.Rr})°`, B: `(${e2.L})°`, D: `(${e2.Rr})°` } }); }
+      else { e1 = mk(R(4, 30), u); e2 = mk(R(4, 30), w); why = "The diagonals must bisect each other.";
+        svg = quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: e1.L, CE: e1.Rr, BE: e2.L, DE: e2.Rr } }); }
+      const where = kind === 0 ? `${A}${B} = ${e1.L}, ${D}${C} = ${e1.Rr}, ${A}${D} = ${e2.L}, ${B}${C} = ${e2.Rr}` : kind === 1 ? `m∠${A} = (${e1.L})°, m∠${C} = (${e1.Rr})°, m∠${B} = (${e2.L})°, m∠${D} = (${e2.Rr})°` : `The diagonals meet at ${E}: ${A}${E} = ${e1.L}, ${E}${C} = ${e1.Rr}, ${B}${E} = ${e2.L}, ${E}${D} = ${e2.Rr}`;
+      return { type: "fields", prompt: `${where}. For what values of ${u} and ${w} is ${names} a parallelogram?`, svg,
+        fields: [{ label: `${u} =`, answer: e1.s }, { label: `${w} =`, answer: e2.s }], answer: null, answerText: `${u} = ${e1.s}, ${w} = ${e2.s}`, solution: [why, steps(e1, u), steps(e2, w)] };
+  }},
+  { title: "Is it a parallelogram? Explain (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 5);
+      const POOL = { Y1: "Yes — both pairs of opposite sides are congruent", Y2: "Yes — both pairs of opposite angles are congruent", Y3: "Yes — one pair of opposite sides is congruent and parallel", Y4: "Yes — the diagonals bisect each other",
+        N1: "No — the congruent sides are consecutive, not opposite", N2: "No — the opposite angles are not congruent", N3: "No — it could be an isosceles trapezoid", N4: "No — the diagonals do not bisect each other" };
+      let ans, prompt, svg, sol;
+      if (kind === 0) { const p = R(8, 25), q = p + R(1, 6); ans = "Y1"; prompt = `${A}${B} = ${p}, ${B}${C} = ${q}, ${C}${D} = ${p}, ${D}${A} = ${q}.`; svg = quadFig("parallelogram", { names, sides: { AB: `${p}`, BC: `${q}`, CD: `${p}`, AD: `${q}` } }); sol = ["Each pair of opposite sides is congruent."]; }
+      else if (kind === 1) { const p = R(8, 25), q = p + R(1, 6); ans = "N1"; prompt = `${A}${B} = ${p}, ${A}${D} = ${p}, ${C}${B} = ${q}, ${C}${D} = ${q}.`; svg = quadFig("kite", { names, sides: { AB: `${p}`, AD: `${p}`, BC: `${q}`, CD: `${q}` } }); sol = ["The equal sides share a vertex (consecutive), like a kite. Opposite sides are not congruent."]; }
+      else if (kind === 2) { const a = R(40, 80), yes = R(0, 1), b = 180 - a + (yes ? 0 : pick([-6, -4, 4, 6])), d = 360 - 2 * a - b;
+        ans = yes ? "Y2" : "N2"; prompt = `m∠${A} = ${a}°, m∠${B} = ${b}°, m∠${C} = ${a}°.`; svg = quadFig("parallelogram", { names, angs: { A: `${a}°`, B: `${b}°`, C: `${a}°` } });
+        sol = [`The angles of a quadrilateral add to 360°, so m∠${D} = 360 − ${a} − ${b} − ${a} = ${d}°.`, yes ? `∠${B} ≅ ∠${D} and ∠${A} ≅ ∠${C}: both pairs of opposite angles are congruent.` : `m∠${B} = ${b}° but m∠${D} = ${d}°, so opposite angles are not congruent.`]; }
+      else if (kind === 3) { const p = R(8, 25); ans = "Y3"; prompt = `${A}${B} ∥ ${D}${C} and ${A}${B} = ${D}${C} = ${p}.`; svg = quadFig("parallelogram", { names, sides: { AB: `${p}`, CD: `${p}` }, ticks: [["AB", 1], ["CD", 1]] }); sol = ["One pair of opposite sides is both congruent and parallel."]; }
+      else if (kind === 4) { const p = R(8, 25); ans = "N3"; prompt = `${A}${B} ∥ ${D}${C} and ${A}${D} = ${B}${C} = ${p}.`; svg = quadFig("trapezoid", { names, sides: { AD: `${p}`, BC: `${p}` } }); sol = ["The parallel pair and the congruent pair are different pairs — an isosceles trapezoid fits this."]; }
+      else { const a = R(3, 15), b = R(3, 15), yes = R(0, 1), c = yes ? a : a + pick([-2, -1, 1, 2]); ans = yes ? "Y4" : "N4";
+        prompt = `The diagonals meet at ${E}. ${A}${E} = ${a}, ${E}${C} = ${c}, ${B}${E} = ${b}, ${E}${D} = ${b}.`; svg = quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: `${a}`, CE: `${c}`, BE: `${b}`, DE: `${b}` } });
+        sol = [yes ? `${E} is the midpoint of both diagonals.` : `${A}${E} ≠ ${E}${C}, so ${E} is not the midpoint of ${A}${C}.`]; }
+      const others = shuffle(Object.keys(POOL).filter(k => k !== ans && k[0] !== ans[0])).slice(0, 2).concat(shuffle(Object.keys(POOL).filter(k => k !== ans && k[0] === ans[0])).slice(0, 1));
+      return { type: "choice", prompt: `Is quadrilateral ${names} a parallelogram? ${prompt}`, svg, choices: shuffle([ans, ...others].map(k => POOL[k])), answer: POOL[ans], answerText: POOL[ans], solution: sol };
+  }},
+  { title: "Error analysis: proving parallelograms", gen() {
+      return vocab([
+        ["Rochelle says ABCD is a parallelogram because AC = BD and quadrilaterals with congruent diagonals are parallelograms. What is her error?", "Congruent diagonals do not prove a parallelogram (an isosceles trapezoid has them)", ["The diagonals must be perpendicular", "AC and BD are sides, not diagonals", "There is no error"], "The test is diagonals that BISECT each other, not congruent diagonals."],
+        ["Ahmed says: one pair of opposite sides is congruent and the OTHER pair is parallel, so it's a parallelogram. What is his error?", "The same pair must be both congruent and parallel; his figure could be an isosceles trapezoid", ["He needs all four sides congruent", "Parallel sides can never be congruent", "There is no error"], "Theorem 6-15 needs ONE pair that is both congruent and parallel."],
+        ["A student says a quadrilateral with two consecutive angles supplementary must be a parallelogram. What is the error?", "One angle must be supplementary to BOTH of its consecutive angles", ["The angles must be complementary", "All four angles must be 90°", "There is no error"], "A trapezoid has one pair of supplementary consecutive angles but isn't a parallelogram."],
+        ["A student says a quadrilateral is a parallelogram because one pair of opposite angles is congruent. What is the error?", "BOTH pairs of opposite angles must be congruent", ["Opposite angles must be supplementary", "Only adjacent angles matter", "There is no error"], "A kite has one pair of congruent opposite angles."],
+        ["A student says the diagonals of a quadrilateral are perpendicular, so it is a parallelogram. What is the error?", "Perpendicular diagonals don't prove it; the diagonals must bisect each other", ["Diagonals of a parallelogram are never perpendicular", "It must be a square", "There is no error"], "A kite has perpendicular diagonals but is not a parallelogram."]
+      ], V64E);
+  }},
+  { title: "Proving parallelograms: concepts", gen() {
+      return vocab([
+        ["Which is enough to show a quadrilateral is a parallelogram?", pick(["Both pairs of opposite sides are congruent", "The diagonals bisect each other", "Both pairs of opposite angles are congruent", "One pair of opposite sides is congruent and parallel"]), ["The diagonals are congruent", "One pair of opposite sides is parallel", "Two consecutive sides are congruent"], "These are the tests from the lesson."],
+        ["In WXYZ, only ∠X and ∠Z are marked congruent. Is that enough to show WXYZ is a parallelogram?", "No — you need both pairs of opposite angles congruent", ["Yes, one pair is enough", "Yes, if ∠W is acute", "No, angles can never prove it"], "One pair of congruent opposite angles could be a kite."],
+        ["If ABCD is a parallelogram, how does AC compare to BD?", "They are not necessarily equal; they bisect each other", ["AC = BD always", "AC = 2 · BD", "AC ⊥ BD always"], "Only rectangles have congruent diagonals."],
+        ["A rectangle has four right angles. Which theorem shows it's a parallelogram?", "Both pairs of opposite angles are congruent (all are 90°)", ["Its diagonals are perpendicular", "One pair of sides is parallel", "It has four sides"], "Opposite angles are 90° and 90°, so both pairs are congruent (also each angle is supplementary to its neighbors)."],
+        ["Given a drawing of a quadrilateral, which tools could show it is a parallelogram?", "A ruler to compare opposite sides (or diagonal halves) or a protractor to compare opposite angles", ["Only a compass", "A calculator", "You can't tell from a drawing"], "Measure opposite sides, opposite angles, or the diagonal halves."],
+        ["In quadrilateral ABCD, ∠A is supplementary to both ∠B and ∠D. What can you conclude?", "ABCD is a parallelogram", ["ABCD is a trapezoid only", "ABCD is a kite", "Nothing"], "Theorem 6-12: an angle supplementary to both consecutive angles makes a parallelogram."]
+      ], V64C);
   }}
+
 ],
 "6-5": [
   { title: "Rectangle diagonals", gen() {
