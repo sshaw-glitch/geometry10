@@ -394,7 +394,7 @@ const RS = {
   isosceles: /ISOSCELES|(TWO|2) (≅|CONGRUENT|EQUAL)/,
   hinge: /HINGE|SAS INEQUALITY/, hingeConv: /CONVERSE|SSS INEQUALITY/,
   asa: /\bASA\b|ANGLE.?SIDE.?ANGLE/, vertical: /VERTICAL/, corresponding: /CORRESPOND/, altInt: /ALTERNATE INTERIOR|ALT\.? ?INT/,
-  sameSide: /SAME.?SIDE|CONSECUTIVE INTERIOR/, angleSum: /ANGLE.?SUM|SUM OF (THE )?ANGLES|180|TRIANGLE SUM/,
+  sameSide: /SAME.?SIDE|CONSECUTIVE INTERIOR|CONSECUTIVE ANGLES|THEOREM 6-8\b/, angleSum: /ANGLE.?SUM|SUM OF (THE )?ANGLES|180|TRIANGLE SUM/,
   subtract: /SUBTRACT/, substitution: /SUBSTITUT|TRANSITIV/, congSupp: /SUPPLEMENT/, straight: /STRAIGHT|ANGLE ADDITION|LINEAR|180/,
   slopes: /SLOPE/, parallelogram: /PARALLELOGRAM/, oppSides: /OPPOSITE SIDES|PARALLELOGRAM/, diagBisect: /DIAGONALS? .*BISECT|BISECT|PARALLELOGRAM/,
   rhombus: /RHOMBUS/, rectangle: /RECTANGLE/, kite: /KITE|GIVEN/, defCong: /DEFINITION|DEF|CONGRUENT TRIANGLES|CORRESPOND/,
@@ -425,14 +425,92 @@ const proofText = rows => rows.map((x, i) => `${i + 1}. ${x.s || x[0]} — ${x.r
 
 /* ----- proof pages ----- */
 const SYMS = ["≅", "⊥", "∠", "△", "m∠", ">", "<", "∥"];
-const REASONS = ["Given", "Reflexive Property", "Definition of midpoint", "Definition of perpendicular", "Definition of angle bisector",
-  "Definition of median", "Definition of altitude", "All right angles are congruent", "SAS", "SSS", "ASA", "AAS", "HL", "CPCTC",
-  "Perpendicular Bisector Theorem", "Converse of the Perpendicular Bisector Theorem", "Angle Bisector Theorem",
-  "Converse of the Angle Bisector Theorem", "Transitive Property", "Substitution", "Linear Pair Postulate",
-  "Congruent supplementary angles are right angles", "Definition of isosceles triangle", "Exterior Angle Theorem",
-  "Angle measures are positive", "Comparison Property of Inequality", "Transitive Property of Inequality",
-  "Larger side is opposite the larger angle", "Larger angle is opposite the larger side", "Hinge Theorem (SAS Inequality)",
-  "Converse of the Hinge Theorem (SSS Inequality)"];
+const REASONS = [
+  "Given",
+  "Reflexive Property",
+  "Symmetric Property",
+  "Transitive Property",
+  "Substitution",
+  "Addition Property of Equality",
+  "Subtraction Property of Equality",
+  "Multiplication Property of Equality",
+  "Division Property of Equality",
+  "Segment Addition Postulate",
+  "Angle Addition Postulate",
+  "Definition of midpoint",
+  "Definition of perpendicular",
+  "Definition of perpendicular bisector",
+  "Definition of angle bisector",
+  "Definition of median",
+  "Definition of altitude",
+  "Definition of congruent angles",
+  "Definition of supplementary angles",
+  "Definition of right triangle",
+  "Definition of isosceles triangle",
+  "Definition of parallelogram",
+  "Definition of rectangle",
+  "Definition of rhombus",
+  "Definition of square",
+  "Definition of kite",
+  "Vertical angles are congruent",
+  "Linear Pair Postulate",
+  "Congruent Supplements Theorem",
+  "All right angles are congruent",
+  "Congruent supplementary angles are right angles",
+  "Perpendicular lines form congruent right angles",
+  "Two points determine a line",
+  "Corresponding Angles Theorem",
+  "Converse of the Corresponding Angles Theorem",
+  "Alternate Interior Angles Theorem",
+  "Converse of the Alternate Interior Angles Theorem",
+  "Same-Side Interior Angles Theorem",
+  "Converse of the Same-Side Interior Angles Theorem",
+  "Slope formula",
+  "Parallel lines have equal slopes",
+  "Perpendicular lines have opposite reciprocal slopes (product is −1)",
+  "SAS",
+  "SSS",
+  "ASA",
+  "AAS",
+  "HL",
+  "CPCTC",
+  "Triangle Angle-Sum Theorem",
+  "Third Angles Theorem",
+  "Exterior Angle Theorem",
+  "Isosceles Triangle Theorem (base angles are congruent)",
+  "Converse of the Isosceles Triangle Theorem",
+  "Perpendicular Bisector Theorem",
+  "Converse of the Perpendicular Bisector Theorem",
+  "Angle Bisector Theorem",
+  "Converse of the Angle Bisector Theorem",
+  "Angle measures are positive",
+  "Comparison Property of Inequality",
+  "Transitive Property of Inequality",
+  "Larger side is opposite the larger angle",
+  "Larger angle is opposite the larger side",
+  "Hinge Theorem (SAS Inequality)",
+  "Converse of the Hinge Theorem (SSS Inequality)",
+  "Theorem 6-1: Polygon Interior Angle-Sum Theorem — the interior angles add to 180(n − 2)",
+  "Theorem 6-2: Polygon Exterior Angle-Sum Theorem — the exterior angles add to 360",
+  "Theorem 6-3: The diagonals of a kite are perpendicular",
+  "Theorem 6-4: In an isosceles trapezoid, each pair of base angles is congruent",
+  "Theorem 6-5: The diagonals of an isosceles trapezoid are congruent",
+  "Theorem 6-6: Trapezoid Midsegment Theorem — parallel to the bases and half their sum",
+  "Theorem 6-7: If a quadrilateral is a parallelogram, then its opposite sides are congruent",
+  "Theorem 6-8: If a quadrilateral is a parallelogram, then its consecutive angles are supplementary",
+  "Theorem 6-9: If a quadrilateral is a parallelogram, then its opposite angles are congruent",
+  "Theorem 6-10: If a quadrilateral is a parallelogram, then its diagonals bisect each other",
+  "Theorem 6-11: Converse of 6-7 — if both pairs of opposite sides are congruent, it is a parallelogram",
+  "Theorem 6-12: Converse of 6-8 — if an angle is supplementary to both consecutive angles, it is a parallelogram",
+  "Theorem 6-13: Converse of 6-9 — if both pairs of opposite angles are congruent, it is a parallelogram",
+  "Theorem 6-14: Converse of 6-10 — if the diagonals bisect each other, it is a parallelogram",
+  "Theorem 6-15: If one pair of opposite sides is congruent and parallel, it is a parallelogram",
+  "Theorem 6-16: If a parallelogram is a rhombus, its diagonals are perpendicular bisectors of each other",
+  "Theorem 6-17: If a parallelogram is a rhombus, each diagonal bisects a pair of opposite angles",
+  "Theorem 6-18: If a parallelogram is a rectangle, its diagonals are congruent",
+  "Theorem 6-19: Converse of 6-16 — if the diagonals of a parallelogram are perpendicular, it is a rhombus",
+  "Theorem 6-20: Converse of 6-17 — if a diagonal of a parallelogram bisects two angles, it is a rhombus",
+  "Theorem 6-21: Converse of 6-18 — if the diagonals of a parallelogram are congruent, it is a rectangle"];
 let lastField = null;
 
 async function startProofs() {
@@ -815,7 +893,7 @@ const PROOFS = {
       const [A, B, C, D, E] = pickQ();
       return { version: A + B + C + D + E, svg: relabel(FIG.quadDiag, mapOf("ABCDE", [A, B, C, D, E])), given: [`${A}${B}${C}${D} is a parallelogram; diagonals meet at ${E}`], prove: `<u>${A}${E}</u> ≅ <u>${C}${E}</u>`,
         model: [[`${A}${B}${C}${D} is a parallelogram`, "Given"], [`${A}${B} ∥ ${D}${C}`, "Definition of parallelogram"], [`∠${B}${A}${E} ≅ ∠${D}${C}${E}`, "Alternate Interior Angles Theorem"],
-          [`∠${A}${B}${E} ≅ ∠${C}${D}${E}`, "Alternate Interior Angles Theorem"], [`${A}${B} ≅ ${C}${D}`, "Opposite sides of a parallelogram are congruent"], [`△${A}${B}${E} ≅ △${C}${D}${E}`, "ASA"], [`${A}${E} ≅ ${C}${E}`, "CPCTC"]],
+          [`∠${A}${B}${E} ≅ ∠${C}${D}${E}`, "Alternate Interior Angles Theorem"], [`${A}${B} ≅ ${C}${D}`, "Theorem 6-7: If a quadrilateral is a parallelogram, then its opposite sides are congruent"], [`△${A}${B}${E} ≅ △${C}${D}${E}`, "ASA"], [`${A}${E} ≅ ${C}${E}`, "CPCTC"]],
         keys: [
           { test: rows => anyRow(rows, r => angAnyC(r.S, [...v3(B, A, E), ...v3(B, A, C)], [...v3(D, C, E), ...v3(D, C, A)]) && RS.altInt.test(r.R)), miss: `∠${B}${A}${E} ≅ ∠${D}${C}${E} (Alternate Interior Angles).` },
           { test: rows => anyRow(rows, r => angAnyC(r.S, [...v3(A, B, E), ...v3(A, B, D)], [...v3(C, D, E), ...v3(C, D, B)]) && RS.altInt.test(r.R)), miss: `∠${A}${B}${E} ≅ ∠${C}${D}${E} (Alternate Interior Angles).` },
@@ -869,7 +947,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.quadBD, mapOf("ABCD", [A, B, C, D])), given: [`<u>${A}${B}</u> ≅ <u>${D}${C}</u>`, `<u>${A}${B}</u> ∥ <u>${D}${C}</u>`], prove: `${A}${B}${C}${D} is a parallelogram`,
         model: [[`${A}${B} ≅ ${D}${C}; ${A}${B} ∥ ${D}${C}`, "Given"], [`∠${A}${B}${D} ≅ ∠${C}${D}${B}`, "Alternate Interior Angles Theorem"], [`${B}${D} ≅ ${B}${D}`, "Reflexive Property"],
-          [`△${A}${B}${D} ≅ △${C}${D}${B}`, "SAS"], [`${A}${D} ≅ ${C}${B}`, "CPCTC"], [`${A}${B}${C}${D} is a parallelogram`, "Both pairs of opposite sides are congruent"]],
+          [`△${A}${B}${D} ≅ △${C}${D}${B}`, "SAS"], [`${A}${D} ≅ ${C}${B}`, "CPCTC"], [`${A}${B}${C}${D} is a parallelogram`, "Theorem 6-11: Converse of 6-7 — if both pairs of opposite sides are congruent, it is a parallelogram"]],
         keys: [
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(A, B, D), v3(C, D, B)) && RS.altInt.test(r.R)), miss: `∠${A}${B}${D} ≅ ∠${C}${D}${B} (Alternate Interior Angles).` },
           { test: rows => refl(rows, B, D), miss: `${B}${D} ≅ ${B}${D} (Reflexive Property).` },
@@ -891,7 +969,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4), names = A + B + C + D, at = (p, v, n) => [v, ...v3(p, v, n)];
       const aA = at(D, A, B), aB = at(A, B, C), aC = at(B, C, D), aD = at(C, D, A);
       return { version: names, svg: quadFig("parallelogram", { names }), given: [`∠${A} ≅ ∠${C}`, `∠${B} ≅ ∠${D}`], prove: `${names} is a parallelogram`,
-        model: [[`∠${A} ≅ ∠${C}; ∠${B} ≅ ∠${D}`, "Given"], [`m∠${A} + m∠${B} + m∠${C} + m∠${D} = 360`, "Polygon Angle-Sum Theorem"], [`m∠${A} + m∠${B} + m∠${A} + m∠${B} = 360`, "Substitution"],
+        model: [[`∠${A} ≅ ∠${C}; ∠${B} ≅ ∠${D}`, "Given"], [`m∠${A} + m∠${B} + m∠${C} + m∠${D} = 360`, "Theorem 6-1: Polygon Interior Angle-Sum Theorem — the interior angles add to 180(n − 2)"], [`m∠${A} + m∠${B} + m∠${A} + m∠${B} = 360`, "Substitution"],
           [`m∠${A} + m∠${B} = 180`, "Division Property of Equality"], [`m∠${A} + m∠${D} = 180`, "Substitution"], [`${A}${D} ∥ ${B}${C}; ${A}${B} ∥ ${D}${C}`, "Converse of the Same-Side Interior Angles Theorem"],
           [`${names} is a parallelogram`, "Definition of parallelogram"]],
         keys: [
@@ -906,7 +984,7 @@ const PROOFS = {
   { title: "Diagonals of a rectangle are congruent", gen() {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.shareBase, mapOf("ABCD", [A, B, C, D])).replace('points="50,40 60,175 240,175 250,40" fill="none" stroke="currentColor" stroke-width="0"', 'points="60,40 60,175 240,175 240,40" fill="none" stroke="currentColor" stroke-width="2.5"'), given: [`${A}${B}${C}${D} is a rectangle`], prove: `<u>${A}${C}</u> ≅ <u>${D}${B}</u>`,
-        model: [[`${A}${B}${C}${D} is a rectangle`, "Given"], [`${A}${B} ≅ ${D}${C}`, "Opposite sides of a parallelogram are congruent"], [`∠${A}${B}${C} ≅ ∠${D}${C}${B}`, "All angles of a rectangle are right angles (all right angles are congruent)"],
+        model: [[`${A}${B}${C}${D} is a rectangle`, "Given"], [`${A}${B} ≅ ${D}${C}`, "Theorem 6-7: If a quadrilateral is a parallelogram, then its opposite sides are congruent"], [`∠${A}${B}${C} ≅ ∠${D}${C}${B}`, "All right angles are congruent"],
           [`${B}${C} ≅ ${C}${B}`, "Reflexive Property"], [`△${A}${B}${C} ≅ △${D}${C}${B}`, "SAS"], [`${A}${C} ≅ ${D}${B}`, "CPCTC"]],
         keys: [
           { test: rows => anyRow(rows, r => segOK(r, A, B, D, C, RS.oppSides, RS.rectangle)), miss: `${A}${B} ≅ ${D}${C} (opposite sides of a parallelogram).` },
@@ -917,8 +995,8 @@ const PROOFS = {
   { title: "Diagonals of a rhombus are perpendicular", gen() {
       const [A, B, C, D, E] = pickQ();
       return { version: A + B + C + D + E, svg: relabel(FIG.rhombusDiag, mapOf("ABCDE", [A, B, C, D, E])), given: [`${A}${B}${C}${D} is a rhombus; diagonals meet at ${E}`], prove: `<u>${A}${C}</u> ⊥ <u>${B}${D}</u>`,
-        model: [[`${A}${B}${C}${D} is a rhombus`, "Given"], [`${A}${B} ≅ ${A}${D}`, "Definition of rhombus"], [`${B}${E} ≅ ${D}${E}`, "Diagonals of a parallelogram bisect each other"], [`${A}${E} ≅ ${A}${E}`, "Reflexive Property"],
-          [`△${A}${E}${B} ≅ △${A}${E}${D}`, "SSS"], [`∠${A}${E}${B} ≅ ∠${A}${E}${D}`, "CPCTC"], [`∠${A}${E}${B} and ∠${A}${E}${D} are right angles`, "Congruent angles that form a linear pair are right angles"], [`${A}${C} ⊥ ${B}${D}`, "Definition of perpendicular"]],
+        model: [[`${A}${B}${C}${D} is a rhombus`, "Given"], [`${A}${B} ≅ ${A}${D}`, "Definition of rhombus"], [`${B}${E} ≅ ${D}${E}`, "Theorem 6-10: If a quadrilateral is a parallelogram, then its diagonals bisect each other"], [`${A}${E} ≅ ${A}${E}`, "Reflexive Property"],
+          [`△${A}${E}${B} ≅ △${A}${E}${D}`, "SSS"], [`∠${A}${E}${B} ≅ ∠${A}${E}${D}`, "CPCTC"], [`∠${A}${E}${B} and ∠${A}${E}${D} are right angles`, "Congruent supplementary angles are right angles"], [`${A}${C} ⊥ ${B}${D}`, "Definition of perpendicular"]],
         keys: [
           { test: rows => anyRow(rows, r => segOK(r, A, B, A, D, RS.rhombus)) && anyRow(rows, r => F.segCong(r.S, [B, E], [D, E])), miss: `${A}${B} ≅ ${A}${D} (rhombus) and ${B}${E} ≅ ${D}${E} (diagonals bisect each other).` },
           { test: rows => tri(rows, A + E + B, A + E + D, RS.sss), miss: `Prove △${A}${E}${B} ≅ △${A}${E}${D} by SSS (with ${A}${E} ≅ ${A}${E}).` },
@@ -943,14 +1021,40 @@ const PROOFS = {
   { title: "A parallelogram with perpendicular diagonals is a rhombus", gen() {
       const [A, B, C, D, E] = pickQ();
       return { version: A + B + C + D + E, svg: relabel(FIG.rhombusDiag, mapOf("ABCDE", [A, B, C, D, E])), given: [`${A}${B}${C}${D} is a parallelogram`, `<u>${A}${C}</u> ⊥ <u>${B}${D}</u> at ${E}`], prove: `${A}${B}${C}${D} is a rhombus`,
-        model: [[`${A}${B}${C}${D} is a parallelogram; ${A}${C} ⊥ ${B}${D}`, "Given"], [`${B}${E} ≅ ${D}${E}`, "Diagonals of a parallelogram bisect each other"], [`∠${A}${E}${B} ≅ ∠${A}${E}${D}`, "Perpendicular lines form congruent right angles"],
-          [`${A}${E} ≅ ${A}${E}`, "Reflexive Property"], [`△${A}${E}${B} ≅ △${A}${E}${D}`, "SAS"], [`${A}${B} ≅ ${A}${D}`, "CPCTC"], [`${A}${B}${C}${D} is a rhombus`, "A parallelogram with consecutive sides congruent is a rhombus"]],
+        model: [[`${A}${B}${C}${D} is a parallelogram; ${A}${C} ⊥ ${B}${D}`, "Given"], [`${B}${E} ≅ ${D}${E}`, "Theorem 6-10: If a quadrilateral is a parallelogram, then its diagonals bisect each other"], [`∠${A}${E}${B} ≅ ∠${A}${E}${D}`, "Perpendicular lines form congruent right angles"],
+          [`${A}${E} ≅ ${A}${E}`, "Reflexive Property"], [`△${A}${E}${B} ≅ △${A}${E}${D}`, "SAS"], [`${A}${B} ≅ ${A}${D}`, "CPCTC"], [`${A}${B}${C}${D} is a rhombus`, "Definition of rhombus"]],
         keys: [
           { test: rows => anyRow(rows, r => F.segCong(r.S, [B, E], [D, E]) && RS.diagBisect.test(r.R)), miss: `${B}${E} ≅ ${D}${E} (diagonals of a parallelogram bisect each other).` },
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(A, E, B), v3(A, E, D)) && /RIGHT|PERPENDICULAR|⊥/.test(r.R + r.S)), miss: `∠${A}${E}${B} ≅ ∠${A}${E}${D} (right angles).` },
           { test: rows => tri(rows, A + E + B, A + E + D, RS.sas), miss: `Prove △${A}${E}${B} ≅ △${A}${E}${D} by SAS.` },
           { test: rows => anyRow(rows, r => segOK(r, A, B, A, D, RS.cpctc)) && anyRow(rows, r => /RHOMBUS/.test(r.S)), miss: `Get ${A}${B} ≅ ${A}${D} by CPCTC, then conclude ${A}${B}${C}${D} is a rhombus.` }] };
+  }},
+  { title: "A parallelogram with congruent diagonals is a rectangle", gen() {
+      const [A, B, C, D] = pickLetters(4), names = A + B + C + D;
+      const aB = [...v3(A, B, C)], aA = [...v3(B, A, D)];
+      return { version: names, svg: quadFig("rectangle", { names, e: "", diag: true }), given: [`${names} is a parallelogram`, `<u>${A}${C}</u> ≅ <u>${B}${D}</u>`], prove: `${names} is a rectangle`,
+        model: [[`${names} is a parallelogram; ${A}${C} ≅ ${B}${D}`, "Given"], [`${B}${C} ≅ ${A}${D}`, "Theorem 6-7: If a quadrilateral is a parallelogram, then its opposite sides are congruent"], [`${A}${B} ≅ ${A}${B}`, "Reflexive Property"],
+          [`△${A}${B}${C} ≅ △${B}${A}${D}`, "SSS"], [`∠${A}${B}${C} ≅ ∠${B}${A}${D}`, "CPCTC"], [`m∠${A}${B}${C} + m∠${B}${A}${D} = 180`, "Theorem 6-8: If a quadrilateral is a parallelogram, then its consecutive angles are supplementary"],
+          [`m∠${A}${B}${C} = m∠${B}${A}${D} = 90`, "Division Property of Equality"], [`${names} is a rectangle`, "Definition of rectangle"]],
+        keys: [
+          { test: rows => anyRow(rows, r => segOK(r, B, C, A, D, RS.oppSides)), miss: `${B}${C} ≅ ${A}${D} (opposite sides of a parallelogram).` },
+          { test: rows => tri(rows, A + B + C, B + A + D, RS.sss), miss: `Prove △${A}${B}${C} ≅ △${B}${A}${D} by SSS (use ${A}${B} ≅ ${A}${B}, Reflexive).` },
+          { test: rows => anyRow(rows, r => angAnyC(r.S, aB, aA) && RS.cpctc.test(r.R)), miss: `∠${A}${B}${C} ≅ ∠${B}${A}${D} by CPCTC.` },
+          { test: rows => anyRow(rows, r => /90|RIGHT/.test(r.S)) && anyRow(rows, r => /RECTANGLE/.test(r.S)), miss: `These congruent angles are also supplementary, so each is 90°. Conclude ${names} is a rectangle.` }] };
+  }},
+  { title: "Congruent base angles at a diagonal make a rectangle", gen() {
+      const [A, B, C, D, E] = pickLetters(5), names = A + B + C + D;
+      return { version: names + E, svg: quadFig("rectangle", { names, e: E, diag: true }), given: [`${names} is a parallelogram`, `∠${A}${B}${E} ≅ ∠${B}${A}${E}`], prove: `${names} is a rectangle`,
+        model: [[`${names} is a parallelogram; ∠${A}${B}${E} ≅ ∠${B}${A}${E}`, "Given"], [`${A}${E} ≅ ${B}${E}`, "Converse of the Isosceles Triangle Theorem"],
+          [`${A}${E} ≅ ${E}${C}; ${B}${E} ≅ ${E}${D}`, "Theorem 6-10: If a quadrilateral is a parallelogram, then its diagonals bisect each other"], [`${A}${C} = 2·${A}${E}; ${B}${D} = 2·${B}${E}`, "Segment Addition Postulate"],
+          [`${A}${C} ≅ ${B}${D}`, "Substitution"], [`${names} is a rectangle`, "Theorem 6-21: Converse of 6-18 — if the diagonals of a parallelogram are congruent, it is a rectangle"]],
+        keys: [
+          { test: rows => anyRow(rows, r => F.segCong(r.S, [A, E], [B, E]) && RS.isosceles.test(r.R)), miss: `∠${A}${B}${E} ≅ ∠${B}${A}${E}, so ${A}${E} ≅ ${B}${E} (Converse of the Isosceles Triangle Theorem).` },
+          { test: rows => anyRow(rows, r => (F.segCong(r.S, [A, E], [E, C]) || F.segCong(r.S, [B, E], [E, D])) && RS.diagBisect.test(r.R)), miss: "The diagonals of a parallelogram bisect each other." },
+          { test: rows => anyRow(rows, r => F.segCong(r.S, [A, C], [B, D]) || (/≅|=/.test(r.S) && hasSeg(r.S, A, C) && hasSeg(r.S, B, D) && !/2/.test(r.S))), miss: `Conclude the diagonals are congruent: ${A}${C} ≅ ${B}${D}.` },
+          { test: rows => anyRow(rows, r => /RECTANGLE/.test(r.S) && /DIAGONAL|CONGRUENT|≅|6-21|THEOREM/.test(r.R)), miss: `A parallelogram with congruent diagonals is a rectangle.` }] };
   }}
+
 ]
 };
 
