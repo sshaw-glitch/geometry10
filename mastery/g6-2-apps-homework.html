@@ -141,7 +141,7 @@ const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = 
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[R(0, arr.length - 1)];
 const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
-const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const term = (a, b) => `${a === 1 ? "" : a === -1 ? "−" : a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
 const r1 = n => Math.round(n * 10) / 10;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -443,13 +443,13 @@ function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, n
   Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 28);
     g += `<text x="${o[0]}" y="${o[1]}" font-size="14" font-weight="700" text-anchor="middle">${t}</text>`; });
   Object.entries(angs).forEach(([k, t]) => { const Q = P[k], v = [ctr[0] - Q[0], ctr[1] - Q[1]], L = Math.hypot(...v);
-    g += `<text x="${Q[0] + v[0] / L * 30}" y="${Q[1] + v[1] / L * 30 + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
-  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
-    g += `<text x="${m[0] + 6}" y="${m[1] - 4}" font-size="13" font-weight="700" fill="#2f5bea">${t}</text>`; });
+    const dd = 30 + Math.max(0, String(t).length - 4) * 4; g += `<text x="${Q[0] + v[0] / L * dd}" y="${Q[1] + v[1] / L * dd + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], dl = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; let nx = -(v[1] - u[1]) / dl, ny = (v[0] - u[0]) / dl; if (ny > 0) { nx = -nx; ny = -ny; }
+    g += `<text x="${m[0] + nx * 11}" y="${m[1] + ny * 11 + 4}" font-size="13" font-weight="700" fill="#2f5bea" text-anchor="middle">${t}</text>`; });
   extra.forEach(([x, y, t, anchor]) => { g += `<text x="${x}" y="${y}" font-size="13" font-weight="700" fill="#b35c00" text-anchor="${anchor || "middle"}">${t}</text>`; });
   ticks.forEach(([s2, n]) => { const u = P[s2[0]], v = P[s2[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], L = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / L * 6, ny = (v[0] - u[0]) / L * 6, tx = (v[0] - u[0]) / L * 4, ty = (v[1] - u[1]) / L * 4;
     for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2); g += `<line x1="${m[0] - nx + tx * o}" y1="${m[1] - ny + ty * o}" x2="${m[0] + nx + tx * o}" y2="${m[1] + ny + ty * o}" stroke="currentColor" stroke-width="1.6"/>`; } });
-  return `<svg class="fig" viewBox="0 0 300 215" aria-hidden="true">${g}</svg>`;
+  return `<svg class="fig" viewBox="-12 0 324 215" aria-hidden="true">${g}</svg>`;
 }
 /* Proof figures (letters A–F, relabeled per version) */
 const FIG = {
@@ -642,7 +642,7 @@ function eqP(lo = 6, hi = 50) { let a, b, c, x, val; do { x = R(2, 9); a = R(2, 
 const slv = q => [`${term(q.a, q.b)} = ${term(q.c, q.d)}`, `${cx(q.a - q.c)} = ${neg(q.d - q.b)}`, `x = ${q.x}`];
 const NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
 const NG = n => NAMES[n] ? `${NAMES[n]} (${n} sides)` : `${n}-gon`;
-const V66 = [], V64 = [], V62E = [], V62C = [];
+const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [];
 function supp(q) { return [`(${term(q.a, q.b)}) + (${term(q.c, q.d)}) = 180`, `${term(q.a + q.c, q.b + q.d)} = 180`, `x = ${q.x}`]; }
 function suppPair() { for (;;) { const x = R(5, 25), a = R(2, 6), b = R(-10, 30), c = R(1, 5), A = a * x + b, d = 180 - A - c * x; if (A < 30 || A > 150 || Math.abs(d) > 60) continue; return { a, b, c, d, x, A, B: 180 - A }; } }
 
@@ -804,7 +804,78 @@ const APPS = {
       const q = suppPair();
       return { prompt: `ABCD is a parallelogram. m∠A = (${term(q.a, q.b)})° and m∠B = (${term(q.c, q.d)})°. Find x.`, svg: quadFig("parallelogram", { angs: { A: `(${term(q.a, q.b)})°`, B: `(${term(q.c, q.d)})°` } }),
         answer: q.x, answerText: `x = ${q.x}`, solution: ["Consecutive angles of a parallelogram are supplementary.", ...supp(q)] };
+  }},
+  /* ---------- book-style skills (Lesson 6-3 exercises) ---------- */
+  { title: "Sides and diagonals (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2);
+      if (kind === 0) { const s1 = R(5, 30), s2 = R(5, 30), ask = pick([[C + D, s1, "AB→CD"], [B + C, s2, "AD→BC"]]);
+        return { prompt: `${names} is a parallelogram. ${A}${B} = ${s1} and ${A}${D} = ${s2}. Find ${ask[0]}.`, svg: quadFig("parallelogram", { names, sides: { AB: `${s1}`, AD: `${s2}` } }),
+          answer: ask[1], answerText: `${ask[0]} = ${ask[1]}`, solution: ["Opposite sides of a parallelogram are congruent.", `${ask[0]} = ${ask[0] === C + D ? A + B : A + D} = ${ask[1]}`] }; }
+      if (kind === 1) { const a = pick([R(2, 15), R(25, 99) / 10]), b = pick([R(2, 15), R(25, 99) / 10]), opts = [[`${C}${E}`, a, `${A}${E}`], [`${A}${C}`, 2 * a, null], [`${D}${E}`, b, `${B}${E}`], [`${B}${D}`, 2 * b, null]], ask = pick(opts);
+        return { prompt: `The diagonals of parallelogram ${names} meet at ${E}. ${A}${E} = ${a} and ${B}${E} = ${b}. Find ${ask[0]}.`, svg: quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: `${a}`, BE: `${b}` } }),
+          answer: ask[1], tol: 0.001, answerText: `${ask[0]} = ${r1(ask[1])}`,
+          solution: ["The diagonals of a parallelogram bisect each other.", ask[2] ? `${ask[0]} = ${ask[2]} = ${ask[1]}` : `${ask[0]} = 2 · ${ask[0].includes(A) ? a : b} = ${r1(ask[1])}`] }; }
+      const bc = R(18, 40), ae = bc - R(3, 12), cd = R(8, 20), askDE = R(0, 1) === 0;
+      const svg = `<svg class="fig" viewBox="0 0 310 200" aria-hidden="true"><polygon points="30,170 90,40 250,40 280,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<line x1="250" y1="40" x2="250" y2="170" stroke="currentColor" stroke-width="1.5"/><polyline points="238,170 238,158 250,158" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="22" y="188" font-size="15">${A}</text><text x="80" y="32" font-size="15">${B}</text><text x="252" y="32" font-size="15">${C}</text><text x="284" y="188" font-size="15">${D}</text><text x="244" y="190" font-size="15">E</text>
+<text x="170" y="32" font-size="14" fill="#b45309" text-anchor="middle">${bc}</text><text x="140" y="188" font-size="14" fill="#b45309" text-anchor="middle">${ae}</text><text x="274" y="100" font-size="14" fill="#b45309">${cd}</text></svg>`;
+      return { prompt: `${names} is a parallelogram. ${C}E ⊥ ${A}${D}. ${B}${C} = ${bc}, ${A}E = ${ae}, and ${C}${D} = ${cd}. Find ${askDE ? "E" + D : A + B}.`, svg,
+        answer: askDE ? bc - ae : cd, answerText: askDE ? `E${D} = ${bc - ae}` : `${A}${B} = ${cd}`,
+        solution: askDE ? [`Opposite sides are congruent: ${A}${D} = ${B}${C} = ${bc}.`, `E${D} = ${A}${D} − ${A}E = ${bc} − ${ae} = ${bc - ae}`] : ["Opposite sides are congruent.", `${A}${B} = ${C}${D} = ${cd}`] };
+  }},
+  { title: "Parallelogram angles (book style)", gen() {
+      const nm = pickLetters(4), names = nm.join(""), t = R(35, 145), k = R(0, 3), ask = R(1, 3);
+      const ang = i => nm[(i + 3) % 4] + nm[i] + nm[(i + 1) % 4];
+      const pos = "ABCD", v = (ask - 0) % 2 === 0 ? t : 180 - t, j = (k + ask) % 4;
+      return { prompt: `${names} is a parallelogram. m∠${ang(k)} = ${t}°. Find m∠${ang(j)}.`, svg: quadFig("parallelogram", { names, angs: { [pos[k]]: `${t}°`, [pos[j]]: "?" } }),
+        answer: v, answerText: `${v}°`, solution: [ask === 2 ? `∠${ang(j)} is opposite ∠${ang(k)}, and opposite angles are congruent.` : `∠${ang(j)} and ∠${ang(k)} are consecutive angles, so they are supplementary.`, ask === 2 ? `m∠${ang(j)} = ${t}°` : `m∠${ang(j)} = 180 − ${t} = ${180 - t}°`] };
+  }},
+  { title: "Solve for the variable, then find the measure", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 3);
+      if (kind === 0) { const q = eqP(6, 40); let a2, b2; do { a2 = R(1, 3); b2 = R(-2, 6); } while (a2 * q.x + b2 < 3);
+        const half = a2 * q.x + b2;
+        return { prompt: `${names} is a parallelogram with diagonals meeting at ${E}. ${A}${D} = ${term(q.a, q.b)}, ${B}${C} = ${term(q.c, q.d)}, and ${D}${E} = ${term(a2, b2)}. Find ${B}${D}.`,
+          svg: quadFig("parallelogram", { names, e: E, diag: true, sides: { AD: term(q.a, q.b), BC: term(q.c, q.d) }, diagLabels: { DE: term(a2, b2) } }),
+          answer: 2 * half, answerText: `${B}${D} = ${2 * half}`, solution: [`Opposite sides are congruent: ${A}${D} = ${B}${C}.`, ...slv(q), `${D}${E} = ${term(a2, b2).replace("x", `(${q.x})`)} = ${half}`, `Diagonals bisect each other, so ${B}${D} = 2 · ${half} = ${2 * half}`] }; }
+      if (kind === 1) { const q = suppPair(), askOpp = R(0, 1);
+        const ans = askOpp ? q.A : q.B;
+        return { prompt: `${names} is a parallelogram. m∠${A} = (${term(q.a, q.b)})° and m∠${B} = (${term(q.c, q.d)})°. Find m∠${askOpp ? C : D}.`, svg: quadFig("parallelogram", { names, angs: { A: `(${term(q.a, q.b)})°`, B: `(${term(q.c, q.d)})°`, [askOpp ? "C" : "D"]: "?" } }),
+          answer: ans, answerText: `${ans}°`, solution: ["Consecutive angles are supplementary.", ...supp(q), `m∠${A} = ${q.A}°, m∠${B} = ${q.B}°`, askOpp ? `∠${C} is opposite ∠${A}: m∠${C} = ${q.A}°` : `∠${D} is opposite ∠${B}: m∠${D} = ${q.B}°`] }; }
+      if (kind === 2) { const q = eqP(40, 140);
+        return { prompt: `${names} is a parallelogram. m∠${A} = (${term(q.a, q.b)})° and m∠${C} = (${term(q.c, q.d)})°. Find m∠${B}.`, svg: quadFig("parallelogram", { names, angs: { A: `(${term(q.a, q.b)})°`, C: `(${term(q.c, q.d)})°`, B: "?" } }),
+          answer: 180 - q.val, answerText: `${180 - q.val}°`, solution: ["Opposite angles are congruent: m∠" + A + " = m∠" + C + ".", ...slv(q), `m∠${A} = ${q.val}°`, `∠${B} is consecutive to ∠${A}: m∠${B} = 180 − ${q.val} = ${180 - q.val}°`] }; }
+      const q = eqP(4, 30), other = R(5, 30);
+      return { prompt: `The diagonals of parallelogram ${names} meet at ${E}. ${A}${E} = ${term(q.a, q.b)}, ${C}${E} = ${term(q.c, q.d)}, and ${B}${E} = ${other}. Find ${A}${C}.`,
+        svg: quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), CE: term(q.c, q.d), BE: `${other}` } }),
+        answer: 2 * q.val, answerText: `${A}${C} = ${2 * q.val}`, solution: [`Diagonals bisect each other: ${A}${E} = ${C}${E}. (${B}${E} = ${other} is on the other diagonal — not needed.)`, ...slv(q), `${A}${C} = 2 · ${q.val} = ${2 * q.val}`] };
+  }},
+  { title: "Perimeter with algebra", gen() {
+      const nm = pickLetters(4), [A, B, C, D] = nm, names = A + B + C + D, q = eqP(5, 30), s = R(4, 25), P = 2 * (q.val + s);
+      return { prompt: `${names} is a parallelogram. ${A}${B} = ${term(q.a, q.b)}, ${C}${D} = ${term(q.c, q.d)}, and ${B}${C} = ${s}. Find the perimeter of ${names}.`,
+        svg: quadFig("parallelogram", { names, sides: { AB: term(q.a, q.b), CD: term(q.c, q.d), BC: `${s}` } }), answer: P, answerText: `${P}`,
+        solution: ["Opposite sides are congruent: " + A + B + " = " + C + D + ".", ...slv(q), `${A}${B} = ${C}${D} = ${q.val}; ${A}${D} = ${B}${C} = ${s}`, `Perimeter = 2(${q.val}) + 2(${s}) = ${P}`] };
+  }},
+  { title: "Error analysis: parallelograms", gen() {
+      return vocab([
+        ["Pablo says that in parallelogram PQRS, the diagonals PR and QS are congruent. What is his error?", "Diagonals of a parallelogram bisect each other but are not always congruent", ["Diagonals of a parallelogram are always perpendicular", "PR and QS are sides, not diagonals", "There is no error"], "Only some parallelograms (rectangles) have congruent diagonals."],
+        ["A student says opposite angles of a parallelogram are supplementary. What is the error?", "Opposite angles are congruent; consecutive angles are supplementary", ["Opposite angles are complementary", "Opposite angles are always 90°", "There is no error"], "Opposite angles ≅; consecutive angles add to 180°."],
+        ["In quadrilateral JKLM, JK ≅ KL and LM ≅ MJ. A student says the two triangle halves are congruent, so JKLM is a parallelogram. What is the error?", "The congruent sides are consecutive, so JKLM is a kite, not necessarily a parallelogram", ["SAS can never prove triangles congruent", "JKLM must be a trapezoid", "There is no error"], "A parallelogram needs OPPOSITE sides congruent. Two pairs of consecutive congruent sides make a kite."],
+        ["In parallelogram ABCD with diagonals meeting at E, AE = 6. A student says AC = 3. What is the error?", "E is the midpoint of AC, so AC = 2 · 6 = 12", ["AC should equal AE", "AC = 6 + 3 = 9", "There is no error"], "The diagonals bisect each other, so the whole diagonal is twice the half."],
+        ["In parallelogram ABCD, m∠A = 70°. A student says m∠B = 70°. What is the error?", "∠A and ∠B are consecutive, so m∠B = 180 − 70 = 110°", ["m∠B should be 20°", "m∠B should be 140°", "There is no error"], "Consecutive angles are supplementary."]
+      ], V63E);
+  }},
+  { title: "Parallelogram concepts", gen() {
+      return vocab([
+        ["In parallelogram DEFG, the diagonals meet at K. If you know DF, how do you find DK?", "DK = ½ · DF, because the diagonals bisect each other", ["DK = DF", "DK = 2 · DF", "You also need EG"], "K is the midpoint of DF."],
+        ["In parallelogram JKLM, m∠K = (3x + 8)°. What could 180 − (3x + 8) represent?", "m∠J or m∠L (an angle consecutive to ∠K)", ["m∠M (the angle opposite ∠K)", "The length of JK", "The sum of all four angles"], "Consecutive angles are supplementary, so 180 minus m∠K gives an angle next to K."],
+        ["If all sides of a parallelogram are congruent, must all of its angles be congruent?", "No — a rhombus can have two acute and two obtuse angles", ["Yes, always", "Yes, they are all 90°", "Only the diagonals must be congruent"], "Lean a square over: the sides stay equal but the angles change."],
+        ["Which is true about the diagonals of every parallelogram?", "They bisect each other", ["They are congruent", "They are perpendicular", "They bisect the angles"], "Bisect each other is the property for all parallelograms."],
+        ["Which is true about consecutive angles of a parallelogram?", "They are supplementary", ["They are congruent", "They are complementary", "They are always right angles"], "Consecutive angles add to 180°."],
+        ["Which is true about opposite sides of a parallelogram?", "They are parallel and congruent", ["They are perpendicular", "Only one pair is parallel", "They are never congruent"], "Both pairs of opposite sides are parallel and congruent."]
+      ], V63C);
   }}
+
 ],
 "6-4": [
   { title: "Which theorem proves it's a parallelogram?", gen() {

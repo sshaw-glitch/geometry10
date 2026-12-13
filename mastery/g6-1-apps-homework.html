@@ -141,7 +141,7 @@ const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = 
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[R(0, arr.length - 1)];
 const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
-const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const term = (a, b) => `${a === 1 ? "" : a === -1 ? "−" : a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
 const r1 = n => Math.round(n * 10) / 10;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -427,26 +427,29 @@ const QUAD = {
   rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
   rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
   square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
-  kite: { A: [150, 18], B: [245, 80], C: [150, 198], D: [55, 80] },
+  kite: { A: [150, 34], B: [245, 92], C: [150, 188], D: [55, 92] },
   trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
 };
-function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, names = "ABCD", e = "E", right = false } = {}) {
+function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, names = "ABCD", e = "E", right = false, extra = [], ticks = [] } = {}) {
   const P = QUAD[kind], keys = ["A", "B", "C", "D"], cen = [(P.A[0] + P.C[0]) / 2, (P.A[1] + P.C[1]) / 2];
   const ctr = [keys.reduce((s, k) => s + P[k][0], 0) / 4, keys.reduce((s, k) => s + P[k][1], 0) / 4];
-  const E = kind === "kite" ? [150, 80] : kind === "trapezoid" ? [150, 40 + (175 - 40) * (110 / 360)] : cen;
+  const E = kind === "kite" ? [150, 92] : kind === "trapezoid" ? [150, 40 + (175 - 40) * (110 / 360)] : cen;
   const out = (Q, d = 16) => { const v = [Q[0] - ctr[0], Q[1] - ctr[1]], L = Math.hypot(...v) || 1; return [Q[0] + v[0] / L * d, Q[1] + v[1] / L * d + 5]; };
   let g = `<polygon points="${keys.map(k => P[k]).join(" ")}" fill="none" stroke="currentColor" stroke-width="3"/>`;
   if (diag) g += `<line x1="${P.A[0]}" y1="${P.A[1]}" x2="${P.C[0]}" y2="${P.C[1]}" stroke="#2f5bea" stroke-width="2"/><line x1="${P.B[0]}" y1="${P.B[1]}" x2="${P.D[0]}" y2="${P.D[1]}" stroke="#2f5bea" stroke-width="2"/>
     <text x="${E[0] + 8}" y="${E[1] - 6}" font-size="15" fill="#2f5bea">${e}</text>`;
   if (right) g += `<path d="M${P.A[0]},${P.A[1] + 12} h12 v-12" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
   keys.forEach((k, i) => { const o = out(P[k]); g += `<text x="${o[0] - 5}" y="${o[1]}" font-size="16">${names[i]}</text>`; });
-  Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 18);
+  Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 28);
     g += `<text x="${o[0]}" y="${o[1]}" font-size="14" font-weight="700" text-anchor="middle">${t}</text>`; });
   Object.entries(angs).forEach(([k, t]) => { const Q = P[k], v = [ctr[0] - Q[0], ctr[1] - Q[1]], L = Math.hypot(...v);
-    g += `<text x="${Q[0] + v[0] / L * 30}" y="${Q[1] + v[1] / L * 30 + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
-  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
-    g += `<text x="${m[0] + 6}" y="${m[1] - 4}" font-size="13" font-weight="700" fill="#2f5bea">${t}</text>`; });
-  return `<svg class="fig" viewBox="0 0 300 215" aria-hidden="true">${g}</svg>`;
+    const dd = 30 + Math.max(0, String(t).length - 4) * 4; g += `<text x="${Q[0] + v[0] / L * dd}" y="${Q[1] + v[1] / L * dd + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], dl = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; let nx = -(v[1] - u[1]) / dl, ny = (v[0] - u[0]) / dl; if (ny > 0) { nx = -nx; ny = -ny; }
+    g += `<text x="${m[0] + nx * 11}" y="${m[1] + ny * 11 + 4}" font-size="13" font-weight="700" fill="#2f5bea" text-anchor="middle">${t}</text>`; });
+  extra.forEach(([x, y, t, anchor]) => { g += `<text x="${x}" y="${y}" font-size="13" font-weight="700" fill="#b35c00" text-anchor="${anchor || "middle"}">${t}</text>`; });
+  ticks.forEach(([s2, n]) => { const u = P[s2[0]], v = P[s2[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], L = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / L * 6, ny = (v[0] - u[0]) / L * 6, tx = (v[0] - u[0]) / L * 4, ty = (v[1] - u[1]) / L * 4;
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2); g += `<line x1="${m[0] - nx + tx * o}" y1="${m[1] - ny + ty * o}" x2="${m[0] + nx + tx * o}" y2="${m[1] + ny + ty * o}" stroke="currentColor" stroke-width="1.6"/>`; } });
+  return `<svg class="fig" viewBox="-12 0 324 215" aria-hidden="true">${g}</svg>`;
 }
 /* Proof figures (letters A–F, relabeled per version) */
 const FIG = {
@@ -639,7 +642,7 @@ function eqP(lo = 6, hi = 50) { let a, b, c, x, val; do { x = R(2, 9); a = R(2, 
 const slv = q => [`${term(q.a, q.b)} = ${term(q.c, q.d)}`, `${cx(q.a - q.c)} = ${neg(q.d - q.b)}`, `x = ${q.x}`];
 const NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon" };
 const NG = n => NAMES[n] ? `${NAMES[n]} (${n} sides)` : `${n}-gon`;
-const V66 = [], V64 = [];
+const V66 = [], V64 = [], V62E = [], V62C = [], V63E = [], V63C = [];
 function supp(q) { return [`(${term(q.a, q.b)}) + (${term(q.c, q.d)}) = 180`, `${term(q.a + q.c, q.b + q.d)} = 180`, `x = ${q.x}`]; }
 function suppPair() { for (;;) { const x = R(5, 25), a = R(2, 6), b = R(-10, 30), c = R(1, 5), A = a * x + b, d = 180 - A - c * x; if (A < 30 || A > 150 || Math.abs(d) > 60) continue; return { a, b, c, d, x, A, B: 180 - A }; } }
 
@@ -695,7 +698,90 @@ const APPS = {
       const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
       return { prompt: `The diagonals of kite ABCD meet at E. AE = ${a} and BE = ${b}. Find AB.`, svg: quadFig("kite", { diag: true, diagLabels: { AE: `${a}`, BE: `${b}` } }), answer: c, answerText: `AB = ${c}`,
         solution: ["The diagonals of a kite are perpendicular, so △AEB is a right triangle.", `AB = √(${a}² + ${b}²) = √${c * c} = ${c}`] };
+  }},
+  /* ---------- book-style skills (Lesson 6-2 exercises) ---------- */
+  { title: "Kite: angles and diagonals (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 4);
+      const tk = [["AB", 1], ["AD", 1], ["CB", 2], ["CD", 2]];
+      const fig = (extra, dl = {}) => quadFig("kite", { diag: true, names, e: E, extra, diagLabels: dl, ticks: tk });
+      if (kind === 0) { const t = R(18, 70);
+        return { prompt: `${names} is a kite. m∠${B}${A}${E} = ${t}°. Find m∠${A}${B}${E}.`, svg: fig([[166, 66, `${t}°`, "start"]]), answer: 90 - t, answerText: `${90 - t}°`,
+          solution: [`The diagonals of a kite are perpendicular, so m∠${A}${E}${B} = 90°.`, `In △${A}${E}${B}: m∠${A}${B}${E} = 180 − 90 − ${t} = ${90 - t}°`] }; }
+      if (kind === 1) { const t = R(18, 70);
+        return { prompt: `${names} is a kite. m∠${B}${A}${E} = ${t}°. Find m∠${B}${A}${D}.`, svg: fig([[166, 66, `${t}°`, "start"]]), answer: 2 * t, answerText: `${2 * t}°`,
+          solution: [`Diagonal ${A}${C} bisects ∠${B}${A}${D} (the angle between the congruent sides).`, `m∠${B}${A}${D} = 2 · ${t} = ${2 * t}°`] }; }
+      if (kind === 2) { const h = pick([R(3, 20), R(30, 199) / 10]), u = pick(["m", "cm", "in", "ft", "mm"]);
+        return { prompt: `${names} is a kite. ${B}${E} = ${h} ${u}. Find ${B}${D}.`, svg: fig([], { BE: `${h} ${u}` }), answer: 2 * h, tol: 0.001, answerText: `${r1(2 * h)} ${u}`,
+          solution: [`Diagonal ${A}${C} is the perpendicular bisector of ${B}${D}, so ${E}${D} = ${B}${E} = ${h}.`, `${B}${D} = 2 · ${h} = ${r1(2 * h)} ${u}`] }; }
+      if (kind === 3) { const t1 = R(20, 60), t2 = R(30, 70);
+        return { prompt: `${names} is a kite. m∠${A}${B}${E} = ${t1}° and m∠${C}${B}${E} = ${t2}°. Find m∠${A}${D}${C}.`, svg: fig([[226, 86, `${t1}°`, "end"], [226, 112, `${t2}°`, "end"]]),
+          answer: t1 + t2, answerText: `${t1 + t2}°`, solution: [`m∠${A}${B}${C} = ${t1} + ${t2} = ${t1 + t2}°`, `In a kite, the angles between the non-congruent sides are congruent: ∠${A}${D}${C} ≅ ∠${A}${B}${C}.`, `m∠${A}${D}${C} = ${t1 + t2}°`] }; }
+      const t = R(20, 65);
+      return { prompt: `${names} is a kite. m∠${B}${C}${E} = ${t}°. Find m∠${C}${D}${E}.`, svg: fig([[162, 166, `${t}°`, "start"]]), answer: 90 - t, answerText: `${90 - t}°`,
+        solution: [`Diagonal ${A}${C} bisects ∠${B}${C}${D}, so m∠${D}${C}${E} = ${t}°.`, `The diagonals are perpendicular: m∠${C}${E}${D} = 90°.`, `m∠${C}${D}${E} = 180 − 90 − ${t} = ${90 - t}°`] };
+  }},
+  { title: "Isosceles trapezoid: diagonals, legs, angles (book style)", gen() {
+      const nm = pickLetters(4), [A, B, C, D] = nm, names = A + B + C + D, kind = R(0, 3), u = pick(["ft", "cm", "in", "m"]);
+      const base = `${names} is an isosceles trapezoid with bases <u>${A}${B}</u> and <u>${D}${C}</u>.`;
+      const fig = (o = {}) => quadFig("trapezoid", { names, ticks: [["AD", 1], ["BC", 1]], ...o });
+      if (kind === 0) { const d = R(8, 40);
+        return { prompt: `${base} ${A}${C} = ${d} ${u}. Find ${B}${D}.`, svg: fig({ diag: true, e: "", diagLabels: {} , extra: [[200, 120, `${d} ${u}`, "start"]] }), answer: d, answerText: `${d} ${u}`,
+          solution: ["The diagonals of an isosceles trapezoid are congruent.", `${B}${D} = ${A}${C} = ${d} ${u}`] }; }
+      if (kind === 1) { const l = R(5, 25);
+        return { prompt: `${base} ${B}${C} = ${l} ${u}. Find ${A}${D}.`, svg: fig({ sides: { BC: `${l} ${u}` } }), answer: l, answerText: `${l} ${u}`,
+          solution: ["An isosceles trapezoid has congruent legs.", `${A}${D} = ${B}${C} = ${l} ${u}`] }; }
+      const t = R(50, 85), ask = pick(kind === 2 ? [D, A, B] : [A, B]), val = ask === D ? t : 180 - t;
+      return { prompt: `${base} m∠${C} = ${t}°. Find m∠${ask}.`, svg: fig({ angs: { C: `${t}°`, [{ [A]: "A", [B]: "B", [D]: "D" }[ask]]: "?" } }), answer: val, answerText: `${val}°`,
+        solution: [ask === D ? `Base angles of an isosceles trapezoid are congruent: m∠${D} = m∠${C} = ${t}°.` : `∠${ask} and the bottom base angle on the same leg are supplementary (same-side interior angles, ${A}${B} ∥ ${D}${C}).`, ...(ask === D ? [] : [`m∠${ask} = 180 − ${t} = ${180 - t}°`])] };
+  }},
+  { title: "Trapezoid midsegment (book style)", gen() {
+      const nm = pickLetters(6), [A, B, C, D, Pm, Q] = nm, kind = R(0, 2), u = pick(["cm", "ft", "in", "m"]);
+      if (kind === 0) { const b1 = R(10, 60), b2 = b1 + R(3, 30), m = (b1 + b2) / 2;
+        return { prompt: `${Pm} and ${Q} are the midpoints of the legs of trapezoid ${A}${B}${C}${D}. The bases are ${A}${B} = ${b1} ${u} and ${D}${C} = ${b2} ${u}. Find ${Pm}${Q}.`, answer: m, tol: 0.001, answerText: `${m} ${u}`,
+          solution: ["The midsegment is the average of the bases.", `${Pm}${Q} = (${b1} + ${b2}) ÷ 2 = ${m} ${u}`] }; }
+      if (kind === 1) { const [k, mm] = pick([[4, 3], [3, 2], [5, 3], [2, 1], [5, 4]]), t = R(2, 12), shortB = mm * t, longB = k * t, mid = (shortB + longB) / 2;
+        const frac2 = mm === 1 ? `${k}` : `(${k}/${mm})`;
+        return { prompt: `In trapezoid ${A}${B}${C}${D}, the shorter base is ${A}${B}, the longer base is ${D}${C} = ${frac2}·${A}${B}, and the midsegment is ${mid} ${u}. Find ${A}${B}.`, answer: shortB, tol: 0.001, answerText: `${shortB} ${u}`,
+          solution: [`Midsegment = (${A}${B} + ${D}${C}) ÷ 2, so ${A}${B} + ${frac2}${A}${B} = 2 · ${mid} = ${2 * mid}`, `${mm === 1 ? 1 + k : `(${mm + k}/${mm})`}·${A}${B} = ${2 * mid}`, `${A}${B} = ${shortB} ${u}`] }; }
+      const b1 = R(8, 40), m = b1 + R(2, 15), b2 = 2 * m - b1;
+      return { prompt: `The midsegment of a trapezoid is ${m} ${u} and one base is ${b1} ${u}. Find the other base.`, answer: b2, answerText: `${b2} ${u}`,
+        solution: [`${m} = (${b1} + b) ÷ 2`, `${2 * m} = ${b1} + b`, `b = ${b2} ${u}`] };
+  }},
+  { title: "Kites and trapezoids with algebra", gen() {
+      const kind = R(0, 3), nm = pickLetters(4), [A, B, C, D] = nm, names = A + B + C + D;
+      if (kind === 0) { const q = eqP(40, 85);
+        return { prompt: `${names} is an isosceles trapezoid with bases ${A}${B} and ${D}${C}. m∠${D} = (${term(q.a, q.b)})° and m∠${C} = (${term(q.c, q.d)})°. Find m∠${A}.`, answer: 180 - q.val, answerText: `${180 - q.val}°`,
+          solution: ["Base angles are congruent: m∠" + D + " = m∠" + C + ".", ...slv(q), `m∠${D} = ${q.val}°, so m∠${A} = 180 − ${q.val} = ${180 - q.val}°`] }; }
+      if (kind === 1) { const q = eqP(6, 40);
+        return { prompt: `${names} is an isosceles trapezoid. Diagonal ${A}${C} = ${term(q.a, q.b)} and diagonal ${B}${D} = ${term(q.c, q.d)}. Find ${A}${C}.`, answer: q.val, answerText: `${A}${C} = ${q.val}`,
+          solution: ["The diagonals of an isosceles trapezoid are congruent.", ...slv(q), `${A}${C} = ${q.val}`] }; }
+      if (kind === 2) { const q = eqP(3, 30);
+        return { prompt: `${names} is a kite with diagonals meeting at E. ${B}E = ${term(q.a, q.b)} and E${D} = ${term(q.c, q.d)}. Find ${B}${D}.`, answer: 2 * q.val, answerText: `${B}${D} = ${2 * q.val}`,
+          solution: ["One diagonal of a kite bisects the other, so " + B + "E = E" + D + ".", ...slv(q), `${B}${D} = 2 · ${q.val} = ${2 * q.val}`] }; }
+      let a, b, x; do { a = R(2, 9); x = R(5, 20); b = 90 - a * x; } while (Math.abs(b) > 40);
+      return { prompt: `The diagonals of kite ${names} meet at E. m∠${A}E${B} = (${term(a, b)})°. Find x.`, answer: x, answerText: `x = ${x}`,
+        solution: ["The diagonals of a kite are perpendicular: m∠" + A + "E" + B + " = 90°.", `${term(a, b)} = 90`, `x = ${x}`] };
+  }},
+  { title: "Error analysis: kites and trapezoids", gen() {
+      return vocab([
+        ["A student says: “In trapezoid PQRS, PR ≅ QS because the diagonals of a trapezoid are congruent.” The legs are NOT marked congruent. What is the error?", "Only isosceles trapezoids have congruent diagonals", ["Diagonals of a trapezoid are always perpendicular", "PR and QS are legs, not diagonals", "There is no error"], "Congruent diagonals is a property of ISOSCELES trapezoids only."],
+        ["In kite ABCD, AB ≅ AD and CB ≅ CD. A student says “BD is the perpendicular bisector of AC, so HC = ½·AC.” What is the error?", "AC is the perpendicular bisector of BD, not the other way around", ["The diagonals of a kite are not perpendicular", "HC should be 2·AC", "There is no error"], "The diagonal connecting the vertices between the congruent sides (A and C) bisects the other diagonal."],
+        ["A student finds the midsegment of a trapezoid with bases 12 and 20 by adding: 12 + 20 = 32. What is the error?", "The midsegment is the average: (12 + 20) ÷ 2 = 16", ["It should be 20 − 12 = 8", "It should be 12 · 20", "There is no error"], "Midsegment = half the sum of the bases."],
+        ["A student says both pairs of opposite angles of a kite are congruent. What is the error?", "Only the angles between the non-congruent sides are congruent", ["No angles of a kite are congruent", "All four angles are congruent", "There is no error"], "A kite has exactly one pair of congruent opposite angles."],
+        ["In isosceles trapezoid ABCD with bases AB and DC, a student says ∠A and ∠C are congruent. What is the error?", "∠A and ∠C are supplementary; the base angles ∠A and ∠B are congruent", ["∠A and ∠C are complementary", "∠A and ∠C are always right angles", "There is no error"], "Base angles (same base) are congruent; angles on the same leg are supplementary."]
+      ], V62E);
+  }},
+  { title: "Kite and trapezoid concepts", gen() {
+      return vocab([
+        ["If XY is the midsegment of a trapezoid, what must be true about X and Y?", "They are the midpoints of the legs", ["They are the midpoints of the bases", "They are vertices of the trapezoid", "They are on the diagonals"], "A midsegment joins the midpoints of the legs."],
+        ["Is every kite made of 4 right triangles (formed by its diagonals)?", "Yes, because the diagonals of a kite are perpendicular", ["No, kites have no right angles", "Only if the kite is a square", "Only if the diagonals are congruent"], "Perpendicular diagonals make four right angles at the center."],
+        ["In a kite, how many diagonals are bisected by the other?", "Exactly one", ["Both", "Neither", "It depends on the kite"], "Exactly one diagonal is the perpendicular bisector of the other."],
+        ["Which property belongs to every isosceles trapezoid?", "Congruent diagonals", ["Perpendicular diagonals", "Two pairs of parallel sides", "Four congruent sides"], "Isosceles trapezoids have congruent legs, congruent base angles, and congruent diagonals."],
+        ["A trapezoid has exactly how many pairs of parallel sides?", "One", ["Two", "None", "It depends"], "A trapezoid has exactly one pair of parallel sides (the bases)."],
+        ["The midsegment of a trapezoid is ___ the bases.", "parallel to", ["perpendicular to", "congruent to", "longer than"], "The midsegment is parallel to the bases and its length is their average."]
+      ], V62C);
   }}
+
 ],
 "6-3": [
   { title: "Parallelogram angles", gen() {
@@ -718,7 +804,78 @@ const APPS = {
       const q = suppPair();
       return { prompt: `ABCD is a parallelogram. m∠A = (${term(q.a, q.b)})° and m∠B = (${term(q.c, q.d)})°. Find x.`, svg: quadFig("parallelogram", { angs: { A: `(${term(q.a, q.b)})°`, B: `(${term(q.c, q.d)})°` } }),
         answer: q.x, answerText: `x = ${q.x}`, solution: ["Consecutive angles of a parallelogram are supplementary.", ...supp(q)] };
+  }},
+  /* ---------- book-style skills (Lesson 6-3 exercises) ---------- */
+  { title: "Sides and diagonals (book style)", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 2);
+      if (kind === 0) { const s1 = R(5, 30), s2 = R(5, 30), ask = pick([[C + D, s1, "AB→CD"], [B + C, s2, "AD→BC"]]);
+        return { prompt: `${names} is a parallelogram. ${A}${B} = ${s1} and ${A}${D} = ${s2}. Find ${ask[0]}.`, svg: quadFig("parallelogram", { names, sides: { AB: `${s1}`, AD: `${s2}` } }),
+          answer: ask[1], answerText: `${ask[0]} = ${ask[1]}`, solution: ["Opposite sides of a parallelogram are congruent.", `${ask[0]} = ${ask[0] === C + D ? A + B : A + D} = ${ask[1]}`] }; }
+      if (kind === 1) { const a = pick([R(2, 15), R(25, 99) / 10]), b = pick([R(2, 15), R(25, 99) / 10]), opts = [[`${C}${E}`, a, `${A}${E}`], [`${A}${C}`, 2 * a, null], [`${D}${E}`, b, `${B}${E}`], [`${B}${D}`, 2 * b, null]], ask = pick(opts);
+        return { prompt: `The diagonals of parallelogram ${names} meet at ${E}. ${A}${E} = ${a} and ${B}${E} = ${b}. Find ${ask[0]}.`, svg: quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: `${a}`, BE: `${b}` } }),
+          answer: ask[1], tol: 0.001, answerText: `${ask[0]} = ${r1(ask[1])}`,
+          solution: ["The diagonals of a parallelogram bisect each other.", ask[2] ? `${ask[0]} = ${ask[2]} = ${ask[1]}` : `${ask[0]} = 2 · ${ask[0].includes(A) ? a : b} = ${r1(ask[1])}`] }; }
+      const bc = R(18, 40), ae = bc - R(3, 12), cd = R(8, 20), askDE = R(0, 1) === 0;
+      const svg = `<svg class="fig" viewBox="0 0 310 200" aria-hidden="true"><polygon points="30,170 90,40 250,40 280,170" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<line x1="250" y1="40" x2="250" y2="170" stroke="currentColor" stroke-width="1.5"/><polyline points="238,170 238,158 250,158" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="22" y="188" font-size="15">${A}</text><text x="80" y="32" font-size="15">${B}</text><text x="252" y="32" font-size="15">${C}</text><text x="284" y="188" font-size="15">${D}</text><text x="244" y="190" font-size="15">E</text>
+<text x="170" y="32" font-size="14" fill="#b45309" text-anchor="middle">${bc}</text><text x="140" y="188" font-size="14" fill="#b45309" text-anchor="middle">${ae}</text><text x="274" y="100" font-size="14" fill="#b45309">${cd}</text></svg>`;
+      return { prompt: `${names} is a parallelogram. ${C}E ⊥ ${A}${D}. ${B}${C} = ${bc}, ${A}E = ${ae}, and ${C}${D} = ${cd}. Find ${askDE ? "E" + D : A + B}.`, svg,
+        answer: askDE ? bc - ae : cd, answerText: askDE ? `E${D} = ${bc - ae}` : `${A}${B} = ${cd}`,
+        solution: askDE ? [`Opposite sides are congruent: ${A}${D} = ${B}${C} = ${bc}.`, `E${D} = ${A}${D} − ${A}E = ${bc} − ${ae} = ${bc - ae}`] : ["Opposite sides are congruent.", `${A}${B} = ${C}${D} = ${cd}`] };
+  }},
+  { title: "Parallelogram angles (book style)", gen() {
+      const nm = pickLetters(4), names = nm.join(""), t = R(35, 145), k = R(0, 3), ask = R(1, 3);
+      const ang = i => nm[(i + 3) % 4] + nm[i] + nm[(i + 1) % 4];
+      const pos = "ABCD", v = (ask - 0) % 2 === 0 ? t : 180 - t, j = (k + ask) % 4;
+      return { prompt: `${names} is a parallelogram. m∠${ang(k)} = ${t}°. Find m∠${ang(j)}.`, svg: quadFig("parallelogram", { names, angs: { [pos[k]]: `${t}°`, [pos[j]]: "?" } }),
+        answer: v, answerText: `${v}°`, solution: [ask === 2 ? `∠${ang(j)} is opposite ∠${ang(k)}, and opposite angles are congruent.` : `∠${ang(j)} and ∠${ang(k)} are consecutive angles, so they are supplementary.`, ask === 2 ? `m∠${ang(j)} = ${t}°` : `m∠${ang(j)} = 180 − ${t} = ${180 - t}°`] };
+  }},
+  { title: "Solve for the variable, then find the measure", gen() {
+      const nm = pickLetters(5), [A, B, C, D, E] = nm, names = A + B + C + D, kind = R(0, 3);
+      if (kind === 0) { const q = eqP(6, 40); let a2, b2; do { a2 = R(1, 3); b2 = R(-2, 6); } while (a2 * q.x + b2 < 3);
+        const half = a2 * q.x + b2;
+        return { prompt: `${names} is a parallelogram with diagonals meeting at ${E}. ${A}${D} = ${term(q.a, q.b)}, ${B}${C} = ${term(q.c, q.d)}, and ${D}${E} = ${term(a2, b2)}. Find ${B}${D}.`,
+          svg: quadFig("parallelogram", { names, e: E, diag: true, sides: { AD: term(q.a, q.b), BC: term(q.c, q.d) }, diagLabels: { DE: term(a2, b2) } }),
+          answer: 2 * half, answerText: `${B}${D} = ${2 * half}`, solution: [`Opposite sides are congruent: ${A}${D} = ${B}${C}.`, ...slv(q), `${D}${E} = ${term(a2, b2).replace("x", `(${q.x})`)} = ${half}`, `Diagonals bisect each other, so ${B}${D} = 2 · ${half} = ${2 * half}`] }; }
+      if (kind === 1) { const q = suppPair(), askOpp = R(0, 1);
+        const ans = askOpp ? q.A : q.B;
+        return { prompt: `${names} is a parallelogram. m∠${A} = (${term(q.a, q.b)})° and m∠${B} = (${term(q.c, q.d)})°. Find m∠${askOpp ? C : D}.`, svg: quadFig("parallelogram", { names, angs: { A: `(${term(q.a, q.b)})°`, B: `(${term(q.c, q.d)})°`, [askOpp ? "C" : "D"]: "?" } }),
+          answer: ans, answerText: `${ans}°`, solution: ["Consecutive angles are supplementary.", ...supp(q), `m∠${A} = ${q.A}°, m∠${B} = ${q.B}°`, askOpp ? `∠${C} is opposite ∠${A}: m∠${C} = ${q.A}°` : `∠${D} is opposite ∠${B}: m∠${D} = ${q.B}°`] }; }
+      if (kind === 2) { const q = eqP(40, 140);
+        return { prompt: `${names} is a parallelogram. m∠${A} = (${term(q.a, q.b)})° and m∠${C} = (${term(q.c, q.d)})°. Find m∠${B}.`, svg: quadFig("parallelogram", { names, angs: { A: `(${term(q.a, q.b)})°`, C: `(${term(q.c, q.d)})°`, B: "?" } }),
+          answer: 180 - q.val, answerText: `${180 - q.val}°`, solution: ["Opposite angles are congruent: m∠" + A + " = m∠" + C + ".", ...slv(q), `m∠${A} = ${q.val}°`, `∠${B} is consecutive to ∠${A}: m∠${B} = 180 − ${q.val} = ${180 - q.val}°`] }; }
+      const q = eqP(4, 30), other = R(5, 30);
+      return { prompt: `The diagonals of parallelogram ${names} meet at ${E}. ${A}${E} = ${term(q.a, q.b)}, ${C}${E} = ${term(q.c, q.d)}, and ${B}${E} = ${other}. Find ${A}${C}.`,
+        svg: quadFig("parallelogram", { names, e: E, diag: true, diagLabels: { AE: term(q.a, q.b), CE: term(q.c, q.d), BE: `${other}` } }),
+        answer: 2 * q.val, answerText: `${A}${C} = ${2 * q.val}`, solution: [`Diagonals bisect each other: ${A}${E} = ${C}${E}. (${B}${E} = ${other} is on the other diagonal — not needed.)`, ...slv(q), `${A}${C} = 2 · ${q.val} = ${2 * q.val}`] };
+  }},
+  { title: "Perimeter with algebra", gen() {
+      const nm = pickLetters(4), [A, B, C, D] = nm, names = A + B + C + D, q = eqP(5, 30), s = R(4, 25), P = 2 * (q.val + s);
+      return { prompt: `${names} is a parallelogram. ${A}${B} = ${term(q.a, q.b)}, ${C}${D} = ${term(q.c, q.d)}, and ${B}${C} = ${s}. Find the perimeter of ${names}.`,
+        svg: quadFig("parallelogram", { names, sides: { AB: term(q.a, q.b), CD: term(q.c, q.d), BC: `${s}` } }), answer: P, answerText: `${P}`,
+        solution: ["Opposite sides are congruent: " + A + B + " = " + C + D + ".", ...slv(q), `${A}${B} = ${C}${D} = ${q.val}; ${A}${D} = ${B}${C} = ${s}`, `Perimeter = 2(${q.val}) + 2(${s}) = ${P}`] };
+  }},
+  { title: "Error analysis: parallelograms", gen() {
+      return vocab([
+        ["Pablo says that in parallelogram PQRS, the diagonals PR and QS are congruent. What is his error?", "Diagonals of a parallelogram bisect each other but are not always congruent", ["Diagonals of a parallelogram are always perpendicular", "PR and QS are sides, not diagonals", "There is no error"], "Only some parallelograms (rectangles) have congruent diagonals."],
+        ["A student says opposite angles of a parallelogram are supplementary. What is the error?", "Opposite angles are congruent; consecutive angles are supplementary", ["Opposite angles are complementary", "Opposite angles are always 90°", "There is no error"], "Opposite angles ≅; consecutive angles add to 180°."],
+        ["In quadrilateral JKLM, JK ≅ KL and LM ≅ MJ. A student says the two triangle halves are congruent, so JKLM is a parallelogram. What is the error?", "The congruent sides are consecutive, so JKLM is a kite, not necessarily a parallelogram", ["SAS can never prove triangles congruent", "JKLM must be a trapezoid", "There is no error"], "A parallelogram needs OPPOSITE sides congruent. Two pairs of consecutive congruent sides make a kite."],
+        ["In parallelogram ABCD with diagonals meeting at E, AE = 6. A student says AC = 3. What is the error?", "E is the midpoint of AC, so AC = 2 · 6 = 12", ["AC should equal AE", "AC = 6 + 3 = 9", "There is no error"], "The diagonals bisect each other, so the whole diagonal is twice the half."],
+        ["In parallelogram ABCD, m∠A = 70°. A student says m∠B = 70°. What is the error?", "∠A and ∠B are consecutive, so m∠B = 180 − 70 = 110°", ["m∠B should be 20°", "m∠B should be 140°", "There is no error"], "Consecutive angles are supplementary."]
+      ], V63E);
+  }},
+  { title: "Parallelogram concepts", gen() {
+      return vocab([
+        ["In parallelogram DEFG, the diagonals meet at K. If you know DF, how do you find DK?", "DK = ½ · DF, because the diagonals bisect each other", ["DK = DF", "DK = 2 · DF", "You also need EG"], "K is the midpoint of DF."],
+        ["In parallelogram JKLM, m∠K = (3x + 8)°. What could 180 − (3x + 8) represent?", "m∠J or m∠L (an angle consecutive to ∠K)", ["m∠M (the angle opposite ∠K)", "The length of JK", "The sum of all four angles"], "Consecutive angles are supplementary, so 180 minus m∠K gives an angle next to K."],
+        ["If all sides of a parallelogram are congruent, must all of its angles be congruent?", "No — a rhombus can have two acute and two obtuse angles", ["Yes, always", "Yes, they are all 90°", "Only the diagonals must be congruent"], "Lean a square over: the sides stay equal but the angles change."],
+        ["Which is true about the diagonals of every parallelogram?", "They bisect each other", ["They are congruent", "They are perpendicular", "They bisect the angles"], "Bisect each other is the property for all parallelograms."],
+        ["Which is true about consecutive angles of a parallelogram?", "They are supplementary", ["They are congruent", "They are complementary", "They are always right angles"], "Consecutive angles add to 180°."],
+        ["Which is true about opposite sides of a parallelogram?", "They are parallel and congruent", ["They are perpendicular", "Only one pair is parallel", "They are never congruent"], "Both pairs of opposite sides are parallel and congruent."]
+      ], V63C);
   }}
+
 ],
 "6-4": [
   { title: "Which theorem proves it's a parallelogram?", gen() {

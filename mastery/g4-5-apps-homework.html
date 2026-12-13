@@ -141,7 +141,7 @@ const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = 
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[R(0, arr.length - 1)];
 const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
-const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const term = (a, b) => `${a === 1 ? "" : a === -1 ? "−" : a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
 const r1 = n => Math.round(n * 10) / 10;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -427,26 +427,29 @@ const QUAD = {
   rectangle: { A: [40, 40], B: [260, 40], C: [260, 175], D: [40, 175] },
   rhombus: { A: [150, 18], B: [270, 105], C: [150, 192], D: [30, 105] },
   square: { A: [80, 25], B: [240, 25], C: [240, 185], D: [80, 185] },
-  kite: { A: [150, 18], B: [245, 80], C: [150, 198], D: [55, 80] },
+  kite: { A: [150, 34], B: [245, 92], C: [150, 188], D: [55, 92] },
   trapezoid: { A: [95, 40], B: [205, 40], C: [275, 175], D: [25, 175] }
 };
-function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, names = "ABCD", e = "E", right = false } = {}) {
+function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, names = "ABCD", e = "E", right = false, extra = [], ticks = [] } = {}) {
   const P = QUAD[kind], keys = ["A", "B", "C", "D"], cen = [(P.A[0] + P.C[0]) / 2, (P.A[1] + P.C[1]) / 2];
   const ctr = [keys.reduce((s, k) => s + P[k][0], 0) / 4, keys.reduce((s, k) => s + P[k][1], 0) / 4];
-  const E = kind === "kite" ? [150, 80] : kind === "trapezoid" ? [150, 40 + (175 - 40) * (110 / 360)] : cen;
+  const E = kind === "kite" ? [150, 92] : kind === "trapezoid" ? [150, 40 + (175 - 40) * (110 / 360)] : cen;
   const out = (Q, d = 16) => { const v = [Q[0] - ctr[0], Q[1] - ctr[1]], L = Math.hypot(...v) || 1; return [Q[0] + v[0] / L * d, Q[1] + v[1] / L * d + 5]; };
   let g = `<polygon points="${keys.map(k => P[k]).join(" ")}" fill="none" stroke="currentColor" stroke-width="3"/>`;
   if (diag) g += `<line x1="${P.A[0]}" y1="${P.A[1]}" x2="${P.C[0]}" y2="${P.C[1]}" stroke="#2f5bea" stroke-width="2"/><line x1="${P.B[0]}" y1="${P.B[1]}" x2="${P.D[0]}" y2="${P.D[1]}" stroke="#2f5bea" stroke-width="2"/>
     <text x="${E[0] + 8}" y="${E[1] - 6}" font-size="15" fill="#2f5bea">${e}</text>`;
   if (right) g += `<path d="M${P.A[0]},${P.A[1] + 12} h12 v-12" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
   keys.forEach((k, i) => { const o = out(P[k]); g += `<text x="${o[0] - 5}" y="${o[1]}" font-size="16">${names[i]}</text>`; });
-  Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 18);
+  Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 28);
     g += `<text x="${o[0]}" y="${o[1]}" font-size="14" font-weight="700" text-anchor="middle">${t}</text>`; });
   Object.entries(angs).forEach(([k, t]) => { const Q = P[k], v = [ctr[0] - Q[0], ctr[1] - Q[1]], L = Math.hypot(...v);
-    g += `<text x="${Q[0] + v[0] / L * 30}" y="${Q[1] + v[1] / L * 30 + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
-  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
-    g += `<text x="${m[0] + 6}" y="${m[1] - 4}" font-size="13" font-weight="700" fill="#2f5bea">${t}</text>`; });
-  return `<svg class="fig" viewBox="0 0 300 215" aria-hidden="true">${g}</svg>`;
+    const dd = 30 + Math.max(0, String(t).length - 4) * 4; g += `<text x="${Q[0] + v[0] / L * dd}" y="${Q[1] + v[1] / L * dd + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], dl = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; let nx = -(v[1] - u[1]) / dl, ny = (v[0] - u[0]) / dl; if (ny > 0) { nx = -nx; ny = -ny; }
+    g += `<text x="${m[0] + nx * 11}" y="${m[1] + ny * 11 + 4}" font-size="13" font-weight="700" fill="#2f5bea" text-anchor="middle">${t}</text>`; });
+  extra.forEach(([x, y, t, anchor]) => { g += `<text x="${x}" y="${y}" font-size="13" font-weight="700" fill="#b35c00" text-anchor="${anchor || "middle"}">${t}</text>`; });
+  ticks.forEach(([s2, n]) => { const u = P[s2[0]], v = P[s2[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], L = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / L * 6, ny = (v[0] - u[0]) / L * 6, tx = (v[0] - u[0]) / L * 4, ty = (v[1] - u[1]) / L * 4;
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2); g += `<line x1="${m[0] - nx + tx * o}" y1="${m[1] - ny + ty * o}" x2="${m[0] + nx + tx * o}" y2="${m[1] + ny + ty * o}" stroke="currentColor" stroke-width="1.6"/>`; } });
+  return `<svg class="fig" viewBox="-12 0 324 215" aria-hidden="true">${g}</svg>`;
 }
 /* Proof figures (letters A–F, relabeled per version) */
 const FIG = {

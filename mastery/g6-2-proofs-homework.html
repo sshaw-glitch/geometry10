@@ -141,7 +141,7 @@ const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = 
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[R(0, arr.length - 1)];
 const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
-const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const term = (a, b) => `${a === 1 ? "" : a === -1 ? "−" : a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
 const r1 = n => Math.round(n * 10) / 10;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -323,7 +323,7 @@ const ROOT_FMT = "You can type a radical like √20 or 2√5 (or sqrt20), or a d
    Rows given to key tests: { s, r, S (normalized statement), R (upper-case reason) }. */
 function pnorm(s) {
   return " " + String(s || "").toUpperCase()
-    .replace(/(^|[\s≅=,(])M?<(?=[A-Z])/g, "$1∠").replace(/^M<(?=[A-Z])/, "∠")      // "<ABC" or "m<B" typed for an angle
+    .replace(/(^|[\s≅=,(+\-])M?<(?=[A-Z])/g, "$1∠").replace(/^M<(?=[A-Z])/, "∠")      // "<ABC" or "m<B" typed for an angle
     .replace(/[̅‾¯]/g, "")
     .replace(/MEASURE OF\s*/g, "∠").replace(/\bM\s*ANGLE\s*/g, "∠").replace(/\bANGLES?\s*/g, "∠").replace(/\bANG\s+(?=[A-Z0-9][^≅=]*)(?![A-Z]{0,2}\s*(≅|=|CONG))/g, "∠")
     .replace(/\bTRIANGLES?\s*/g, "△").replace(/[Δ∆]/g, "△")
@@ -674,13 +674,13 @@ function quadFig(kind, { sides = {}, angs = {}, diag = false, diagLabels = {}, n
   Object.entries(sides).forEach(([s, t]) => { const [u, v] = [P[s[0]], P[s[1]]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], o = out(m, 28);
     g += `<text x="${o[0]}" y="${o[1]}" font-size="14" font-weight="700" text-anchor="middle">${t}</text>`; });
   Object.entries(angs).forEach(([k, t]) => { const Q = P[k], v = [ctr[0] - Q[0], ctr[1] - Q[1]], L = Math.hypot(...v);
-    g += `<text x="${Q[0] + v[0] / L * 30}" y="${Q[1] + v[1] / L * 30 + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
-  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
-    g += `<text x="${m[0] + 6}" y="${m[1] - 4}" font-size="13" font-weight="700" fill="#2f5bea">${t}</text>`; });
+    const dd = 30 + Math.max(0, String(t).length - 4) * 4; g += `<text x="${Q[0] + v[0] / L * dd}" y="${Q[1] + v[1] / L * dd + 5}" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`; });
+  Object.entries(diagLabels).forEach(([s, t]) => { const u = P[s[0]] || E, v = s[1] === "E" ? E : P[s[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], dl = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; let nx = -(v[1] - u[1]) / dl, ny = (v[0] - u[0]) / dl; if (ny > 0) { nx = -nx; ny = -ny; }
+    g += `<text x="${m[0] + nx * 11}" y="${m[1] + ny * 11 + 4}" font-size="13" font-weight="700" fill="#2f5bea" text-anchor="middle">${t}</text>`; });
   extra.forEach(([x, y, t, anchor]) => { g += `<text x="${x}" y="${y}" font-size="13" font-weight="700" fill="#b35c00" text-anchor="${anchor || "middle"}">${t}</text>`; });
   ticks.forEach(([s2, n]) => { const u = P[s2[0]], v = P[s2[1]], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], L = Math.hypot(v[0] - u[0], v[1] - u[1]), nx = -(v[1] - u[1]) / L * 6, ny = (v[0] - u[0]) / L * 6, tx = (v[0] - u[0]) / L * 4, ty = (v[1] - u[1]) / L * 4;
     for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2); g += `<line x1="${m[0] - nx + tx * o}" y1="${m[1] - ny + ty * o}" x2="${m[0] + nx + tx * o}" y2="${m[1] + ny + ty * o}" stroke="currentColor" stroke-width="1.6"/>`; } });
-  return `<svg class="fig" viewBox="0 0 300 215" aria-hidden="true">${g}</svg>`;
+  return `<svg class="fig" viewBox="-12 0 324 215" aria-hidden="true">${g}</svg>`;
 }
 /* Proof figures (letters A–F, relabeled per version) */
 const FIG = {
@@ -821,7 +821,37 @@ const PROOFS = {
           { test: rows => anyRow(rows, r => angAnyC(r.S, [...v3(A, B, E), ...v3(A, B, D)], [...v3(C, D, E), ...v3(C, D, B)]) && RS.altInt.test(r.R)), miss: `∠${A}${B}${E} ≅ ∠${C}${D}${E} (Alternate Interior Angles).` },
           { test: rows => anyRow(rows, r => segOK(r, A, B, C, D, RS.oppSides)), miss: `${A}${B} ≅ ${C}${D} (opposite sides of a parallelogram).` },
           { test: rows => tri(rows, A + B + E, C + D + E, RS.asa) && anyRow(rows, r => segOK(r, A, E, C, E, RS.cpctc)), miss: `Prove △${A}${B}${E} ≅ △${C}${D}${E} by ASA, then ${A}${E} ≅ ${C}${E} by CPCTC.` }] };
+  }},
+  { title: "Consecutive angles of a parallelogram are supplementary", gen() {
+      const [A, B, C, D] = pickLetters(4), at = (p, v, n) => [v, ...v3(p, v, n)];
+      const aA = at(D, A, B), aB = at(A, B, C), aC = at(B, C, D), aD = at(C, D, A);
+      const sum = (x, y) => rows => anyRow(rows, r => F.sumIs180(r.S, [x, y]) && RS.sameSide.test(r.R));
+      return { version: A + B + C + D, svg: quadFig("parallelogram", { names: A + B + C + D }), given: [`<u>${A}${B}</u> ∥ <u>${D}${C}</u>, <u>${A}${D}</u> ∥ <u>${B}${C}</u>`],
+        prove: `m∠${A} + m∠${B} = 180, m∠${B} + m∠${C} = 180, m∠${C} + m∠${D} = 180, m∠${D} + m∠${A} = 180`,
+        model: [[`${A}${B} ∥ ${D}${C}; ${A}${D} ∥ ${B}${C}`, "Given"], [`m∠${A} + m∠${B} = 180`, "Same-Side Interior Angles Theorem"], [`m∠${B} + m∠${C} = 180`, "Same-Side Interior Angles Theorem"],
+          [`m∠${C} + m∠${D} = 180`, "Same-Side Interior Angles Theorem"], [`m∠${D} + m∠${A} = 180`, "Same-Side Interior Angles Theorem"]],
+        keys: [
+          { test: sum(aA, aB), miss: `${A}${D} ∥ ${B}${C} with transversal ${A}${B}: m∠${A} + m∠${B} = 180 (Same-Side Interior Angles).` },
+          { test: sum(aB, aC), miss: `${A}${B} ∥ ${D}${C} with transversal ${B}${C}: m∠${B} + m∠${C} = 180 (Same-Side Interior Angles).` },
+          { test: sum(aC, aD), miss: `m∠${C} + m∠${D} = 180 (Same-Side Interior Angles).` },
+          { test: sum(aD, aA), miss: `m∠${D} + m∠${A} = 180 (Same-Side Interior Angles).` }] };
+  }},
+  { title: "Opposite angles of a parallelogram are congruent", gen() {
+      const [A, B, C, D] = pickLetters(4), at = (p, v, n) => [v, ...v3(p, v, n)];
+      const aA = at(D, A, B), aB = at(A, B, C), aC = at(B, C, D), aD = at(C, D, A);
+      const eq = (x, y) => r => r.S.includes("≅") && !/180|\+/.test(r.S) && angAny0(r.S, x) && angAny0(r.S, y);
+      return { version: A + B + C + D, svg: quadFig("parallelogram", { names: A + B + C + D }), given: [`<u>${A}${B}</u> ∥ <u>${D}${C}</u>, <u>${A}${D}</u> ∥ <u>${B}${C}</u>`],
+        prove: `∠${A} ≅ ∠${C}, ∠${B} ≅ ∠${D}`,
+        model: [[`${A}${B} ∥ ${D}${C}; ${A}${D} ∥ ${B}${C}`, "Given"], [`m∠${A} + m∠${B} = 180`, "Same-Side Interior Angles Theorem"], [`m∠${B} + m∠${C} = 180`, "Same-Side Interior Angles Theorem"],
+          [`m∠${A} + m∠${B} = m∠${B} + m∠${C}`, "Substitution"], [`m∠${A} = m∠${C}`, "Subtraction Property of Equality"], [`m∠${C} + m∠${D} = 180`, "Same-Side Interior Angles Theorem"],
+          [`m∠${B} + m∠${C} = m∠${C} + m∠${D}`, "Substitution"], [`m∠${B} = m∠${D}`, "Subtraction Property of Equality"], [`∠${A} ≅ ∠${C}; ∠${B} ≅ ∠${D}`, "Definition of congruent angles"]],
+        keys: [
+          { test: rows => anyRow(rows, r => (F.sumIs180(r.S, [aA, aB]) || F.sumIs180(r.S, [aD, aA])) && RS.sameSide.test(r.R)) && anyRow(rows, r => (F.sumIs180(r.S, [aB, aC]) || F.sumIs180(r.S, [aC, aD])) && RS.sameSide.test(r.R)), miss: `Use Same-Side Interior Angles twice: m∠${A} + m∠${B} = 180 and m∠${B} + m∠${C} = 180.` },
+          { test: rows => anyRow(rows, eq(aA, aC)), miss: `Substitute and subtract to get m∠${A} = m∠${C}.` },
+          { test: rows => anyRow(rows, r => (F.sumIs180(r.S, [aC, aD]) || F.sumIs180(r.S, [aD, aA])) && RS.sameSide.test(r.R)), miss: `Use Same-Side Interior Angles again with ∠${D} (m∠${C} + m∠${D} = 180).` },
+          { test: rows => anyRow(rows, eq(aB, aD)), miss: `Substitute and subtract to get m∠${B} = m∠${D}.` }] };
   }}
+
 ],
 "6-4": [
   { title: "If the diagonals bisect each other", gen() {
