@@ -464,37 +464,52 @@ const REASONS = [
   "Congruent supplementary angles are right angles",
   "Perpendicular lines form congruent right angles",
   "Two points determine a line",
-  "Corresponding Angles Theorem",
-  "Converse of the Corresponding Angles Theorem",
-  "Alternate Interior Angles Theorem",
-  "Converse of the Alternate Interior Angles Theorem",
-  "Same-Side Interior Angles Theorem",
-  "Converse of the Same-Side Interior Angles Theorem",
   "Slope formula",
-  "Parallel lines have equal slopes",
-  "Perpendicular lines have opposite reciprocal slopes (product is −1)",
-  "SAS",
-  "SSS",
-  "ASA",
-  "AAS",
-  "HL",
-  "CPCTC",
-  "Triangle Angle-Sum Theorem",
   "Third Angles Theorem",
-  "Exterior Angle Theorem",
-  "Isosceles Triangle Theorem (base angles are congruent)",
-  "Converse of the Isosceles Triangle Theorem",
-  "Perpendicular Bisector Theorem",
-  "Converse of the Perpendicular Bisector Theorem",
-  "Angle Bisector Theorem",
-  "Converse of the Angle Bisector Theorem",
   "Angle measures are positive",
   "Comparison Property of Inequality",
   "Transitive Property of Inequality",
-  "Larger side is opposite the larger angle",
-  "Larger angle is opposite the larger side",
-  "Hinge Theorem (SAS Inequality)",
-  "Converse of the Hinge Theorem (SSS Inequality)",
+  "Postulate 2-1: Same-Side Interior Angles Postulate — same-side interior angles are supplementary",
+  "Theorem 2-1: Alternate Interior Angles Theorem",
+  "Theorem 2-2: Corresponding Angles Theorem",
+  "Theorem 2-3: Alternate Exterior Angles Theorem",
+  "Theorem 2-4: Converse of the Corresponding Angles Theorem",
+  "Theorem 2-5: Converse of the Alternate Interior Angles Theorem",
+  "Theorem 2-6: Converse of the Same-Side Interior Angles Postulate",
+  "Theorem 2-7: Converse of the Alternate Exterior Angles Theorem",
+  "Theorem 2-8: If two lines are parallel to the same line, they are parallel to each other",
+  "Theorem 2-9: If two lines in a plane are perpendicular to the same line, they are parallel",
+  "Theorem 2-10: Through a point not on a line, there is exactly one line parallel to the given line",
+  "Theorem 2-11: Triangle Angle-Sum Theorem — the angles of a triangle add to 180",
+  "Theorem 2-12: Triangle Exterior Angle Theorem — an exterior angle equals the sum of the two remote interior angles",
+  "Theorem 2-13: Two non-vertical lines are parallel if and only if their slopes are equal",
+  "Theorem 2-14: Two non-vertical lines are perpendicular if and only if the product of their slopes is −1",
+  "Theorem 3-1: A translation is a composition of reflections across two parallel lines",
+  "Theorem 3-2: A rotation is a composition of reflections across two intersecting lines",
+  "Theorem 3-4: Any rigid motion is a translation, reflection, rotation, or glide reflection",
+  "Corollary to Theorem 3-4: Any rigid motion can be expressed as a composition of reflections",
+  "Theorem 4-1: Isosceles Triangle Theorem — if two sides are congruent, the angles opposite them are congruent",
+  "Theorem 4-1: Converse of the Isosceles Triangle Theorem — if two angles are congruent, the sides opposite them are congruent",
+  "Theorem 4-2: If a line bisects the vertex angle of an isosceles triangle, it is the perpendicular bisector of the opposite side",
+  "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion",
+  "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)",
+  "Theorem 4-5: Side-Side-Side (SSS) Congruence Criterion",
+  "Theorem 4-6: Angle-Side-Angle (ASA) Congruence Criterion",
+  "Theorem 4-7: Angle-Angle-Side (AAS) Congruence Criterion",
+  "Theorem 4-8: Hypotenuse-Leg (HL) Theorem",
+  "Theorem 5-1: Perpendicular Bisector Theorem — a point on the perpendicular bisector is equidistant from the endpoints",
+  "Theorem 5-2: Converse of the Perpendicular Bisector Theorem — a point equidistant from the endpoints is on the perpendicular bisector",
+  "Theorem 5-3: Angle Bisector Theorem — a point on the angle bisector is equidistant from the sides",
+  "Theorem 5-4: Converse of the Angle Bisector Theorem — a point equidistant from the sides is on the angle bisector",
+  "Theorem 5-5: Concurrency of Perpendicular Bisectors — they meet at a point equidistant from the vertices",
+  "Theorem 5-6: Concurrency of Angle Bisectors — they meet at a point equidistant from the sides",
+  "Theorem 5-7: Concurrency of Medians — they meet two-thirds of the way from each vertex",
+  "Theorem 5-8: Concurrency of Altitudes — the lines containing the altitudes are concurrent",
+  "Theorem 5-9: If two sides of a triangle are not congruent, the larger angle is opposite the longer side",
+  "Theorem 5-10: If two angles of a triangle are not congruent, the longer side is opposite the larger angle",
+  "Theorem 5-11: Triangle Inequality Theorem — the sum of any two sides is greater than the third side",
+  "Theorem 5-12: Hinge Theorem (SAS Inequality)",
+  "Theorem 5-13: Converse of the Hinge Theorem (SSS Inequality)",
   "Theorem 6-1: Polygon Interior Angle-Sum Theorem — the interior angles add to 180(n − 2)",
   "Theorem 6-2: Polygon Exterior Angle-Sum Theorem — the exterior angles add to 360",
   "Theorem 6-3: The diagonals of a kite are perpendicular",
@@ -583,7 +598,7 @@ function sugShow(field) {
   if (q && b.items.length === 1 && b.items[0].toLowerCase() === q) b.items = [];
   if (!b.items.length) return sugHide();
   b.field = field; b.k = -1;
-  b.el.innerHTML = b.items.map((r, i) => { const m = r.match(/^(Theorem [\d-]+)(:\s*)(.*)$/);
+  b.el.innerHTML = b.items.map((r, i) => { const m = r.match(/^((?:Theorem|Postulate|Corollary to Theorem) [\d-]+)(:\s*)(.*)$/);
     return `<div class="sg" data-i="${i}">${m ? `<b>${esc(m[1])}</b> ${esc(m[3])}` : esc(r)}</div>`; }).join("");
   b.el.querySelectorAll(".sg").forEach(d => { d.onmousedown = e => e.preventDefault(); d.onclick = () => sugPick(+d.dataset.i); d.onmouseenter = () => sugMark(+d.dataset.i); });
   b.el.style.display = "block"; b.el.scrollTop = 0; sugPlace();
@@ -877,7 +892,7 @@ const PROOFS = {
   { title: "Third Angles Theorem", gen() {
       const [A, B, C, D, E, Fv] = pickLetters(6);
       return { version: A + B + C + D + E + Fv, svg: relabel(FIG_TWO, mapOf("ABCDEF", [A, B, C, D, E, Fv])), given: [`∠${A} ≅ ∠${D}`, `∠${B} ≅ ∠${E}`], prove: `∠${C} ≅ ∠${Fv}`,
-        model: [[`∠${A} ≅ ∠${D}, ∠${B} ≅ ∠${E}`, "Given"], [`m∠${A} + m∠${B} + m∠${C} = 180`, "Triangle Angle-Sum Theorem"], [`m∠${D} + m∠${E} + m∠${Fv} = 180`, "Triangle Angle-Sum Theorem"],
+        model: [[`∠${A} ≅ ∠${D}, ∠${B} ≅ ∠${E}`, "Given"], [`m∠${A} + m∠${B} + m∠${C} = 180`, "Theorem 2-11: Triangle Angle-Sum Theorem — the angles of a triangle add to 180"], [`m∠${D} + m∠${E} + m∠${Fv} = 180`, "Theorem 2-11: Triangle Angle-Sum Theorem — the angles of a triangle add to 180"],
           [`m∠${A} + m∠${B} + m∠${C} = m∠${A} + m∠${B} + m∠${Fv}`, "Substitution"], [`m∠${C} = m∠${Fv}`, "Subtraction Property of Equality"], [`∠${C} ≅ ∠${Fv}`, "Definition of congruent angles"]],
         keys: [
           { test: rows => anyRow(rows, r => F.sumIs180(r.S, [A, B, C])), miss: `Use the Triangle Angle-Sum Theorem in △${A}${B}${C}.` },
@@ -891,7 +906,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.isoBis, mapOf("ABCD", [A, B, C, D])), given: [`<u>${A}${B}</u> ≅ <u>${A}${C}</u>`, `<u>${A}${D}</u> bisects ∠${B}${A}${C}`], prove: `∠${B} ≅ ∠${C}`,
         model: [[`${A}${B} ≅ ${A}${C}; ${A}${D} bisects ∠${B}${A}${C}`, "Given"], [`∠${B}${A}${D} ≅ ∠${C}${A}${D}`, "Definition of angle bisector"], [`${A}${D} ≅ ${A}${D}`, "Reflexive Property"],
-          [`△${B}${A}${D} ≅ △${C}${A}${D}`, "SAS"], [`∠${B} ≅ ∠${C}`, "CPCTC"]],
+          [`△${B}${A}${D} ≅ △${C}${A}${D}`, "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion"], [`∠${B} ≅ ∠${C}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(B, A, D), v3(C, A, D)) && RS.bisector.test(r.R)), miss: `∠${B}${A}${D} ≅ ∠${C}${A}${D} by the definition of angle bisector.` },
           { test: rows => refl(rows, A, D), miss: `${A}${D} ≅ ${A}${D} (Reflexive Property).` },
@@ -902,7 +917,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.isoBis, mapOf("ABCD", [A, B, C, D])), given: [`∠${B} ≅ ∠${C}`, `<u>${A}${D}</u> bisects ∠${B}${A}${C}`], prove: `<u>${A}${B}</u> ≅ <u>${A}${C}</u>`,
         model: [[`∠${B} ≅ ∠${C}; ${A}${D} bisects ∠${B}${A}${C}`, "Given"], [`∠${B}${A}${D} ≅ ∠${C}${A}${D}`, "Definition of angle bisector"], [`${A}${D} ≅ ${A}${D}`, "Reflexive Property"],
-          [`△${B}${A}${D} ≅ △${C}${A}${D}`, "AAS"], [`${A}${B} ≅ ${A}${C}`, "CPCTC"]],
+          [`△${B}${A}${D} ≅ △${C}${A}${D}`, "Theorem 4-7: Angle-Angle-Side (AAS) Congruence Criterion"], [`${A}${B} ≅ ${A}${C}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(B, A, D), v3(C, A, D)) && RS.bisector.test(r.R)), miss: `∠${B}${A}${D} ≅ ∠${C}${A}${D} by the definition of angle bisector.` },
           { test: rows => refl(rows, A, D), miss: `${A}${D} ≅ ${A}${D} (Reflexive Property).` },
@@ -914,7 +929,7 @@ const PROOFS = {
   { title: "SSS proof", gen() {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.kiteTri, mapOf("ABCD", [A, B, C, D])), given: [`<u>${A}${B}</u> ≅ <u>${A}${D}</u>`, `<u>${C}${B}</u> ≅ <u>${C}${D}</u>`], prove: `∠${B} ≅ ∠${D}`,
-        model: [[`${A}${B} ≅ ${A}${D}; ${C}${B} ≅ ${C}${D}`, "Given"], [`${A}${C} ≅ ${A}${C}`, "Reflexive Property"], [`△${A}${B}${C} ≅ △${A}${D}${C}`, "SSS"], [`∠${B} ≅ ∠${D}`, "CPCTC"]],
+        model: [[`${A}${B} ≅ ${A}${D}; ${C}${B} ≅ ${C}${D}`, "Given"], [`${A}${C} ≅ ${A}${C}`, "Reflexive Property"], [`△${A}${B}${C} ≅ △${A}${D}${C}`, "Theorem 4-5: Side-Side-Side (SSS) Congruence Criterion"], [`∠${B} ≅ ∠${D}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => F.segCong(r.S, [A, B], [A, D])) && anyRow(rows, r => F.segCong(r.S, [C, B], [C, D])), miss: "State both pairs of given sides." },
           { test: rows => refl(rows, A, C), miss: `${A}${C} ≅ ${A}${C} (Reflexive Property).` },
@@ -925,7 +940,7 @@ const PROOFS = {
       const [A, B, C, D, E] = pickLetters(5);
       return { version: A + B + C + D + E, svg: relabel(FIG.bowtie, mapOf("ABCDE", [A, B, C, D, E])), given: [`${E} is the midpoint of <u>${A}${C}</u> and of <u>${B}${D}</u>`], prove: `<u>${A}${B}</u> ≅ <u>${C}${D}</u>`,
         model: [[`${E} is the midpoint of ${A}${C} and ${B}${D}`, "Given"], [`${A}${E} ≅ ${C}${E}; ${B}${E} ≅ ${D}${E}`, "Definition of midpoint"], [`∠${A}${E}${B} ≅ ∠${C}${E}${D}`, "Vertical angles are congruent"],
-          [`△${A}${E}${B} ≅ △${C}${E}${D}`, "SAS"], [`${A}${B} ≅ ${C}${D}`, "CPCTC"]],
+          [`△${A}${E}${B} ≅ △${C}${E}${D}`, "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion"], [`${A}${B} ≅ ${C}${D}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => F.segCong(r.S, [A, E], [C, E])) && anyRow(rows, r => F.segCong(r.S, [B, E], [D, E])), miss: `Use the midpoint: ${A}${E} ≅ ${C}${E} and ${B}${E} ≅ ${D}${E}.` },
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(A, E, B), v3(C, E, D)) && RS.vertical.test(r.R)), miss: `∠${A}${E}${B} ≅ ∠${C}${E}${D} (vertical angles).` },
@@ -937,8 +952,8 @@ const PROOFS = {
   { title: "ASA proof", gen() {
       const [A, B, C, D, E] = pickLetters(5);
       return { version: A + B + C + D + E, svg: relabel(FIG.bowtie, mapOf("ABCDE", [A, B, C, D, E])), given: [`<u>${A}${B}</u> ∥ <u>${D}${C}</u>`, `${E} is the midpoint of <u>${A}${C}</u>`], prove: `△${A}${E}${B} ≅ △${C}${E}${D}`,
-        model: [[`${A}${B} ∥ ${D}${C}; ${E} is the midpoint of ${A}${C}`, "Given"], [`∠${B}${A}${E} ≅ ∠${D}${C}${E}`, "Alternate Interior Angles Theorem"], [`${A}${E} ≅ ${C}${E}`, "Definition of midpoint"],
-          [`∠${A}${E}${B} ≅ ∠${C}${E}${D}`, "Vertical angles are congruent"], [`△${A}${E}${B} ≅ △${C}${E}${D}`, "ASA"]],
+        model: [[`${A}${B} ∥ ${D}${C}; ${E} is the midpoint of ${A}${C}`, "Given"], [`∠${B}${A}${E} ≅ ∠${D}${C}${E}`, "Theorem 2-1: Alternate Interior Angles Theorem"], [`${A}${E} ≅ ${C}${E}`, "Definition of midpoint"],
+          [`∠${A}${E}${B} ≅ ∠${C}${E}${D}`, "Vertical angles are congruent"], [`△${A}${E}${B} ≅ △${C}${E}${D}`, "Theorem 4-6: Angle-Side-Angle (ASA) Congruence Criterion"]],
         keys: [
           { test: rows => anyRow(rows, r => angAnyC(r.S, [...v3(B, A, E), ...v3(B, A, C)], [...v3(D, C, E), ...v3(D, C, A)]) && RS.altInt.test(r.R)), miss: `${A}${B} ∥ ${D}${C}, so ∠${B}${A}${E} ≅ ∠${D}${C}${E} (Alternate Interior Angles Theorem).` },
           { test: rows => anyRow(rows, r => segOK(r, A, E, C, E, RS.midpoint)), miss: `${A}${E} ≅ ${C}${E} (definition of midpoint).` },
@@ -949,7 +964,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.kiteTri, mapOf("ABCD", [A, B, C, D])), given: [`∠${B} ≅ ∠${D}`, `<u>${A}${C}</u> bisects ∠${B}${A}${D}`], prove: `<u>${A}${B}</u> ≅ <u>${A}${D}</u>`,
         model: [[`∠${B} ≅ ∠${D}; ${A}${C} bisects ∠${B}${A}${D}`, "Given"], [`∠${B}${A}${C} ≅ ∠${D}${A}${C}`, "Definition of angle bisector"], [`${A}${C} ≅ ${A}${C}`, "Reflexive Property"],
-          [`△${A}${B}${C} ≅ △${A}${D}${C}`, "AAS"], [`${A}${B} ≅ ${A}${D}`, "CPCTC"]],
+          [`△${A}${B}${C} ≅ △${A}${D}${C}`, "Theorem 4-7: Angle-Angle-Side (AAS) Congruence Criterion"], [`${A}${B} ≅ ${A}${D}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => angAnyC(r.S, v3(B, A, C), v3(D, A, C)) && RS.bisector.test(r.R)), miss: `∠${B}${A}${C} ≅ ∠${D}${A}${C} (definition of angle bisector).` },
           { test: rows => refl(rows, A, C), miss: `${A}${C} ≅ ${A}${C} (Reflexive Property).` },
@@ -962,7 +977,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.isoBis, mapOf("ABCD", [A, B, C, D])), given: [`<u>${A}${D}</u> ⊥ <u>${B}${C}</u>`, `<u>${A}${B}</u> ≅ <u>${A}${C}</u>`], prove: `<u>${B}${D}</u> ≅ <u>${C}${D}</u>`,
         model: [[`${A}${D} ⊥ ${B}${C}; ${A}${B} ≅ ${A}${C}`, "Given"], [`∠${A}${D}${B} and ∠${A}${D}${C} are right angles`, "Definition of perpendicular"], [`${A}${D} ≅ ${A}${D}`, "Reflexive Property"],
-          [`△${A}${D}${B} ≅ △${A}${D}${C}`, "HL"], [`${B}${D} ≅ ${C}${D}`, "CPCTC"]],
+          [`△${A}${D}${B} ≅ △${A}${D}${C}`, "Theorem 4-8: Hypotenuse-Leg (HL) Theorem"], [`${B}${D} ≅ ${C}${D}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => /RIGHT/.test(r.S) && (angAny0(r.S, v3(A, D, B)) || /△/.test(r.S))), miss: `${A}${D} ⊥ ${B}${C}, so ∠${A}${D}${B} and ∠${A}${D}${C} are right angles (right triangles).` },
           { test: rows => refl(rows, A, D), miss: `${A}${D} ≅ ${A}${D} (Reflexive Property).` },
@@ -973,7 +988,7 @@ const PROOFS = {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.shareBase, mapOf("ABCD", [A, B, C, D])), given: [`<u>${A}${B}</u> ⊥ <u>${B}${C}</u>, <u>${D}${C}</u> ⊥ <u>${B}${C}</u>`, `<u>${A}${C}</u> ≅ <u>${D}${B}</u>`], prove: `<u>${A}${B}</u> ≅ <u>${D}${C}</u>`,
         model: [[`${A}${B} ⊥ ${B}${C}; ${D}${C} ⊥ ${B}${C}; ${A}${C} ≅ ${D}${B}`, "Given"], [`∠${A}${B}${C} and ∠${D}${C}${B} are right angles`, "Definition of perpendicular"], [`${B}${C} ≅ ${C}${B}`, "Reflexive Property"],
-          [`△${A}${B}${C} ≅ △${D}${C}${B}`, "HL"], [`${A}${B} ≅ ${D}${C}`, "CPCTC"]],
+          [`△${A}${B}${C} ≅ △${D}${C}${B}`, "Theorem 4-8: Hypotenuse-Leg (HL) Theorem"], [`${A}${B} ≅ ${D}${C}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => /RIGHT/.test(r.S)), miss: `∠${A}${B}${C} and ∠${D}${C}${B} are right angles (definition of perpendicular).` },
           { test: rows => refl(rows, B, C), miss: `${B}${C} ≅ ${C}${B} (Reflexive Property).` },
@@ -985,7 +1000,7 @@ const PROOFS = {
   { title: "Overlapping triangles: shared angle", gen() {
       const [A, B, C, D, E] = pickLetters(5);
       return { version: A + B + C + D + E, svg: relabel(FIG.overlap, mapOf("ABCDE", [A, B, C, D, E])), given: [`<u>${A}${B}</u> ≅ <u>${A}${D}</u>`, `<u>${A}${C}</u> ≅ <u>${A}${E}</u>`], prove: `<u>${B}${E}</u> ≅ <u>${D}${C}</u>`,
-        model: [[`${A}${B} ≅ ${A}${D}; ${A}${C} ≅ ${A}${E}`, "Given"], [`∠${A} ≅ ∠${A}`, "Reflexive Property"], [`△${A}${B}${E} ≅ △${A}${D}${C}`, "SAS"], [`${B}${E} ≅ ${D}${C}`, "CPCTC"]],
+        model: [[`${A}${B} ≅ ${A}${D}; ${A}${C} ≅ ${A}${E}`, "Given"], [`∠${A} ≅ ∠${A}`, "Reflexive Property"], [`△${A}${B}${E} ≅ △${A}${D}${C}`, "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion"], [`${B}${E} ≅ ${D}${C}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => F.segCong(r.S, [A, B], [A, D])) && anyRow(rows, r => F.segCong(r.S, [A, C], [A, E])), miss: "State both pairs of given sides." },
           { test: rows => reflAng(rows, A) || anyRow(rows, r => /REFLEX/.test(r.R) && /∠/.test(r.S)), miss: `The triangles share ∠${A}: ∠${A} ≅ ∠${A} (Reflexive Property).` },
@@ -995,7 +1010,7 @@ const PROOFS = {
   { title: "Overlapping triangles: shared side", gen() {
       const [A, B, C, D] = pickLetters(4);
       return { version: A + B + C + D, svg: relabel(FIG.shareBase, mapOf("ABCD", [A, B, C, D])).replace(/<path[^>]*>/g, ""), given: [`<u>${A}${B}</u> ≅ <u>${D}${C}</u>`, `∠${A}${B}${C} ≅ ∠${D}${C}${B}`], prove: `<u>${A}${C}</u> ≅ <u>${D}${B}</u>`,
-        model: [[`${A}${B} ≅ ${D}${C}; ∠${A}${B}${C} ≅ ∠${D}${C}${B}`, "Given"], [`${B}${C} ≅ ${C}${B}`, "Reflexive Property"], [`△${A}${B}${C} ≅ △${D}${C}${B}`, "SAS"], [`${A}${C} ≅ ${D}${B}`, "CPCTC"]],
+        model: [[`${A}${B} ≅ ${D}${C}; ∠${A}${B}${C} ≅ ∠${D}${C}${B}`, "Given"], [`${B}${C} ≅ ${C}${B}`, "Reflexive Property"], [`△${A}${B}${C} ≅ △${D}${C}${B}`, "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion"], [`${A}${C} ≅ ${D}${B}`, "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)"]],
         keys: [
           { test: rows => anyRow(rows, r => F.segCong(r.S, [A, B], [D, C])) && anyRow(rows, r => angAnyC(r.S, v3(A, B, C), v3(D, C, B))), miss: "State the given side and angle." },
           { test: rows => refl(rows, B, C), miss: `The triangles share ${B}${C}: ${B}${C} ≅ ${C}${B} (Reflexive Property).` },

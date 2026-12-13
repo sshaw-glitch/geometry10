@@ -464,37 +464,52 @@ const REASONS = [
   "Congruent supplementary angles are right angles",
   "Perpendicular lines form congruent right angles",
   "Two points determine a line",
-  "Corresponding Angles Theorem",
-  "Converse of the Corresponding Angles Theorem",
-  "Alternate Interior Angles Theorem",
-  "Converse of the Alternate Interior Angles Theorem",
-  "Same-Side Interior Angles Theorem",
-  "Converse of the Same-Side Interior Angles Theorem",
   "Slope formula",
-  "Parallel lines have equal slopes",
-  "Perpendicular lines have opposite reciprocal slopes (product is −1)",
-  "SAS",
-  "SSS",
-  "ASA",
-  "AAS",
-  "HL",
-  "CPCTC",
-  "Triangle Angle-Sum Theorem",
   "Third Angles Theorem",
-  "Exterior Angle Theorem",
-  "Isosceles Triangle Theorem (base angles are congruent)",
-  "Converse of the Isosceles Triangle Theorem",
-  "Perpendicular Bisector Theorem",
-  "Converse of the Perpendicular Bisector Theorem",
-  "Angle Bisector Theorem",
-  "Converse of the Angle Bisector Theorem",
   "Angle measures are positive",
   "Comparison Property of Inequality",
   "Transitive Property of Inequality",
-  "Larger side is opposite the larger angle",
-  "Larger angle is opposite the larger side",
-  "Hinge Theorem (SAS Inequality)",
-  "Converse of the Hinge Theorem (SSS Inequality)",
+  "Postulate 2-1: Same-Side Interior Angles Postulate — same-side interior angles are supplementary",
+  "Theorem 2-1: Alternate Interior Angles Theorem",
+  "Theorem 2-2: Corresponding Angles Theorem",
+  "Theorem 2-3: Alternate Exterior Angles Theorem",
+  "Theorem 2-4: Converse of the Corresponding Angles Theorem",
+  "Theorem 2-5: Converse of the Alternate Interior Angles Theorem",
+  "Theorem 2-6: Converse of the Same-Side Interior Angles Postulate",
+  "Theorem 2-7: Converse of the Alternate Exterior Angles Theorem",
+  "Theorem 2-8: If two lines are parallel to the same line, they are parallel to each other",
+  "Theorem 2-9: If two lines in a plane are perpendicular to the same line, they are parallel",
+  "Theorem 2-10: Through a point not on a line, there is exactly one line parallel to the given line",
+  "Theorem 2-11: Triangle Angle-Sum Theorem — the angles of a triangle add to 180",
+  "Theorem 2-12: Triangle Exterior Angle Theorem — an exterior angle equals the sum of the two remote interior angles",
+  "Theorem 2-13: Two non-vertical lines are parallel if and only if their slopes are equal",
+  "Theorem 2-14: Two non-vertical lines are perpendicular if and only if the product of their slopes is −1",
+  "Theorem 3-1: A translation is a composition of reflections across two parallel lines",
+  "Theorem 3-2: A rotation is a composition of reflections across two intersecting lines",
+  "Theorem 3-4: Any rigid motion is a translation, reflection, rotation, or glide reflection",
+  "Corollary to Theorem 3-4: Any rigid motion can be expressed as a composition of reflections",
+  "Theorem 4-1: Isosceles Triangle Theorem — if two sides are congruent, the angles opposite them are congruent",
+  "Theorem 4-1: Converse of the Isosceles Triangle Theorem — if two angles are congruent, the sides opposite them are congruent",
+  "Theorem 4-2: If a line bisects the vertex angle of an isosceles triangle, it is the perpendicular bisector of the opposite side",
+  "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion",
+  "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)",
+  "Theorem 4-5: Side-Side-Side (SSS) Congruence Criterion",
+  "Theorem 4-6: Angle-Side-Angle (ASA) Congruence Criterion",
+  "Theorem 4-7: Angle-Angle-Side (AAS) Congruence Criterion",
+  "Theorem 4-8: Hypotenuse-Leg (HL) Theorem",
+  "Theorem 5-1: Perpendicular Bisector Theorem — a point on the perpendicular bisector is equidistant from the endpoints",
+  "Theorem 5-2: Converse of the Perpendicular Bisector Theorem — a point equidistant from the endpoints is on the perpendicular bisector",
+  "Theorem 5-3: Angle Bisector Theorem — a point on the angle bisector is equidistant from the sides",
+  "Theorem 5-4: Converse of the Angle Bisector Theorem — a point equidistant from the sides is on the angle bisector",
+  "Theorem 5-5: Concurrency of Perpendicular Bisectors — they meet at a point equidistant from the vertices",
+  "Theorem 5-6: Concurrency of Angle Bisectors — they meet at a point equidistant from the sides",
+  "Theorem 5-7: Concurrency of Medians — they meet two-thirds of the way from each vertex",
+  "Theorem 5-8: Concurrency of Altitudes — the lines containing the altitudes are concurrent",
+  "Theorem 5-9: If two sides of a triangle are not congruent, the larger angle is opposite the longer side",
+  "Theorem 5-10: If two angles of a triangle are not congruent, the longer side is opposite the larger angle",
+  "Theorem 5-11: Triangle Inequality Theorem — the sum of any two sides is greater than the third side",
+  "Theorem 5-12: Hinge Theorem (SAS Inequality)",
+  "Theorem 5-13: Converse of the Hinge Theorem (SSS Inequality)",
   "Theorem 6-1: Polygon Interior Angle-Sum Theorem — the interior angles add to 180(n − 2)",
   "Theorem 6-2: Polygon Exterior Angle-Sum Theorem — the exterior angles add to 360",
   "Theorem 6-3: The diagonals of a kite are perpendicular",
@@ -583,7 +598,7 @@ function sugShow(field) {
   if (q && b.items.length === 1 && b.items[0].toLowerCase() === q) b.items = [];
   if (!b.items.length) return sugHide();
   b.field = field; b.k = -1;
-  b.el.innerHTML = b.items.map((r, i) => { const m = r.match(/^(Theorem [\d-]+)(:\s*)(.*)$/);
+  b.el.innerHTML = b.items.map((r, i) => { const m = r.match(/^((?:Theorem|Postulate|Corollary to Theorem) [\d-]+)(:\s*)(.*)$/);
     return `<div class="sg" data-i="${i}">${m ? `<b>${esc(m[1])}</b> ${esc(m[3])}` : esc(r)}</div>`; }).join("");
   b.el.querySelectorAll(".sg").forEach(d => { d.onmousedown = e => e.preventDefault(); d.onclick = () => sugPick(+d.dataset.i); d.onmouseenter = () => sugMark(+d.dataset.i); });
   b.el.style.display = "block"; b.el.scrollTop = 0; sugPlace();
@@ -875,7 +890,7 @@ const PROOFS = {
   { title: "Alternate Interior Angles Theorem", gen() {
       const { a, b, c } = pick(ALT_INT);
       return { version: `${a}${b}`, svg: parFig({}, { arrows: true }), given: ["ℓ ∥ m"], prove: `∠${a} ≅ ∠${b}`,
-        model: [["ℓ ∥ m", "Given"], [`∠${a} ≅ ∠${c}`, "Corresponding Angles Theorem"], [`∠${c} ≅ ∠${b}`, "Vertical angles are congruent"], [`∠${a} ≅ ∠${b}`, "Transitive Property"]],
+        model: [["ℓ ∥ m", "Given"], [`∠${a} ≅ ∠${c}`, "Theorem 2-2: Corresponding Angles Theorem"], [`∠${c} ≅ ∠${b}`, "Vertical angles are congruent"], [`∠${a} ≅ ∠${b}`, "Transitive Property"]],
         keys: [
           { test: rows => anyRow(rows, r => F.linesPar(r.S) && RS.given.test(r.R)), miss: "Start with the given: ℓ ∥ m." },
           { test: rows => anyRow(rows, r => angCongN(r.S, a, c) && RS.corresponding.test(r.R)), miss: `∠${a} and ∠${c} are corresponding angles, so ∠${a} ≅ ∠${c}.` },
@@ -885,7 +900,7 @@ const PROOFS = {
   { title: "Same-Side Interior Angles Theorem", gen() {
       const { a, b, c } = pick(SAME_SIDE);
       return { version: `${a}${b}`, svg: parFig({}, { arrows: true }), given: ["ℓ ∥ m"], prove: `∠${a} and ∠${b} are supplementary`,
-        model: [["ℓ ∥ m", "Given"], [`∠${c} ≅ ∠${b}`, "Corresponding Angles Theorem"], [`m∠${c} + m∠${a} = 180`, "Linear Pair Postulate"],
+        model: [["ℓ ∥ m", "Given"], [`∠${c} ≅ ∠${b}`, "Theorem 2-2: Corresponding Angles Theorem"], [`m∠${c} + m∠${a} = 180`, "Linear Pair Postulate"],
           [`m∠${b} + m∠${a} = 180`, "Substitution"], [`∠${a} and ∠${b} are supplementary`, "Definition of supplementary angles"]],
         keys: [
           { test: rows => anyRow(rows, r => angCongN(r.S, c, b) && RS.corresponding.test(r.R)), miss: `∠${c} and ∠${b} are corresponding angles, so ∠${c} ≅ ∠${b}.` },
@@ -898,7 +913,7 @@ const PROOFS = {
   { title: "Converse: congruent alternate interior angles", gen() {
       const { a, b, c } = pick(ALT_INT);
       return { version: `${a}${b}`, svg: parFig(), given: [`∠${a} ≅ ∠${b}`], prove: "ℓ ∥ m",
-        model: [[`∠${a} ≅ ∠${b}`, "Given"], [`∠${b} ≅ ∠${c}`, "Vertical angles are congruent"], [`∠${a} ≅ ∠${c}`, "Transitive Property"], ["ℓ ∥ m", "Converse of the Corresponding Angles Theorem"]],
+        model: [[`∠${a} ≅ ∠${b}`, "Given"], [`∠${b} ≅ ∠${c}`, "Vertical angles are congruent"], [`∠${a} ≅ ∠${c}`, "Transitive Property"], ["ℓ ∥ m", "Theorem 2-4: Converse of the Corresponding Angles Theorem"]],
         keys: [
           { test: rows => anyRow(rows, r => angCongN(r.S, a, b) && RS.given.test(r.R)), miss: `Start with the given: ∠${a} ≅ ∠${b}.` },
           { test: rows => anyRow(rows, r => angCongN(r.S, b, c) && RS.vertical.test(r.R)), miss: `∠${b} and ∠${c} are vertical angles, so they are congruent.` },
@@ -908,7 +923,7 @@ const PROOFS = {
   { title: "Converse: supplementary same-side interior angles", gen() {
       const { a, b, c } = pick(SAME_SIDE);
       return { version: `${a}${b}`, svg: parFig(), given: [`∠${a} and ∠${b} are supplementary`], prove: "ℓ ∥ m",
-        model: [[`∠${a} and ∠${b} are supplementary`, "Given"], [`∠${c} and ∠${a} are supplementary`, "Linear Pair Postulate"], [`∠${c} ≅ ∠${b}`, "Congruent Supplements Theorem"], ["ℓ ∥ m", "Converse of the Corresponding Angles Theorem"]],
+        model: [[`∠${a} and ∠${b} are supplementary`, "Given"], [`∠${c} and ∠${a} are supplementary`, "Linear Pair Postulate"], [`∠${c} ≅ ∠${b}`, "Congruent Supplements Theorem"], ["ℓ ∥ m", "Theorem 2-4: Converse of the Corresponding Angles Theorem"]],
         keys: [
           { test: rows => anyRow(rows, r => /SUPPLEMENT|180/.test(r.S) && hasAll(r.S, [String(a), String(b)]) && RS.given.test(r.R)), miss: `Start with the given: ∠${a} and ∠${b} are supplementary.` },
           { test: rows => anyRow(rows, r => /SUPPLEMENT|180/.test(r.S) && hasAll(r.S, [String(c), String(a)]) && RS.linearPair.test(r.R)), miss: `∠${c} and ∠${a} form a linear pair, so they are supplementary.` },
@@ -921,8 +936,8 @@ const PROOFS = {
       const [A, B, C] = pickLetters(3);
       return { version: A + B + C, svg: relabel(FIG.triPar, mapOf("ABC", [A, B, C])), given: [`△${A}${B}${C}; line ℓ through ${B} is parallel to <u>${A}${C}</u>`],
         prove: `m∠${A} + m∠2 + m∠${C} = 180`,
-        model: [[`ℓ ∥ ${A}${C}`, "Given"], ["m∠1 + m∠2 + m∠3 = 180", "Angle Addition Postulate and definition of straight angle"], [`∠1 ≅ ∠${A}`, "Alternate Interior Angles Theorem"],
-          [`∠3 ≅ ∠${C}`, "Alternate Interior Angles Theorem"], [`m∠${A} + m∠2 + m∠${C} = 180`, "Substitution"]],
+        model: [[`ℓ ∥ ${A}${C}`, "Given"], ["m∠1 + m∠2 + m∠3 = 180", "Angle Addition Postulate and definition of straight angle"], [`∠1 ≅ ∠${A}`, "Theorem 2-1: Alternate Interior Angles Theorem"],
+          [`∠3 ≅ ∠${C}`, "Theorem 2-1: Alternate Interior Angles Theorem"], [`m∠${A} + m∠2 + m∠${C} = 180`, "Substitution"]],
         keys: [
           { test: rows => anyRow(rows, r => F.sumIs180(r.S, ["1", "2", "3"])), miss: "∠1, ∠2, and ∠3 form a straight angle: m∠1 + m∠2 + m∠3 = 180." },
           { test: rows => anyRow(rows, r => angCongN(r.S, 1, A) && RS.altInt.test(r.R)), miss: `∠1 ≅ ∠${A} (Alternate Interior Angles Theorem).` },
@@ -932,7 +947,7 @@ const PROOFS = {
   { title: "Exterior Angle Theorem", gen() {
       const [A, B, C, D] = pickLetters(4), ext = [B + C + D, D + C + B], inner = [A + C + B, B + C + A];
       return { version: A + B + C + D, svg: relabel(FIG_EXT, mapOf("ABCD", [A, B, C, D])), given: [`∠${B}${C}${D} is an exterior angle of △${A}${B}${C}`], prove: `m∠${B}${C}${D} = m∠${A} + m∠${B}`,
-        model: [[`m∠${A} + m∠${B} + m∠${A}${C}${B} = 180`, "Triangle Angle-Sum Theorem"], [`m∠${A}${C}${B} + m∠${B}${C}${D} = 180`, "Linear Pair Postulate"],
+        model: [[`m∠${A} + m∠${B} + m∠${A}${C}${B} = 180`, "Theorem 2-11: Triangle Angle-Sum Theorem — the angles of a triangle add to 180"], [`m∠${A}${C}${B} + m∠${B}${C}${D} = 180`, "Linear Pair Postulate"],
           [`m∠${A} + m∠${B} + m∠${A}${C}${B} = m∠${A}${C}${B} + m∠${B}${C}${D}`, "Substitution"], [`m∠${A} + m∠${B} = m∠${B}${C}${D}`, "Subtraction Property of Equality"]],
         keys: [
           { test: rows => anyRow(rows, r => F.sumIs180(r.S, [[A, B + A + C, C + A + B], [B, A + B + C, C + B + A], inner]) && RS.angleSum.test(r.R)), miss: `Start with the Triangle Angle-Sum Theorem: m∠${A} + m∠${B} + m∠${A}${C}${B} = 180.` },
@@ -950,8 +965,8 @@ const PROOFS = {
         const [a, b, c, d] = pickLetters(4), sAB = v1[1] / v1[0], sAD = v2[1] / v2[0], fr = (n, m) => neg(frac(n, m));
         return { version: a + b + c + d + A.join(), svg: coordFig([[...A, a], [...B, b], [...C, c], [...D, d]]),
           given: [`${a}(${ng(A[0])}, ${ng(A[1])}), ${b}(${ng(B[0])}, ${ng(B[1])}), ${c}(${ng(C[0])}, ${ng(C[1])}), ${d}(${ng(D[0])}, ${ng(D[1])})`], prove: `${a}${b}${c}${d} is a parallelogram`,
-          model: [[`slope of ${a}${b} = ${fr(v1[1], v1[0])} and slope of ${d}${c} = ${fr(v1[1], v1[0])}`, "Slope formula"], [`${a}${b} ∥ ${d}${c}`, "Parallel lines have equal slopes"],
-            [`slope of ${a}${d} = ${fr(v2[1], v2[0])} and slope of ${b}${c} = ${fr(v2[1], v2[0])}`, "Slope formula"], [`${a}${d} ∥ ${b}${c}`, "Parallel lines have equal slopes"],
+          model: [[`slope of ${a}${b} = ${fr(v1[1], v1[0])} and slope of ${d}${c} = ${fr(v1[1], v1[0])}`, "Slope formula"], [`${a}${b} ∥ ${d}${c}`, "Theorem 2-13: Two non-vertical lines are parallel if and only if their slopes are equal"],
+            [`slope of ${a}${d} = ${fr(v2[1], v2[0])} and slope of ${b}${c} = ${fr(v2[1], v2[0])}`, "Slope formula"], [`${a}${d} ∥ ${b}${c}`, "Theorem 2-13: Two non-vertical lines are parallel if and only if their slopes are equal"],
             [`${a}${b}${c}${d} is a parallelogram`, "Definition of parallelogram"]],
           keys: [
             { test: rows => anyRow(rows, r => F.slopeIs(r.S, [a, b], sAB)) && anyRow(rows, r => F.slopeIs(r.S, [d, c], sAB)), miss: `Find the slopes of ${a}${b} and ${d}${c} (both ${fr(v1[1], v1[0])}).` },
@@ -968,7 +983,7 @@ const PROOFS = {
         const [a, b, c] = pickLetters(3), s1 = n / d, s2 = -d / n, fr = (p, q) => neg(frac(p, q));
         return { version: a + b + c + B.join(), svg: coordFig([[...A, a], [...B, b], [...C, c]]),
           given: [`${a}(${ng(A[0])}, ${ng(A[1])}), ${b}(${ng(B[0])}, ${ng(B[1])}), ${c}(${ng(C[0])}, ${ng(C[1])})`], prove: `△${a}${b}${c} is a right triangle`,
-          model: [[`slope of ${b}${a} = ${fr(n, d)}`, "Slope formula"], [`slope of ${b}${c} = ${fr(-d, n)}`, "Slope formula"], [`${b}${a} ⊥ ${b}${c}`, "Perpendicular lines have opposite reciprocal slopes (product is −1)"],
+          model: [[`slope of ${b}${a} = ${fr(n, d)}`, "Slope formula"], [`slope of ${b}${c} = ${fr(-d, n)}`, "Slope formula"], [`${b}${a} ⊥ ${b}${c}`, "Theorem 2-14: Two non-vertical lines are perpendicular if and only if the product of their slopes is −1"],
             [`∠${a}${b}${c} is a right angle`, "Definition of perpendicular"], [`△${a}${b}${c} is a right triangle`, "Definition of right triangle"]],
           keys: [
             { test: rows => anyRow(rows, r => F.slopeIs(r.S, [b, a], s1)), miss: `Find the slope of ${b}${a} (${fr(n, d)}).` },
