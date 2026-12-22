@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12/24 - Topic 6 Review</title>
+<meta name="claude:search" content="Geometry homework page for the Topic 6 review on quadrilaterals and polygons, with 24 exercises and a quick review and example for each lesson: polygon angle sums, kites and trapezoids, parallelograms and special parallelograms. Students answer, submit, and see right or wrong, the correct answer and worked steps for each problem.">
+<style>
+
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-soft:#e3ebfb;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--warn:#9a5b00;--warn-soft:#fbecd2;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-soft:#1f2e55;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;--warn:#f0b45a;--warn-soft:#3b2e14;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.shell{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0}
+.top h1{font-size:clamp(1.5rem,2.4vw + 1rem,2.1rem);line-height:1.1}
+.top p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card.right{border-color:var(--good);background:var(--good-soft)}
+.card.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px}
+.who label{font-weight:600}
+.who input{font:500 1rem var(--font);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 180px;max-width:280px;min-width:0}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin-bottom:6px}
+.qnum{font-weight:700;font-size:1.1rem}
+.level{font-size:.78rem;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;font-weight:600}
+.level.tg{color:var(--warn);background:var(--warn-soft)}
+.prompt{font-size:1.1rem;font-weight:600;margin:0 0 8px}
+.gp{margin:4px 0 8px;font-size:1rem}
+.gp div{margin:2px 0}
+.ov{text-decoration:overline}
+.fig{display:block;width:100%;max-width:380px;margin:4px auto 4px}
+.fig .poly{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.fig .dash{stroke:var(--warn);stroke-width:2;stroke-dasharray:6 5;fill:none}
+.fig .tk{stroke:var(--bad);stroke-width:2.2}
+.fig .ar{fill:var(--bad)}
+.fig .dot{fill:var(--accent)}
+.fig text{fill:var(--ink);font:700 15px var(--font)}
+.fig text.m{fill:var(--bad);font:700 14px var(--font)}
+.note{font-size:.8rem;color:var(--muted);text-align:center;margin:0 0 6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.inrow input{flex:1 1 140px;max-width:200px;min-width:0;font:600 1.1rem var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.inrow input:focus{border-color:var(--accent);outline:none}
+.unit{color:var(--muted);font-weight:600}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 20px;font:600 1rem var(--font);cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mark{font-weight:700;margin-top:8px}
+.right .mark{color:var(--good)}.wrong .mark{color:var(--bad)}
+.hint{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px dashed var(--bad);display:none}
+.wrong .hint{display:block}
+.tries{color:var(--muted);font-size:.9rem}
+.work{margin-top:12px}
+.work label,.plabel{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+textarea{width:100%;min-height:80px;font:16px/1.4 var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{border-color:var(--accent);outline:none}
+.proof{width:100%;border-collapse:collapse;margin-top:6px}
+.proof th{text-align:left;font-size:.85rem;color:var(--muted);padding:4px 6px;border-bottom:1.5px solid var(--line)}
+.proof td{padding:4px 3px;vertical-align:top}
+.proof td.n{width:26px;color:var(--muted);font-weight:700;padding-top:12px;text-align:right}
+.proof textarea{min-height:44px;padding:8px 10px;font-size:15px}
+.tg-note{margin-top:8px;font-size:.9rem;color:var(--warn);font-weight:600}
+#result{font-size:1.2rem;font-weight:700}
+.msg{color:var(--muted);font-size:.95rem}
+
+
+.qnum{display:inline-flex;align-items:center;gap:8px}
+.circ{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 4px;border-radius:50%;font-weight:800}
+.circ.on{border:3px solid #d11a1a;color:#d11a1a}
+.asg{font-size:.78rem;font-weight:700;color:#d11a1a;border:1.5px solid #d11a1a;border-radius:999px;padding:2px 10px}
+.fig .ln{stroke:var(--ink);stroke-width:1.8;fill:none}
+.fig .ra{stroke:var(--ink);stroke-width:1.4;fill:none}
+.fig .arc{stroke:var(--bad);stroke-width:2;fill:none}
+.fig .lawn{fill:#cfe9b8;stroke:#3d7a2a;stroke-width:2.5}
+.fig .blk{fill:#e94b4b;stroke:#a32020;stroke-width:2}
+.fig .tape{fill:none;stroke:var(--ink);stroke-width:2.5}
+.fig .redseg{stroke:var(--bad);stroke-width:3}
+.fig text.sm{font:600 13px var(--font)}
+.part{margin-top:12px}
+.part > .pl{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;background:var(--bg)}
+.opts input{margin:0}
+.inrow .pre{font-weight:700}
+table.yn{border-collapse:collapse;margin-top:6px}
+table.yn th,table.yn td{border:1px solid var(--line);padding:6px 12px;text-align:center}
+table.yn td:first-child{text-align:left;font-weight:600}
+.map{position:relative;width:100%;max-width:620px;margin:6px auto}
+.map svg{display:block;width:100%}
+.map .bx{position:absolute;transform:translate(-50%,-50%);width:22%}
+.map select,.map .given{width:100%;font:600 .82rem var(--font);padding:6px 4px;border:1.5px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);text-align:center}
+.map .given{display:block;background:var(--accent-soft)}
+.map select.bad{border-color:var(--bad);background:var(--bad-soft)}
+.map select.good{border-color:var(--good);background:var(--good-soft)}
+table.ptable{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}
+table.ptable th,table.ptable td{border:1px solid var(--line);padding:4px;vertical-align:top;font-size:15px}
+table.ptable th:first-child,table.ptable td.pn{width:28px;text-align:center;color:var(--muted)}
+table.ptable th:nth-child(2){width:52%}
+table.ptable textarea{overflow:hidden;min-height:40px;font-size:15px;padding:6px}
+.syms{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button.sym{padding:6px 12px;font-size:18px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:8px;min-width:44px;cursor:pointer}
+#rsug{position:fixed;display:none;z-index:50;background:#fff;color:#14213d;border:1px solid #d8dfee;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);overflow-y:auto}
+#rsug .sg{padding:8px 12px;font-size:15px;line-height:1.35;cursor:pointer;border-bottom:1px solid #eef1f6}
+#rsug .sg.on,#rsug .sg:hover{background:#eef2ff}
+#rsug .sg b{color:#2457c5}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface)}
+.fb .v{font-weight:800;font-size:1.05rem}
+.fb .v.good{color:var(--good)} .fb .v.bad{color:var(--bad)} .fb .v.tg{color:var(--warn)}
+.fb .ca{margin-top:6px}
+.fb .how{margin-top:8px}
+.fb .how ol{margin:4px 0 0;padding-left:22px}
+.fb .how li{margin:3px 0}
+.fb table.ptable td{font-size:14px}
+.review h2{margin:0 0 8px;font-size:1.15rem;color:var(--accent)}
+.review h3{margin:0 0 4px;font-size:1rem}
+.review p{margin:3px 0}
+.review .sol{margin-top:6px;font-weight:600}
+.review .fig{max-width:300px}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}.bank span{border:1.5px solid var(--accent);border-radius:999px;padding:3px 12px;font-weight:600}
+.card.tgc{border-color:var(--warn);background:var(--warn-soft)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <a href="./" style="color:var(--accent,#2457c5);font-weight:600;text-decoration:none;align-self:flex-start">← All pages</a>
+  <header class="top">
+    <h1>12/24 - Topic 6 Review</h1>
+    <p>Topic 6 Review, Exercises 1–24 (pages 298–301). <b>The problems circled in red are your homework</b> (all except 17 and 24, which are extra practice). Each lesson starts with a Quick Review and an Example to help you. Answer each problem, then click <b>Submit</b> at the bottom. You will see right away what you got right and wrong, the correct answers, and how to solve each one.</p>
+  </header>
+  <div class="card who">
+    <label for="nm">Your name</label>
+    <input id="nm" type="text" maxlength="60" autocomplete="off" placeholder="First and last name">
+  </div>
+  <div id="qs" style="display:flex;flex-direction:column;gap:16px"></div>
+  <div><button class="btn" id="go">Submit my homework</button> <span class="msg" id="msg"></span></div>
+  <div id="result" role="status"></div>
+</div>
+<script>
+/* ================= proof tools (same as Mastery Practice) ================= */
+function pnorm(s) {
+  return " " + String(s || "").toUpperCase()
+    .replace(/(^|[\s≅=,(+\-])M?<(?=[A-Z])/g, "$1∠").replace(/^M<(?=[A-Z])/, "∠")      // "<ABC" or "m<B" typed for an angle
+    .replace(/[̅‾¯]/g, "")
+    .replace(/MEASURE OF\s*/g, "∠").replace(/\bM\s*ANGLE\s*/g, "∠").replace(/\bANGLES?\s*/g, "∠").replace(/\bANG\s+(?=[A-Z0-9][^≅=]*)(?![A-Z]{0,2}\s*(≅|=|CONG))/g, "∠")
+    .replace(/\bTRIANGLES?\s*/g, "△").replace(/[Δ∆]/g, "△")
+    .replace(/\bLINE SEGMENTS?\s*|\bSEGMENTS?\s*|\bSEG\s+(?=[A-Z]{2}(?![A-Z]))/g, "")
+    .replace(/IS CONGRUENT TO|CONGRUENT TO|CONGRUENT|\bCONG\b|~=|=/g, "≅")
+    .replace(/IS PERPENDICULAR TO|PERPENDICULAR TO|\bPERP\b/g, "⊥")
+    .replace(/IS PARALLEL TO|PARALLEL TO|\|\|/g, "∥").replace(/ℓ/g, "L")
+    .replace(/IS GREATER THAN|GREATER THAN/g, ">").replace(/IS LESS THAN|LESS THAN/g, "<")
+    .replace(/\bM\s*∠/g, "∠")
+    .replace(/\s+/g, " ").replace(/\s*([≅⊥∠△<>+,∥])\s*/g, "$1") + " ";
+}
+const rxEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const segRx = (a, b) => new RegExp(`(?<![A-Z△∠])(?:${a}${b}|${b}${a})(?![A-Z])`, "g");
+const countSeg = (S, a, b) => (S.match(segRx(a, b)) || []).length;
+const hasSeg = (S, a, b) => countSeg(S, a, b) > 0;
+const angVariants = n => (n.length === 3 ? [n, n[2] + n[1] + n[0]] : [n]);
+const angRx = n => new RegExp(`∠(?:${angVariants(n).map(rxEsc).join("|")})(?![A-Z])`, "g");
+const hasAng = (S, n) => angRx(n).test(S);
+const angAny0 = (S, n) => (Array.isArray(n) ? n : [n]).some(x => hasAng(S, x));
+/* facts */
+const F = {
+  segCong: (S, [a, b], [c, d]) => S.includes("≅") && (a + b === c + d || a + b === d + c ? countSeg(S, a, b) >= 2 : hasSeg(S, a, b) && hasSeg(S, c, d)),
+  angCong: (S, m, n) => S.includes("≅") && (m === n ? (S.match(angRx(m)) || []).length >= 2 : hasAng(S, m) && hasAng(S, n)),
+  triCong(S, t1, t2) {
+    const want = new Set([0, 1, 2].map(i => t1[i] + t2[i])), want2 = new Set([0, 1, 2].map(i => t2[i] + t1[i]));
+    for (const m of S.matchAll(/△([A-Z]{3})≅△([A-Z]{3})/g)) {
+      const got = new Set([0, 1, 2].map(i => m[1][i] + m[2][i]));
+      if ([...got].every(x => want.has(x)) || [...got].every(x => want2.has(x))) return true;
+    }
+    return false;
+  },
+  par: (S, [a, b], [c, d]) => S.includes("∥") && hasSeg(S, a, b) && hasSeg(S, c, d),
+  linesPar: S => /(?<![A-Z])L∥M(?![A-Z])|(?<![A-Z])M∥L(?![A-Z])/.test(S),
+  slopeIs(S, [a, b], val) {     // "slope of AB = 2/3"
+    if (!/SLOPE/.test(S) || !hasSeg(S, a, b)) return false;
+    const nums = (S.replace(/[−–]/g, "-").split("≅").slice(1).join("≅").match(/-?\d+(?:\.\d+)?(?:\/-?\d+(?:\.\d+)?)?/g) || []);
+    return nums.some(t => { const [p, q] = t.split("/").map(Number); return Math.abs((q === undefined ? p : p / q) - val) < 0.01; });
+  },
+  sumIs180: (S, names) => /180/.test(S) && /\+/.test(S) && names.every(n => angAny0(S, n)),
+  perp: (S, [a, b], [c, d]) => S.includes("⊥") && hasSeg(S, a, b) && hasSeg(S, c, d),
+  rightAng: (S, n) => /RIGHT/.test(S) && hasAng(S, n),
+  angGreater(S, big, small) {           // ∠big > ∠small  (or ∠small < ∠big)
+    const B = angVariants(big).map(rxEsc).join("|"), Sm = angVariants(small).map(rxEsc).join("|");
+    return new RegExp(`∠(?:${B})(?![A-Z])>∠(?:${Sm})(?![A-Z])`).test(S) || new RegExp(`∠(?:${Sm})(?![A-Z])<∠(?:${B})(?![A-Z])`).test(S);
+  },
+  segGreater(S, [a, b], [c, d]) {
+    const X = `(?:${a}${b}|${b}${a})`, Y = `(?:${c}${d}|${d}${c})`;
+    return new RegExp(`(?<![A-Z△∠])${X}>${Y}(?![A-Z])`).test(S) || new RegExp(`(?<![A-Z△∠])${Y}<${X}(?![A-Z])`).test(S);
+  }
+};
+const R_ = (r, ...rx) => rx.some(x => x.test(r));
+const anyRow = (rows, f) => rows.some(f);
+/* common reason patterns */
+const RS = {
+  given: /GIVEN/,
+  reflexive: /REFLEX/,
+  sas: /\bSAS\b|SIDE.?ANGLE.?SIDE/, sss: /\bSSS\b|SIDE.?SIDE.?SIDE/, aas: /\bAAS\b|ANGLE.?ANGLE.?SIDE/, hl: /\bHL\b|HYPOTENUSE/,
+  cpctc: /CPCTC|CORRESPONDING PARTS/,
+  midpoint: /MIDPOINT/, bisector: /BISECT/, median: /MEDIAN|MIDPOINT/,
+  perp: /PERPENDICULAR|⊥|\bPERP\b|RIGHT ANGLE/, right: /RIGHT|PERPENDICULAR|⊥|ALTITUDE/,
+  allRight: /RIGHT ANGLES? (ARE )?(≅|CONGRUENT|=)|ALL RIGHT|RIGHT ∠|RIGHT ANGLE|PERPENDICULAR|⊥/,
+  perpBisThm: /PERPENDICULAR BISECTOR|⊥ ?BISECTOR|PERP\.? ?BIS/,
+  angBisThm: /ANGLE BISECTOR|∠ ?BISECTOR|ANG\.? ?BIS/,
+  converse: /CONVERSE/,
+  transitive: /TRANSITIV|SUBSTITUT/,
+  linearPair: /LINEAR PAIR|SUPPLEMENT|180/,
+  altitude: /ALTITUDE|PERPENDICULAR|⊥/,
+  isosceles: /ISOSCELES|(TWO|2) (≅|CONGRUENT|EQUAL)/,
+  hinge: /HINGE|SAS INEQUALITY/, hingeConv: /CONVERSE|SSS INEQUALITY/,
+  asa: /\bASA\b|ANGLE.?SIDE.?ANGLE/, vertical: /VERTICAL/, corresponding: /CORRESPOND/, altInt: /ALTERNATE INTERIOR|ALT\.? ?INT/,
+  sameSide: /SAME.?SIDE|CONSECUTIVE INTERIOR|CONSECUTIVE ANGLES|THEOREM 6-8\b/, angleSum: /ANGLE.?SUM|SUM OF (THE )?ANGLES|180|TRIANGLE SUM/,
+  subtract: /SUBTRACT/, substitution: /SUBSTITUT|TRANSITIV/, congSupp: /SUPPLEMENT/, straight: /STRAIGHT|ANGLE ADDITION|LINEAR|180/,
+  slopes: /SLOPE/, parallelogram: /PARALLELOGRAM/, oppSides: /OPPOSITE SIDES|PARALLELOGRAM/, diagBisect: /DIAGONALS? .*BISECT|BISECT|PARALLELOGRAM/,
+  rhombus: /RHOMBUS/, rectangle: /RECTANGLE/, kite: /KITE|GIVEN/, defCong: /DEFINITION|DEF|CONGRUENT TRIANGLES|CORRESPOND/,
+  thirdAngles: /THIRD ANGLE|SUBTRACT|SUBSTITUT/, isoThm: /ISOSCELES|BASE ANGLES/, quadSum: /ANGLE ADDITION|ADD|SUBSTITUT/,
+  converseCorr: /CONVERSE/,
+  sideAngle: /OPPOSITE|LONGER|LARGER|BIGGER|GREATER|THEOREM 5|TRIANGLE INEQUALITY|THM/,
+  extAngThm: /EXTERIOR ANGLE/,
+  positive: /POSITIVE|> ?0|GREATER THAN (0|ZERO)|ANGLE MEASURE|DEF/,
+  ineqProp: /COMPARISON|INEQUALITY|PROPERTY|SUBTRACT|DEF|TRANSITIV|SUBSTITUT|ADD/
+};
+
+function gradeProof(prob, rows) {
+  const R2 = rows.map(x => ({ ...x, S: pnorm(x.s), R: String(x.r).toUpperCase() }));
+  let score = 0; const notes = [];
+  prob.keys.forEach(k => { let ok = false; try { ok = !!k.test(R2); } catch (e) { ok = false; } if (ok) score++; else notes.push(k.miss); });
+  const blank = R2.findIndex(x => x.s && !x.r);
+  if (blank >= 0) notes.push(`Every statement needs a reason (row ${blank + 1} has none).`);
+  if (!notes.length) notes.push("All key steps are there. Nice work!");
+  return { score: Math.min(4, score), comments: notes };
+}
+const proofText = rows => rows.map((x, i) => `${i + 1}. ${x.s || x[0]} — ${x.r || x[1]}`).join("\n");
+
+/* ----- proof pages ----- */
+const SYMS = ["≅", "⊥", "∠", "△", "m∠", ">", "<", "∥"];
+const REASONS = [
+  "Given",
+  "Reflexive Property",
+  "Symmetric Property",
+  "Transitive Property",
+  "Substitution",
+  "Addition Property of Equality",
+  "Subtraction Property of Equality",
+  "Multiplication Property of Equality",
+  "Division Property of Equality",
+  "Segment Addition Postulate",
+  "Angle Addition Postulate",
+  "Definition of midpoint",
+  "Definition of perpendicular",
+  "Definition of perpendicular bisector",
+  "Definition of angle bisector",
+  "Definition of median",
+  "Definition of altitude",
+  "Definition of congruent angles",
+  "Definition of supplementary angles",
+  "Definition of right triangle",
+  "Definition of isosceles triangle",
+  "Definition of parallelogram",
+  "Definition of rectangle",
+  "Definition of rhombus",
+  "Definition of square",
+  "Definition of kite",
+  "Vertical angles are congruent",
+  "Linear Pair Postulate",
+  "Congruent Supplements Theorem",
+  "All right angles are congruent",
+  "Congruent supplementary angles are right angles",
+  "Perpendicular lines form congruent right angles",
+  "Two points determine a line",
+  "Slope formula",
+  "Third Angles Theorem",
+  "Angle measures are positive",
+  "Comparison Property of Inequality",
+  "Transitive Property of Inequality",
+  "Postulate 2-1: Same-Side Interior Angles Postulate — same-side interior angles are supplementary",
+  "Theorem 2-1: Alternate Interior Angles Theorem",
+  "Theorem 2-2: Corresponding Angles Theorem",
+  "Theorem 2-3: Alternate Exterior Angles Theorem",
+  "Theorem 2-4: Converse of the Corresponding Angles Theorem",
+  "Theorem 2-5: Converse of the Alternate Interior Angles Theorem",
+  "Theorem 2-6: Converse of the Same-Side Interior Angles Postulate",
+  "Theorem 2-7: Converse of the Alternate Exterior Angles Theorem",
+  "Theorem 2-8: If two lines are parallel to the same line, they are parallel to each other",
+  "Theorem 2-9: If two lines in a plane are perpendicular to the same line, they are parallel",
+  "Theorem 2-10: Through a point not on a line, there is exactly one line parallel to the given line",
+  "Theorem 2-11: Triangle Angle-Sum Theorem — the angles of a triangle add to 180",
+  "Theorem 2-12: Triangle Exterior Angle Theorem — an exterior angle equals the sum of the two remote interior angles",
+  "Theorem 2-13: Two non-vertical lines are parallel if and only if their slopes are equal",
+  "Theorem 2-14: Two non-vertical lines are perpendicular if and only if the product of their slopes is −1",
+  "Theorem 3-1: A translation is a composition of reflections across two parallel lines",
+  "Theorem 3-2: A rotation is a composition of reflections across two intersecting lines",
+  "Theorem 3-4: Any rigid motion is a translation, reflection, rotation, or glide reflection",
+  "Corollary to Theorem 3-4: Any rigid motion can be expressed as a composition of reflections",
+  "Theorem 4-1: Isosceles Triangle Theorem — if two sides are congruent, the angles opposite them are congruent",
+  "Theorem 4-1: Converse of the Isosceles Triangle Theorem — if two angles are congruent, the sides opposite them are congruent",
+  "Theorem 4-2: If a line bisects the vertex angle of an isosceles triangle, it is the perpendicular bisector of the opposite side",
+  "Theorem 4-3: Side-Angle-Side (SAS) Congruence Criterion",
+  "Theorem 4-4: Corresponding Parts of Congruent Triangles are Congruent (CPCTC)",
+  "Theorem 4-5: Side-Side-Side (SSS) Congruence Criterion",
+  "Theorem 4-6: Angle-Side-Angle (ASA) Congruence Criterion",
+  "Theorem 4-7: Angle-Angle-Side (AAS) Congruence Criterion",
+  "Theorem 4-8: Hypotenuse-Leg (HL) Theorem",
+  "Theorem 5-1: Perpendicular Bisector Theorem — a point on the perpendicular bisector is equidistant from the endpoints",
+  "Theorem 5-2: Converse of the Perpendicular Bisector Theorem — a point equidistant from the endpoints is on the perpendicular bisector",
+  "Theorem 5-3: Angle Bisector Theorem — a point on the angle bisector is equidistant from the sides",
+  "Theorem 5-4: Converse of the Angle Bisector Theorem — a point equidistant from the sides is on the angle bisector",
+  "Theorem 5-5: Concurrency of Perpendicular Bisectors — they meet at a point equidistant from the vertices",
+  "Theorem 5-6: Concurrency of Angle Bisectors — they meet at a point equidistant from the sides",
+  "Theorem 5-7: Concurrency of Medians — they meet two-thirds of the way from each vertex",
+  "Theorem 5-8: Concurrency of Altitudes — the lines containing the altitudes are concurrent",
+  "Theorem 5-9: If two sides of a triangle are not congruent, the larger angle is opposite the longer side",
+  "Theorem 5-10: If two angles of a triangle are not congruent, the longer side is opposite the larger angle",
+  "Theorem 5-11: Triangle Inequality Theorem — the sum of any two sides is greater than the third side",
+  "Theorem 5-12: Hinge Theorem (SAS Inequality)",
+  "Theorem 5-13: Converse of the Hinge Theorem (SSS Inequality)",
+  "Theorem 6-1: Polygon Interior Angle-Sum Theorem — the interior angles add to 180(n − 2)",
+  "Theorem 6-2: Polygon Exterior Angle-Sum Theorem — the exterior angles add to 360",
+  "Theorem 6-3: The diagonals of a kite are perpendicular",
+  "Theorem 6-4: In an isosceles trapezoid, each pair of base angles is congruent",
+  "Theorem 6-5: The diagonals of an isosceles trapezoid are congruent",
+  "Theorem 6-6: Trapezoid Midsegment Theorem — parallel to the bases and half their sum",
+  "Theorem 6-7: If a quadrilateral is a parallelogram, then its opposite sides are congruent",
+  "Theorem 6-8: If a quadrilateral is a parallelogram, then its consecutive angles are supplementary",
+  "Theorem 6-9: If a quadrilateral is a parallelogram, then its opposite angles are congruent",
+  "Theorem 6-10: If a quadrilateral is a parallelogram, then its diagonals bisect each other",
+  "Theorem 6-11: Converse of 6-7 — if both pairs of opposite sides are congruent, it is a parallelogram",
+  "Theorem 6-12: Converse of 6-8 — if an angle is supplementary to both consecutive angles, it is a parallelogram",
+  "Theorem 6-13: Converse of 6-9 — if both pairs of opposite angles are congruent, it is a parallelogram",
+  "Theorem 6-14: Converse of 6-10 — if the diagonals bisect each other, it is a parallelogram",
+  "Theorem 6-15: If one pair of opposite sides is congruent and parallel, it is a parallelogram",
+  "Theorem 6-16: If a parallelogram is a rhombus, its diagonals are perpendicular bisectors of each other",
+  "Theorem 6-17: If a parallelogram is a rhombus, each diagonal bisects a pair of opposite angles",
+  "Theorem 6-18: If a parallelogram is a rectangle, its diagonals are congruent",
+  "Theorem 6-19: Converse of 6-16 — if the diagonals of a parallelogram are perpendicular, it is a rhombus",
+  "Theorem 6-20: Converse of 6-17 — if a diagonal of a parallelogram bisects two angles, it is a rhombus",
+  "Theorem 6-21: Converse of 6-18 — if the diagonals of a parallelogram are congruent, it is a rectangle"];
+let lastField = null;
+function grow(el) { if (el.tagName === "TEXTAREA") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }
+function wire(el) { el.addEventListener("focus", () => { lastField = el; }); el.addEventListener("input", () => grow(el)); if (el.classList.contains("pr")) wireReason(el); }
+/* ----- reason suggestions: a custom list that shows every reason in full ----- */
+let SUG = null;
+function sugBox() {
+  if (!SUG) { SUG = { el: document.createElement("div"), field: null, items: [], k: -1 }; SUG.el.id = "rsug"; document.body.appendChild(SUG.el);
+    window.addEventListener("resize", () => sugPlace()); window.addEventListener("scroll", () => sugPlace(), true); }
+  return SUG;
+}
+function sugHide() { if (SUG) { SUG.el.style.display = "none"; SUG.field = null; SUG.k = -1; } }
+function sugPlace() {
+  const b = SUG; if (!b || !b.field || b.el.style.display === "none") return;
+  const r = b.field.getBoundingClientRect(), w = Math.min(Math.max(r.width, 360), window.innerWidth - 16);
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), below = window.innerHeight - r.bottom;
+  b.el.style.width = w + "px"; b.el.style.left = left + "px";
+  if (below < 220 && r.top > below) { b.el.style.top = ""; b.el.style.bottom = (window.innerHeight - r.top + 4) + "px"; b.el.style.maxHeight = Math.min(320, r.top - 12) + "px"; }
+  else { b.el.style.bottom = ""; b.el.style.top = (r.bottom + 4) + "px"; b.el.style.maxHeight = Math.min(320, below - 12) + "px"; }
+}
+function sugShow(field) {
+  const b = sugBox(), q = field.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  b.items = REASONS.filter(r => { const t = r.toLowerCase(); return words.every(w => t.includes(w)); });
+  if (q && b.items.length === 1 && b.items[0].toLowerCase() === q) b.items = [];
+  if (!b.items.length) return sugHide();
+  b.field = field; b.k = -1;
+  b.el.innerHTML = b.items.map((r, i) => { const m = r.match(/^((?:Theorem|Postulate|Corollary to Theorem) [\d-]+)(:\s*)(.*)$/);
+    return `<div class="sg" data-i="${i}">${m ? `<b>${esc(m[1])}</b> ${esc(m[3])}` : esc(r)}</div>`; }).join("");
+  b.el.querySelectorAll(".sg").forEach(d => { d.onmousedown = e => e.preventDefault(); d.onclick = () => sugPick(+d.dataset.i); d.onmouseenter = () => sugMark(+d.dataset.i); });
+  b.el.style.display = "block"; b.el.scrollTop = 0; sugPlace();
+}
+function sugMark(i) { const b = SUG; b.k = i; b.el.querySelectorAll(".sg").forEach((d, j) => d.classList.toggle("on", j === i));
+  const d = b.el.children[i]; if (d) { const top = d.offsetTop, bot = top + d.offsetHeight; if (top < b.el.scrollTop) b.el.scrollTop = top; else if (bot > b.el.scrollTop + b.el.clientHeight) b.el.scrollTop = bot - b.el.clientHeight; } }
+function sugPick(i) { const b = SUG, f = b.field; if (!f) return; f.value = b.items[i]; grow(f); sugHide(); f.focus(); f.selectionStart = f.selectionEnd = f.value.length; }
+function wireReason(el) {
+  el.addEventListener("focus", () => sugShow(el));
+  el.addEventListener("input", () => sugShow(el));
+  el.addEventListener("blur", () => setTimeout(() => { if (SUG && SUG.field === el) sugHide(); }, 150));
+  el.addEventListener("keydown", e => {
+    const open = SUG && SUG.field === el && SUG.el.style.display !== "none";
+    if (e.key === "Enter") { e.preventDefault(); if (open && SUG.k >= 0) sugPick(SUG.k); else sugHide(); return; }
+    if (!open) { if (e.key === "ArrowDown") { sugShow(el); e.preventDefault(); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); sugMark(Math.min(SUG.items.length - 1, SUG.k + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sugMark(Math.max(0, SUG.k - 1)); }
+    else if (e.key === "Escape") sugHide();
+    else if (e.key === "Tab" && SUG.k >= 0) { e.preventDefault(); sugPick(SUG.k); }
+  });
+}
+
+const F_ = F;
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+</script>
+<script>
+(function () {
+  // ---------- TEACHER: results go to the Geometry workbook ----------
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAqILY05BEt2nrrYYmSDVZyh9djSks2R1VmKLr8l7_R6LUy_pMEgHomexz7Fh_Xqad/exec";
+  var TAB_NAME = "12/24 - Topic 6 Review";
+  var KEY = "geo_topic6_review.v1";
+  var LIVE = /github\.io$/.test(location.hostname);   // preview copies don't send results
+  var ASSIGNED = [];
+  for (var an = 1; an <= 24; an++) if (an !== 17 && an !== 24) ASSIGNED.push(an);   // homework = all but 17 and 24
+  var CIRCLES = true;       // true = red circles on the assigned problems
+
+  // ---------- figure helpers ----------
+  function P(a) { return a.map(function (p) { return p[0] + "," + p[1]; }).join(" "); }
+  function seg(a, b, cls) { return '<line class="' + cls + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; }
+  function mid(a, b, t) { t = t == null ? 0.5 : t; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  function ticks(a, b, n, t) {
+    var m = mid(a, b, t), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    var ux = dx / L, uy = dy / L, px = -uy * 7, py = ux * 7, s = "";
+    for (var k = 0; k < n; k++) { var o = (k - (n - 1) / 2) * 6; s += seg([m[0] + ux * o - px, m[1] + uy * o - py], [m[0] + ux * o + px, m[1] + uy * o + py], "tk"); }
+    return s;
+  }
+  function arrow(m, a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    return '<polygon class="ar" points="' + P([[m[0] + ux * 7, m[1] + uy * 7], [m[0] - ux * 5 - uy * 6, m[1] - uy * 5 + ux * 6], [m[0] - ux * 5 + uy * 6, m[1] - uy * 5 - ux * 6]]) + '"/>';
+  }
+  function arrows(a, b, n, t) {
+    var s = "", dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), m = mid(a, b, t);
+    for (var k = 0; k < n; k++) { var o = (k - (n - 1) / 2) * 12; s += arrow([m[0] + dx / L * o, m[1] + dy / L * o], a, b); }
+    return s;
+  }
+  function lab(p, t, dx, dy, cls) { return '<text x="' + (p[0] + dx) + '" y="' + (p[1] + dy) + '" text-anchor="middle"' + (cls ? ' class="' + cls + '"' : "") + ">" + t + "</text>"; }
+  function svg(inner, label, h, w) { return '<svg class="fig" viewBox="0 0 ' + (w || 380) + " " + (h || 260) + '" role="img" aria-label="' + label + '">' + inner + "</svg>"; }
+  function arc(c, p, q, r) {   // arc at vertex c, between rays c→p and c→q (the smaller angle)
+    var a1 = Math.atan2(p[1] - c[1], p[0] - c[0]), a2 = Math.atan2(q[1] - c[1], q[0] - c[0]), d = a2 - a1;
+    while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    var e = a1 + d;
+    return '<path class="arc" d="M' + (c[0] + r * Math.cos(a1)).toFixed(1) + "," + (c[1] + r * Math.sin(a1)).toFixed(1) + " A" + r + "," + r + " 0 0 " + (d > 0 ? 1 : 0) + " " + (c[0] + r * Math.cos(e)).toFixed(1) + "," + (c[1] + r * Math.sin(e)).toFixed(1) + '"/>';
+  }
+  function arcs(c, p, q, n, r) { var s = ""; for (var k = 0; k < n; k++) s += arc(c, p, q, (r || 18) + k * 5); return s; }
+  function rightMark(c, p, q, s) {   // little square at c between rays toward p and q
+    s = s || 12;
+    var u = [p[0] - c[0], p[1] - c[1]], v = [q[0] - c[0], q[1] - c[1]], lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
+    u = [u[0] / lu * s, u[1] / lu * s]; v = [v[0] / lv * s, v[1] / lv * s];
+    return '<polyline class="ra" points="' + P([[c[0] + u[0], c[1] + u[1]], [c[0] + u[0] + v[0], c[1] + u[1] + v[1]], [c[0] + v[0], c[1] + v[1]]]) + '"/>';
+  }
+  function poly(pts) { return '<polygon class="poly" points="' + P(pts) + '"/>'; }
+  function inter(a, b, c, d) {   // intersection of lines ab and cd
+    var x1 = a[0], y1 = a[1], x2 = b[0], y2 = b[1], x3 = c[0], y3 = c[1], x4 = d[0], y4 = d[1];
+    var den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4), t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+    return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+  }
+  var NS = '<p class="note">Not drawn to scale.</p>';
+  var OV = function (s) { return '<span class="ov">' + s + "</span>"; };
+
+  // ---------- figures ----------
+  var F = {};
+  function reg(n, cx, cy, r, rot) { var a = []; for (var k = 0; k < n; k++) { var t = rot + k * 2 * Math.PI / n; a.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return a; }
+  F[6] = svg(poly(reg(5, 190, 120, 95, -Math.PI / 2)), "Regular pentagon", 230);
+  F[7] = svg(poly(reg(12, 190, 120, 100, Math.PI / 12)), "Regular 12-sided polygon", 230);
+  (function () {
+    var L = [40, 110], TL = [110, 40], TR = [270, 40], R = [340, 110], BR = [270, 180], BL = [110, 180];
+    F[8] = svg(poly([L, TL, TR, R, BR, BL]) + rightMark(L, TL, BL, 14) + rightMark(R, TR, BR, 14) + arc(TL, L, TR, 18) + arc(TR, TL, R, 18) + arc(BR, R, BL, 18) + arc(BL, BR, L, 18),
+      "Hexagon: the far left and far right angles are right angles; the other four angles are marked congruent", 220);
+  })();
+  (function () {
+    var A = [40, 130], B = [200, 45], C = [280, 130], D = [200, 215], E = [200, 130];
+    F[9] = svg(poly([A, B, C, D]) + seg(A, C, "dash") + seg(B, D, "dash") + rightMark(E, B, C, 10) + ticks(A, B, 1) + ticks(A, D, 1) + ticks(B, C, 2) + ticks(D, C, 2) +
+      lab(A, "31°", 46, -4, "m") + lab(B, "1", -6, 30, "m") + lab(A, "A", -12, 6) + lab(B, "B", 0, -8) + lab(C, "C", 12, 6) + lab(D, "D", 0, 20), "Kite ABCD with AB congruent to AD and BC congruent to DC; angle BAC is 31 degrees; angle 1 is at B between BA and BD", 240);
+  })();
+  (function () {
+    var B = [70, 40], C = [250, 40], D = [340, 200], A = [70, 200], E = mid(A, B), Fp = mid(C, D);
+    F[10] = svg(poly([B, C, D, A]) + seg(E, Fp, "ln") + ticks(B, E, 1) + ticks(E, A, 1) + ticks(C, Fp, 2) + ticks(Fp, D, 2) + lab(mid(E, Fp), "10 cm", 0, 20, "m") + lab(mid(A, D), "13 cm", 0, 22, "m") +
+      lab(B, "B", -12, -4) + lab(C, "C", 10, -6) + lab(D, "D", 12, 6) + lab(A, "A", -12, 16) + lab(E, "E", -12, 6) + lab(Fp, "F", 14, 4), "Trapezoid ABCD with midsegment EF of 10 cm and base AD of 13 cm", 240);
+  })();
+  (function () {
+    var TL = [40, 30], TR = [340, 30], BR = [340, 210], BL = [220, 210], ML = mid(TL, BL), MR = mid(TR, BR);
+    F[11] = svg(poly([TL, TR, BR, BL]) + seg(ML, MR, "ln") + ticks(TL, ML, 1) + ticks(ML, BL, 1) + ticks(TR, MR, 2) + ticks(MR, BR, 2) + lab(mid(ML, MR), "27 in.", 10, -8, "m") + lab(mid(BL, BR), "12 in.", 0, 22, "m"),
+      "Trapezoid-shaped window; the long base is on top; the midsegment is 27 inches and the bottom base is 12 inches", 240);
+  })();
+  (function () {
+    var X = [80, 40], Y = [320, 40], Z = [300, 170], W = [60, 170];
+    F[12] = svg(poly([X, Y, Z, W]) + arrows(X, Y, 1) + arrows(W, Z, 1) + arrows(W, X, 2) + arrows(Z, Y, 2) + lab(Z, "95°", -26, -10, "m") + lab(X, "X", -10, -6) + lab(Y, "Y", 10, -6) + lab(Z, "Z", 12, 16) + lab(W, "W", -12, 16),
+      "Parallelogram WXYZ with angle Z equal to 95 degrees", 200);
+  })();
+  (function () {
+    var NW = [80, 40], NE = [320, 40], SE = [300, 190], SW = [60, 190];
+    F[14] = svg(poly([NW, NE, SE, SW]) + lab(mid(NW, NE), "north", 0, -10) + lab(mid(NE, SE), "east", 34, -6) + lab(mid(NE, SE), "130 ft", 40, 14, "m") + lab(mid(SW, SE), "240 ft", 0, 22, "m") + lab(mid(SW, SE), "south", 0, 42) + lab(mid(NW, SW), "west", -34, 4),
+      "Parallelogram-shaped parking lot; the east side is 130 feet and the south side is 240 feet", 250);
+  })();
+  (function () {
+    var TL = [120, 30], TR = [300, 30], BR = [260, 210], BL = [80, 210];
+    F[15] = svg(poly([TL, TR, BR, BL]) + lab(mid(TL, TR), "x + 3", 0, -8, "m") + lab(mid(TR, BR), "x + 28", 40, 4, "m") + lab(mid(BL, BR), "2x − 9", 0, 22, "m") + lab(mid(TL, BL), "3x + 4", -40, 4, "m"),
+      "Quadrilateral with sides x + 3 on top, x + 28 on the right, 2x − 9 on the bottom, and 3x + 4 on the left", 240);
+  })();
+  (function () {
+    var TL = [40, 30], TR = [320, 80], BR = [340, 250], BL = [60, 200];
+    F[16] = svg(poly([TL, TR, BR, BL]) + lab(TL, "78°", 26, 26, "m") + lab(TR, "(x + 54)°", -40, 30, "m") + lab(BL, "(2x + 6)°", 46, -10, "m"),
+      "Quadrilateral with angles 78 degrees at the top left, (x + 54) degrees at the top right, and (2x + 6) degrees at the bottom left", 270);
+  })();
+  (function () {
+    var s = "", xs = [40, 115, 190, 265, 340];
+    for (var k = 0; k < 4; k++) { var a = xs[k], b = xs[k + 1], up = k % 2 === 0;
+      var q = up ? [[a, 30], [b, 90], [b, 150], [a, 90]] : [[a, 90], [b, 30], [b, 90], [a, 150]];
+      s += '<polygon points="' + P(q) + '" fill="#c9cdd4"/>'; }
+    xs.forEach(function (x) { s += seg([x, 20], [x, 220], "ln"); });
+    F[17] = svg(s, "Five parallel vertical lines with four shaded quadrilaterals zigzagging between them; each shaded shape has two vertical sides", 240);
+  })();
+  (function () {
+    var A = [40, 130], B = [190, 50], C = [340, 130], D = [190, 210], E = [190, 130];
+    F[18] = svg(poly([A, B, C, D]) + seg(A, C, "ln") + seg(B, D, "ln") + lab(mid(E, C), "4", 0, -8, "m") + lab(mid(A, D), "5", -10, 18, "m") +
+      lab(A, "A", -12, 6) + lab(B, "B", 0, -8) + lab(C, "C", 12, 6) + lab(D, "D", 0, 20) + lab(E, "E", -10, -6), "Rhombus ABCD with diagonals meeting at E; EC is 4 and AD is 5", 240);
+  })();
+  (function () {
+    var Qp = [60, 40], R = [320, 40], S = [320, 190], Pp = [60, 190], T = mid(Qp, S);
+    F[19] = svg(poly([Qp, R, S, Pp]) + seg(Qp, S, "ln") + seg(Pp, R, "ln") + lab(mid(Pp, T), "6", -6, -8, "m") +
+      lab(Qp, "Q", -12, -4) + lab(R, "R", 12, -4) + lab(S, "S", 12, 16) + lab(Pp, "P", -12, 16) + lab(T, "T", 0, 22), "Rectangle PQRS with diagonals meeting at T; PT is 6", 230);
+  })();
+  (function () {
+    var A = [60, 30], B = [320, 30], C = [320, 200], D = [60, 200], M = mid(A, C);
+    F[21] = svg(poly([A, B, C, D]) + seg(A, C, "ln") + seg(B, D, "ln") + ticks(A, M, 1) + ticks(B, M, 1) + ticks(C, M, 1) + ticks(D, M, 1), "Parallelogram with diagonals; all four halves of the diagonals are marked congruent", 230);
+  })();
+  (function () {
+    var T = [190, 20], R = [280, 140], B = [190, 260], L = [100, 140], O = [190, 140];
+    F[22] = svg(poly([T, R, B, L]) + seg(T, B, "ln") + seg(L, R, "ln") + rightMark(O, T, R), "Parallelogram with perpendicular diagonals", 280);
+  })();
+  (function () {
+    var G = [110, 40], H = [330, 40], J = [280, 190], K = [60, 190];
+    F[23] = svg(poly([G, H, J, K]) + seg(G, J, "ln") + seg(H, K, "ln") + arrows(G, H, 1) + arrows(K, J, 1) + arrows(K, G, 2) + arrows(J, H, 2) + arc(G, H, J, 30) + lab(G, "48°", 40, 20, "m") + arc(K, J, H, 40) + lab(K, "x°", 56, -6, "m") +
+      lab(G, "G", -10, -6) + lab(H, "H", 12, -6) + lab(J, "J", 12, 16) + lab(K, "K", -12, 16), "Parallelogram GHJK with diagonals; angle HGJ is 48 degrees; angle x is at K between KJ and KH", 230);
+  })();
+  // small figures for the review examples
+  var EX = {};
+  (function () {
+    var B = [90, 30], C = [210, 30], D = [270, 150], A = [50, 150], E = mid(A, B), Fp = mid(C, D);
+    EX[2] = svg(poly([B, C, D, A]) + seg(E, Fp, "ln") + ticks(B, E, 1) + ticks(E, A, 1) + ticks(C, Fp, 2) + ticks(Fp, D, 2) + lab(mid(B, C), "24", 0, -8, "m") + lab(mid(A, D), "32", 0, 20, "m") +
+      lab(B, "B", -10, -2) + lab(C, "C", 10, -2) + lab(D, "D", 12, 6) + lab(A, "A", -10, 12) + lab(E, "E", -12, 4) + lab(Fp, "F", 12, 2), "Trapezoid ABCD with bases 24 and 32 and midsegment EF", 175, 320);
+    var b = [90, 30], c = [250, 30], d = [210, 140], a = [50, 140];
+    EX[3] = svg(poly([a, b, c, d]) + seg(a, c, "ln") + seg(b, d, "ln") + lab(a, "A", -10, 12) + lab(b, "B", -6, -6) + lab(c, "C", 10, -6) + lab(d, "D", 10, 14) + lab(mid(b, d), "E", 0, -8), "Parallelogram ABCD with diagonals meeting at E", 165, 320);
+    var p1 = [90, 40], p2 = [270, 40], p3 = [230, 130], p4 = [50, 130];
+    EX[4] = svg(poly([p1, p2, p3, p4]) + arc(p1, p2, p4, 16) + arc(p3, p4, p2, 16) + arcs(p2, p1, p3, 2, 14) + arcs(p4, p3, p1, 2, 14), "Quadrilateral with both pairs of opposite angles marked congruent", 160, 320);
+    var W = [40, 90], X = [170, 40], Y = [290, 90], Z = [160, 140], Pc = inter(W, Y, X, Z);
+    EX[5] = svg(poly([W, X, Y, Z]) + seg(W, Y, "ln") + seg(X, Z, "ln") + lab(W, "W", -10, 4) + lab(X, "X", 0, -6) + lab(Y, "Y", 10, 4) + lab(Z, "Z", 0, 18) + lab(Pc, "P", 8, -6), "Rhombus WXYZ with diagonals meeting at P", 165, 320);
+    var y = [100, 25], z = [230, 155], w = [100, 155], x = [230, 25], pm = mid(w, x);
+    EX[6] = svg(poly([y, x, z, w]) + seg(y, z, "ln") + seg(w, x, "ln") + rightMark(pm, x, z, 9) + ticks(y, pm, 1) + ticks(x, pm, 1) + ticks(z, pm, 1) + ticks(w, pm, 1) +
+      lab(x, "X", 10, -2) + lab(y, "Y", -10, -2) + lab(z, "Z", 10, 12) + lab(w, "W", -12, 12) + lab(pm, "P", 0, 20), "Parallelogram WXYZ with congruent, perpendicular diagonals meeting at P", 175, 320);
+    EX[1] = svg(poly(reg(6, 160, 85, 70, 0)), "Regular hexagon", 175, 320);
+  })();
+
+  // ---------- review boxes (one per lesson) ----------
+  var LESSONS = [
+    { before: 6, k: 1, title: "Lesson 6-1 · The Polygon Angle-Sum Theorems",
+      rev: ["The exterior angles of a convex polygon (one at each vertex) add up to 360°.", "The interior angles of a convex polygon with n sides add up to 180° · (n − 2)."],
+      ex: "What is the sum of the measures of the interior angles of the regular hexagon?", sol: "A hexagon has 6 sides: 180° · (6 − 2) = 720°." },
+    { before: 9, k: 2, title: "Lesson 6-2 · Kites and Trapezoids",
+      rev: ["A kite has two pairs of congruent sides next to each other, and no pair of congruent opposite sides.", "A trapezoid has exactly one pair of parallel sides. Its midsegment is the average of the two bases."],
+      ex: "In trapezoid ABCD, what is EF?", sol: "EF is the midsegment, so EF = ½(24 + 32) = 28." },
+    { before: 12, k: 3, title: "Lesson 6-3 · Properties of Parallelograms",
+      rev: ["In a parallelogram:", "• Opposite sides are congruent.", "• The diagonals bisect each other.", "• Consecutive angles are supplementary.", "• Opposite angles are congruent."],
+      ex: "In parallelogram ABCD, ED = 3 and BD = ¾(AC). What is AC?", sol: "The diagonals bisect each other, so BE = ED = 3 and BD = 6. Then 6 = ¾(AC), so AC = 8." },
+    { before: 15, k: 4, title: "Lesson 6-4 · Proving a Quadrilateral Is a Parallelogram",
+      rev: ["A quadrilateral is a parallelogram if any one of these is true:", "• Both pairs of opposite sides are congruent.", "• One pair of opposite sides is congruent and parallel.", "• One angle is supplementary to both of its consecutive angles.", "• Both pairs of opposite angles are congruent.", "• The diagonals bisect each other."],
+      ex: "Explain why the quadrilateral is a parallelogram.", sol: "Both pairs of opposite angles are congruent, so it is a parallelogram." },
+    { before: 18, k: 5, title: "Lesson 6-5 · Properties of Special Parallelograms",
+      rev: ["The diagonals of a rhombus are perpendicular bisectors of each other.", "The diagonals of a rectangle are congruent.", "The diagonals of a square are congruent and are perpendicular bisectors of each other."],
+      ex: "WXYZ is a rhombus. Show that PW ≅ PY.", sol: "A rhombus is a parallelogram, and the diagonals of a parallelogram bisect each other. So PW ≅ PY by the definition of bisect." },
+    { before: 21, k: 6, title: "Lesson 6-6 · Conditions of Special Parallelograms",
+      rev: ["Suppose a figure is a parallelogram.", "• If its diagonals are perpendicular, it is a rhombus.", "• If its diagonals are congruent, it is a rectangle.", "• If its diagonals are perpendicular and congruent, it is a square."],
+      ex: "Show that the parallelogram is a square.", sol: "XP = ZP = WP = YP, so XZ = WY and the diagonals are congruent. That makes the parallelogram a rectangle. The diagonals are also perpendicular, so the rectangle is a square." }
+  ];
+
+  var PRF = {};
+  var VOCAB = ["exterior", "interior", "kite", "midsegment of a trapezoid", "rectangle", "rhombus", "square"];
+  var YN = ["Yes", "No"];
+  var Q = [
+    { n: 1, tag: "Essential Question", t: "How are properties of parallelograms used to solve problems and to classify quadrilaterals?", parts: [{ k: "text", ph: "Explain in your own words." }],
+      model: "The properties tell you what must be true in a parallelogram: opposite sides and angles are congruent, consecutive angles are supplementary, and the diagonals bisect each other. You can use them to write equations and find missing sides and angles. Special properties of the diagonals tell you the type: perpendicular diagonals mean a rhombus, congruent diagonals mean a rectangle, and both mean a square." },
+    { n: 2, tag: "Vocabulary", t: "A parallelogram is a(n) ________ if its diagonals are perpendicular and congruent.", parts: [{ k: "pick", opts: VOCAB, a: "square" }],
+      how: ["Perpendicular diagonals make a rhombus. Congruent diagonals make a rectangle.", "A parallelogram that is both is a square."] },
+    { n: 3, tag: "Vocabulary", t: "A(n) ________ is a quadrilateral with two pairs of adjacent sides congruent and no pairs of opposite sides congruent.", parts: [{ k: "pick", opts: VOCAB, a: "kite" }],
+      how: ["This is the definition of a kite."] },
+    { n: 4, tag: "Vocabulary", t: "The sum of the measures of the ________ angles of a convex polygon is 180 · (n − 2), where n is the number of sides of the polygon.", parts: [{ k: "pick", opts: VOCAB, a: "interior" }],
+      how: ["180(n − 2) is the Polygon Interior Angle-Sum formula. The exterior angles always add up to 360°."] },
+    { n: 5, tag: "Vocabulary", t: "The length of the ________ is the average of its two bases.", parts: [{ k: "pick", opts: VOCAB, a: "midsegment of a trapezoid" }],
+      how: ["The midsegment of a trapezoid is ½(base₁ + base₂), which is the average of the bases."] },
+    { n: 6, t: "Find the sum of the measures of the interior angles and the exterior angles of the figure.", fig: F[6],
+      parts: [{ k: "num", label: "Sum of interior angles", a: 540, unit: "°", nowork: true }, { k: "num", label: "Sum of exterior angles", a: 360, unit: "°" }],
+      how: ["The figure has 5 sides.", "Interior: 180 · (5 − 2) = 180 · 3 = 540°.", "Exterior: always 360° for a convex polygon."] },
+    { n: 7, t: "Find the sum of the measures of the interior angles and the exterior angles of the figure.", fig: F[7],
+      parts: [{ k: "num", label: "Sum of interior angles", a: 1800, unit: "°", nowork: true }, { k: "num", label: "Sum of exterior angles", a: 360, unit: "°" }],
+      how: ["Count the sides: the figure has 12 sides.", "Interior: 180 · (12 − 2) = 180 · 10 = 1800°.", "Exterior: always 360° for a convex polygon."] },
+    { n: 8, tag: "Make Sense and Persevere", t: "Is there enough information to determine the measures of the interior angles of the polygon shown? If so, find the measures. If not, explain.", fig: F[8],
+      parts: [{ k: "pick", opts: YN, a: "Yes" }, { k: "num", label: "Each of the four marked (non-right) angles", a: 135, unit: "°" }],
+      how: ["The hexagon's interior angles add up to 180 · (6 − 2) = 720°.", "Two angles are right angles: 90 + 90 = 180. That leaves 720 − 180 = 540°.", "The other four angles are marked congruent, so each is 540 ÷ 4 = 135°.", "The angles are 90°, 90°, 135°, 135°, 135°, and 135°."] },
+    { n: 9, t: "Find m∠1.", fig: F[9], parts: [{ k: "num", pre: "m∠1 =", a: 59, unit: "°" }],
+      how: ["The diagonals of a kite are perpendicular, so they meet at a 90° angle.", "Look at the triangle with angles 31°, ∠1, and the right angle.", "m∠1 = 180 − 90 − 31 = 59°."] },
+    { n: 10, t: "Find BC.", fig: F[10], parts: [{ k: "num", pre: "BC =", a: 7, unit: "cm" }],
+      how: ["EF is the midsegment, so EF = ½(BC + AD).", "10 = ½(BC + 13), so 20 = BC + 13.", "BC = 7 cm."] },
+    { n: 11, tag: "Use Structure", t: "Shannon wants to hang curtains using a tension rod across the top of the trapezoid-shaped window shown below. Is a 36-inch tension rod long enough to go across the top of her window? Explain.", fig: F[11],
+      parts: [{ k: "pick", opts: YN, a: "No" }, { k: "num", label: "Length of the top of the window", a: 42, unit: "in.", nowork: true }, { k: "text", label: "Explain", ph: "Explain your answer." }],
+      how: ["The 27-inch segment is the midsegment, so 27 = ½(top + 12).", "54 = top + 12, so the top is 42 in.", "42 in. is longer than 36 in., so the rod is <b>not</b> long enough."] },
+    { n: 12, t: "Use the diagram to find m∠W.", fig: F[12], parts: [{ k: "num", pre: "m∠W =", a: 85, unit: "°" }],
+      how: ["∠W and ∠Z are consecutive angles of a parallelogram, so they are supplementary.", "m∠W = 180 − 95 = 85°."] },
+    { n: 13, t: "Use the diagram to find m∠X.", fig: F[12], parts: [{ k: "num", pre: "m∠X =", a: 95, unit: "°" }],
+      how: ["∠X and ∠Z are opposite angles of a parallelogram, so they are congruent.", "m∠X = 95°."] },
+    { n: 14, tag: "Construct Arguments", t: "The outline of a planned parking lot in the shape of a parallelogram is shown. Tadeo says the north side of the lot is 130 ft and the west side of the lot is 240 ft. What is Tadeo's mistake?", fig: F[14],
+      parts: [{ k: "text", ph: "Explain Tadeo's mistake." }],
+      model: "Opposite sides of a parallelogram are congruent. The north side is opposite the south side, so it is <b>240 ft</b>. The west side is opposite the east side, so it is <b>130 ft</b>. Tadeo switched them: he matched sides that are next to each other instead of opposite each other." },
+    { n: 15, t: "For what value of x is the quadrilateral a parallelogram?", fig: F[15], parts: [{ k: "num", pre: "x =", a: 12 }],
+      how: ["In a parallelogram, opposite sides are congruent.", "Left and right: 3x + 4 = x + 28, so 2x = 24 and x = 12.", "Check top and bottom: x + 3 = 15 and 2x − 9 = 15. They match, so x = 12."] },
+    { n: 16, t: "For what value of x is the quadrilateral a parallelogram?", fig: F[16], parts: [{ k: "num", pre: "x =", a: 48 }],
+      how: ["In a parallelogram, opposite angles are congruent: 2x + 6 = x + 54, so x = 48.", "Then both angles are 102°.", "Check: 78 + 102 = 180, so consecutive angles are supplementary. x = 48 works."] },
+    { n: 17, tag: "Communicate Precisely", t: "What measurements can be used to show that each shaded quadrilateral is a parallelogram? Explain.", fig: F[17],
+      parts: [{ k: "text", ph: "Which measurements, and why do they work?" }],
+      model: "The vertical lines are parallel, so each shaded shape already has one pair of parallel opposite sides. Measure those two vertical sides. If they are the same length, the shape has one pair of opposite sides that is congruent and parallel, so it is a parallelogram (Theorem 6-15). You could also measure both pairs of opposite sides and show each pair is congruent." },
+    { n: 18, t: "Given that ABCD is a rhombus, what is BD?", fig: F[18], parts: [{ k: "num", pre: "BD =", a: 6 }],
+      how: ["The diagonals of a rhombus bisect each other, so AE = EC = 4.", "The diagonals are perpendicular, so △AED is a right triangle with hypotenuse AD = 5.", "ED² + 4² = 5², so ED² = 9 and ED = 3.", "BD = 2 · 3 = 6."] },
+    { n: 19, t: "Given that PQRS is a rectangle, what is QS?", fig: F[19], parts: [{ k: "num", pre: "QS =", a: 12 }],
+      how: ["The diagonals of a parallelogram bisect each other, so PR = 2 · PT = 12.", "The diagonals of a rectangle are congruent, so QS = PR = 12."] },
+    { n: 20, tag: "Construct Arguments", t: "Is any quadrilateral with four congruent sides a square? Explain.", parts: [{ k: "pick", opts: YN, a: "No" }, { k: "text", label: "Explain", ph: "Explain your answer." }],
+      how: ["A quadrilateral with four congruent sides is a rhombus.", "A rhombus doesn't need right angles. For example, a rhombus with angles of 60° and 120° is not a square.", "It is a square only if it also has a right angle (or congruent diagonals)."] },
+    { n: 21, t: "Is the parallelogram a rhombus, a rectangle, or a square?", fig: F[21], parts: [{ k: "pick", opts: ["rhombus", "rectangle", "square"], a: "rectangle" }],
+      how: ["All four halves of the diagonals are congruent, so the diagonals are congruent.", "A parallelogram with congruent diagonals is a rectangle.", "Nothing shows the diagonals are perpendicular, so you can't say square."] },
+    { n: 22, t: "Is the parallelogram a rhombus, a rectangle, or a square?", fig: F[22], parts: [{ k: "pick", opts: ["rhombus", "rectangle", "square"], a: "rhombus" }],
+      how: ["The diagonals are perpendicular (right angle mark).", "A parallelogram with perpendicular diagonals is a rhombus.", "Nothing shows the diagonals are congruent, so you can't say square."] },
+    { n: 23, tag: "Make Sense and Persevere", t: "For what value of x is GHJK a rhombus? Explain.", fig: F[23], parts: [{ k: "num", pre: "x =", a: 42, nowork: true }, { k: "text", label: "Explain", ph: "Explain how you found x." }],
+      how: [OV("GH") + " ∥ " + OV("KJ") + ", so ∠GJK ≅ ∠HGJ (alternate interior angles). m∠GJK = 48.", "For GHJK to be a rhombus, the diagonals must be perpendicular, so they meet at 90°.", "In the triangle with vertices K, J, and the point where the diagonals cross: x + 48 + 90 = 180.", "x = 42."] },
+    { n: 24, tag: "Construct Arguments", t: "Can Trinidad construct a kite with diagonals that bisect each other? Explain.", parts: [{ k: "pick", opts: YN, a: "No" }, { k: "text", label: "Explain", ph: "Explain your answer." }],
+      how: ["If the diagonals of a quadrilateral bisect each other, it is a parallelogram (Theorem 6-14).", "A parallelogram has both pairs of opposite sides congruent.", "A kite has no pairs of opposite sides congruent, so a kite can't have diagonals that bisect each other."] }
+  ];
+  Q.forEach(function (q) { q.as = ASSIGNED.indexOf(q.n) >= 0; });
+
+  var MAP = [], MAPOPTS = [];
+
+  // ---------- state ----------
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  var st = load(); st.v = st.v || {}; st.pf = st.pf || {};
+  var DEV = (function () { try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(16).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; } })();
+  var TKEY = KEY + ".sec", activeSec = 0, lastAct = Date.now();
+  try { activeSec = +localStorage.getItem(TKEY) || 0; } catch (e) {}
+  ["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+  setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
+
+  // ---------- build ----------
+  var box = document.getElementById("qs"), nm = document.getElementById("nm"), go = document.getElementById("go"), msg = document.getElementById("msg"), res = document.getElementById("result");
+  function idOf(i, j, x) { return "p" + i + "_" + j + (x != null ? "_" + x : ""); }
+  function val(id) { return st.v[id] == null ? "" : st.v[id]; }
+  function prow(i, j, r, v) {
+    return '<tr class="prow"><td class="pn">' + (r + 1) + '</td><td><textarea class="ps" rows="1" data-i="' + i + '" data-j="' + j + '" data-r="' + r + '" data-c="0" placeholder="Statement">' + esc(v[0] || "") + '</textarea></td>' +
+      '<td><textarea class="pr" rows="1" data-i="' + i + '" data-j="' + j + '" data-r="' + r + '" data-c="1" placeholder="Reason (type to search)">' + esc(v[1] || "") + "</textarea></td></tr>";
+  }
+  function partHtml(q, i, p, j) {
+    var id = idOf(i, j), h = '<div class="part">' + (p.label ? '<span class="pl">' + p.label + "</span>" : "");
+    if (p.k === "pick") {
+      h += '<div class="opts" role="radiogroup">' + p.opts.map(function (o) {
+        return '<label><input type="radio" name="' + id + '" value="' + esc(o) + '"' + (val(id) === o ? " checked" : "") + "> " + esc(o) + "</label>"; }).join("") + "</div>";
+    } else if (p.k === "num") {
+      h += '<div class="inrow">' + (p.pre ? '<span class="pre">' + p.pre + "</span>" : "") + '<input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" value="' + esc(val(id)) + '" aria-label="Answer to ' + q.n + '">' +
+        '<span class="unit">' + (p.unit || "") + "</span></div>" + (p.nowork ? "" :
+        '<div class="work"><label for="' + id + 'w">Show your work</label><textarea id="' + id + 'w" placeholder="Write each step here.">' + esc(val(id + "w")) + "</textarea></div>");
+    } else if (p.k === "line") {
+      h += '<div class="inrow"><span class="pre">y =</span><input type="text" autocomplete="off" id="' + id + '_m" value="' + esc(val(id + "_m")) + '" style="max-width:110px" aria-label="Slope">' +
+        '<span class="pre">x +</span><input type="text" autocomplete="off" id="' + id + '_b" value="' + esc(val(id + "_b")) + '" style="max-width:110px" aria-label="y-intercept"></div>' +
+        '<p class="note" style="text-align:left">Type the slope as a fraction, like −3/2. If the y-intercept is negative, type a negative number.</p>';
+    } else if (p.k === "text") {
+      h += '<textarea id="' + id + '" placeholder="' + esc(p.ph || "") + '">' + esc(val(id)) + "</textarea>";
+    } else if (p.k === "yn") {
+      h += '<table class="yn"><thead><tr><th>Quadrilateral</th><th>Yes</th><th>No</th></tr></thead><tbody>' + p.rows.map(function (r, x) {
+        var nmx = idOf(i, j, x);
+        return "<tr><td>" + r[0] + "</td>" + ["Yes", "No"].map(function (yn) { return '<td><input type="radio" name="' + nmx + '" value="' + yn + '"' + (val(nmx) === yn ? " checked" : "") + ' aria-label="' + r[0] + " " + yn + '"></td>'; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+    } else if (p.k === "map") {
+      var L = function (a, b) { return '<line x1="' + a[0] * 6 + '" y1="' + (a[1] + 5) * 3.2 + '" x2="' + b[0] * 6 + '" y2="' + (b[1] - 5) * 3.2 + '" stroke="currentColor" stroke-width="2"/>'; };
+      var top = [44, 11];
+      h += '<div class="map"><svg viewBox="0 0 600 320" aria-hidden="true">' + L(top, [13, 37]) + L(top, [44, 37]) + L(top, [84, 37]) + L([44, 37], [30, 63]) + L([44, 37], [58, 63]) + L([84, 37], [84, 63]) + L([30, 63], [44, 89]) + L([58, 63], [44, 89]) + "</svg>" +
+        '<div class="bx" style="left:44%;top:11%"><span class="given">Quadrilateral</span></div>' +
+        MAP.map(function (m, x) { var sid = idOf(i, j, x);
+          return '<div class="bx" style="left:' + m[1] + "%;top:" + m[2] + '%"><select id="' + sid + '" aria-label="Concept map box ' + (x + 1) + '"><option value="">— pick —</option>' +
+            MAPOPTS.map(function (o) { return "<option" + (val(sid) === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select></div>"; }).join("") + "</div>";
+    } else if (p.k === "proof") {
+      var pr = p.pr, rows = st.pf[i] || [["", ""], ["", ""], ["", ""], ["", ""], ["", ""], ["", ""]];
+      st.pf[i] = rows;
+      h += '<div class="gp"><div><b>Given:</b> ' + pr.given.join("; ") + "</div><div><b>Prove:</b> " + pr.prove + "</div></div>" +
+        '<table class="ptable"><thead><tr><th></th><th>Statements</th><th>Reasons</th></tr></thead><tbody id="pb' + i + '">' + rows.map(function (rw, r) { return prow(i, j, r, rw); }).join("") + "</tbody></table>" +
+        '<div class="syms">' + SYMS.map(function (x) { return '<button type="button" class="sym" data-s="' + x + '">' + x + "</button>"; }).join("") + "</div>" +
+        '<button type="button" class="btn ghost addrow" data-i="' + i + '" data-j="' + j + '">+ Add a row</button>';
+    }
+    return h + "</div>";
+  }
+  Q.forEach(function (q, i) {
+    LESSONS.forEach(function (ls) { if (ls.before !== q.n) return;
+      var rv = document.createElement("section"); rv.className = "card review";
+      rv.innerHTML = '<h2>' + ls.title + '</h2><div class="rvgrid"><div><h3>Quick Review</h3>' + ls.rev.map(function (x) { return "<p>" + x + "</p>"; }).join("") + '</div><div><h3>Example</h3><p>' + ls.ex + "</p>" + (EX[ls.k] || "") + '<p class="sol">' + ls.sol + "</p></div></div>";
+      box.appendChild(rv); });
+    if (q.n === 2) { var vb = document.createElement("section"); vb.className = "card review"; vb.innerHTML = "<h2>Vocabulary Review</h2><p>Choose the correct term to complete each sentence (Exercises 2–5).</p><p class=\"bank\">" + VOCAB.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</p>"; box.appendChild(vb); }
+    var c = document.createElement("section"); c.className = "card"; c.id = "q" + i;
+    var h = '<div class="qhead"><span class="qnum"><span class="circ' + (q.as && CIRCLES ? " on" : "") + '">' + q.n + "</span>" + (q.tag ? " " + q.tag : "") + "</span>" + (q.as && CIRCLES ? '<span class="asg">Assigned</span>' : "") + "</div>";
+    h += '<p class="prompt">' + q.t + "</p>" + (q.fig ? q.fig + (q.n > 7 ? NS : "") : "");
+    h += q.parts.map(function (p, j) { return partHtml(q, i, p, j); }).join("");
+    h += '<div class="fbx"></div>';
+    c.innerHTML = h; box.appendChild(c);
+  });
+  box.querySelectorAll("textarea.ps, textarea.pr").forEach(wire);
+
+  // ---------- inputs ----------
+  nm.value = st.name || "";
+  nm.addEventListener("input", function () { st.name = nm.value; save(); });
+  function onField(e) {
+    var el = e.target;
+    if (el.dataset && el.dataset.r != null && el.dataset.c != null) { st.pf[el.dataset.i][+el.dataset.r][+el.dataset.c] = el.value; }
+    else if (el.type === "radio") st.v[el.name] = el.value;
+    else if (el.id) st.v[el.id] = el.value;
+    save();
+  }
+  box.addEventListener("input", onField); box.addEventListener("change", onField);
+  box.addEventListener("click", function (e) {
+    var s = e.target.closest("button.sym");
+    if (s) { var el = lastField || s.closest(".part").querySelector("textarea.ps"); var p0 = el.selectionStart != null ? el.selectionStart : el.value.length;
+      el.value = el.value.slice(0, p0) + s.dataset.s + el.value.slice(el.selectionEnd != null ? el.selectionEnd : p0); el.focus(); el.selectionStart = el.selectionEnd = p0 + s.dataset.s.length; grow(el);
+      el.dispatchEvent(new Event("input", { bubbles: true })); return; }
+    var a = e.target.closest(".addrow");
+    if (a) { var i = +a.dataset.i, j = +a.dataset.j; st.pf[i].push(["", ""]); var tb = document.getElementById("pb" + i);
+      tb.insertAdjacentHTML("beforeend", prow(i, j, st.pf[i].length - 1, ["", ""])); tb.lastElementChild.querySelectorAll("textarea").forEach(wire); save(); }
+  });
+  box.addEventListener("focusin", function (e) { if (e.target.matches("textarea.ps, textarea.pr")) lastField = e.target; });
+
+  // ---------- grading ----------
+  function num(v) { var s = String(v).replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^[a-z]=/i, ""); var m = s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/); if (m) return +m[1] / +m[2]; s = s.replace(/[^0-9.\-]/g, ""); return s === "" ? NaN : parseFloat(s); }
+  function close(a, b) { return !isNaN(a) && Math.abs(a - b) < 0.011; }
+  function proofRowsOf(i) { return (st.pf[i] || []).filter(function (r) { return (r[0] || "").trim() || (r[1] || "").trim(); }).map(function (r) { return { s: r[0].trim(), r: r[1].trim() }; }); }
+  function gradePart(q, i, p, j) {   // returns {ok:true|false|null, pts, max, ans, work, blank}
+    var id = idOf(i, j);
+    if (p.k === "pick") { var v = val(id); return { ok: v === p.a, pts: v === p.a ? 1 : 0, max: 1, ans: v, blank: !v }; }
+    if (p.k === "num") { var v2 = val(id).trim(), ok = close(num(v2), p.a); return { ok: ok, pts: ok ? 1 : 0, max: 1, ans: v2 ? (p.pre ? p.pre + " " : "") + v2 + (p.unit ? (p.unit === "°" ? "" : " ") + p.unit : "") : "", work: val(id + "w").trim(), blank: !v2 }; }
+    if (p.k === "line") { var m = val(id + "_m").trim(), b = val(id + "_b").trim(), ok2 = close(num(m), p.a[0]) && close(num(b), p.a[1]);
+      return { ok: ok2, pts: ok2 ? 1 : 0, max: 1, ans: (m || b) ? "y = " + (m || "?") + "x + " + (b || "?") : "", blank: !m && !b }; }
+    if (p.k === "text") { var t = val(id).trim(); return { ok: null, pts: 0, max: 0, ans: "", work: (p.label ? p.label.split(":")[0] + ": " : "") + t, blank: !t, text: true }; }
+    if (p.k === "yn") { var wrong = [], any = false; p.rows.forEach(function (r, x) { var v3 = val(idOf(i, j, x)); if (v3) any = true; if (v3 !== r[1]) wrong.push(r[0]); });
+      return { ok: !wrong.length, pts: wrong.length ? 0 : 1, max: 1, wrong: wrong, ans: p.rows.map(function (r, x) { return r[0] + " " + (val(idOf(i, j, x)) || "?"); }).join(", "), blank: !any }; }
+    if (p.k === "map") { var bad = [], any2 = false, used = {};
+      MAP.forEach(function (mm, x) { var v4 = val(idOf(i, j, x)); if (v4) any2 = true; var okb = mm[0].split("|").indexOf(v4) >= 0 && !(used[v4] && mm[0].indexOf("|") >= 0); if (okb) used[v4] = 1; if (!okb) bad.push(x); });
+      return { ok: !bad.length, pts: bad.length ? 0 : 1, max: 1, bad: bad, ans: MAP.map(function (mm, x) { return val(idOf(i, j, x)) || "?"; }).join(", "), blank: !any2 }; }
+    if (p.k === "proof") { var rows = proofRowsOf(i); if (rows.length < 2) return { ok: false, pts: 0, max: 4, ans: "", blank: !rows.length, rows: rows, g: { score: 0, comments: ["Write the proof: at least a few steps, each with a reason."] }, proof: true };
+      var g = gradeProof(p.pr, rows); return { ok: g.score >= 4, pts: g.score, max: 4, rows: rows, g: g, proof: true, ans: "Auto-check " + g.score + "/4", work: proofText(rows), blank: false }; }
+  }
+  function gradeQ(q, i) { return q.parts.map(function (p, j) { return gradePart(q, i, p, j); }); }
+
+  // ---------- feedback ----------
+  function modelTable(m) { return '<table class="ptable"><thead><tr><th></th><th>Statements</th><th>Reasons</th></tr></thead><tbody>' + m.map(function (r, k) { return '<tr><td class="pn">' + (k + 1) + "</td><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") + "</tbody></table>"; }
+  function correctText(p) {
+    if (p.k === "pick") return p.a;
+    if (p.k === "num") return (p.pre ? p.pre + " " : "") + p.a + (p.unit ? (p.unit === "°" ? "" : " ") + p.unit : "");
+    if (p.k === "line") return "y = −5/4x + 12";
+    if (p.k === "yn") return p.rows.map(function (r) { return r[0] + ": " + r[1]; }).join(" · ");
+    if (p.k === "map") return "Under Quadrilateral: Kite, Parallelogram, Trapezoid. Under Parallelogram: Rectangle and Rhombus. Under both of those: Square. Under Trapezoid: Isosceles trapezoid.";
+    return "";
+  }
+  function showFeedback() {
+    Q.forEach(function (q, i) {
+      var c = document.getElementById("q" + i), gs = gradeQ(q, i), auto = gs.filter(function (g) { return g.ok !== null; }), fb = "";
+      var allOk = auto.length && auto.every(function (g) { return g.ok; }), isProof = gs[0].proof;
+      if (isProof) {
+        var g = gs[0];
+        c.className = "card " + (g.pts >= 4 ? "right" : "wrong");
+        fb += '<div class="v ' + (g.pts >= 4 ? "good" : "bad") + '">Proof auto-check: ' + g.pts + " / 4</div>" +
+          '<div class="how">' + g.g.comments.map(function (x) { return "• " + esc(x); }).join("<br>") + '</div><p class="note" style="text-align:left">This is a first check. Your teacher gives the final grade.</p>' +
+          '<div class="ca"><b>Model proof</b> (other correct proofs are possible):</div>' + modelTable(q.parts[0].pr.model);
+      } else {
+        if (auto.length) {
+          c.className = "card " + (allOk ? "right" : "wrong");
+          fb += '<div class="v ' + (allOk ? "good" : "bad") + '">' + (allOk ? "✓ Right!" : (auto.every(function (g) { return g.blank; }) ? "✗ Not answered" : "✗ Not quite")) + "</div>";
+          q.parts.forEach(function (p, j) { var g = gs[j]; if (g.ok === null) return;
+            if (p.k === "map" && !g.ok) MAP.forEach(function (mm, x) { var s = document.getElementById(idOf(i, j, x)); s.classList.add(g.bad.indexOf(x) >= 0 ? "bad" : "good"); });
+            if (p.k === "map" && g.ok) MAP.forEach(function (mm, x) { document.getElementById(idOf(i, j, x)).classList.add("good"); });
+            fb += '<div class="ca">' + (p.label ? "<b>" + p.label.split(":")[0] + ":</b> " : "") + "Your answer: <b>" + esc(g.ans || "(blank)") + "</b>" + (g.ok ? " ✓" : " · Correct answer: <b>" + correctText(p) + "</b>") +
+              (p.k === "yn" && !g.ok && !g.blank ? " (check: " + g.wrong.join(", ") + ")" : "") + "</div>"; });
+        } else { c.className = "card tgc"; fb += '<div class="v tg">✎ Your teacher will grade this answer.</div>'; }
+        if (q.parts.some(function (p) { return p.k === "text" && !p.tg; }) && auto.length) fb += '<p class="note" style="text-align:left">✎ Your teacher will grade your explanation.</p>';
+        if (q.how) fb += '<div class="how"><b>How to do it:</b><ol>' + q.how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol></div>";
+        if (q.model) fb += '<div class="how"><b>' + (auto.length ? "Model answer:" : "A good answer:") + "</b><div>" + q.model + "</div></div>";
+      }
+      c.querySelector(".fbx").innerHTML = '<div class="fb">' + fb + "</div>";
+    });
+  }
+
+  // ---------- submit ----------
+  function lockAll() { if (typeof sugHide === "function") sugHide(); document.querySelectorAll("input, button, textarea, select").forEach(function (e) { e.disabled = true; }); }
+  function score() {
+    var pts = 0, max = 0, allPts = 0, allMax = 0;
+    Q.forEach(function (q, i) { gradeQ(q, i).forEach(function (g) { allPts += g.pts; allMax += g.max; if (q.as) { pts += g.pts; max += g.max; } }); });
+    return { pts: pts, max: max, allPts: allPts, allMax: allMax };
+  }
+  function showDone() {
+    var r = score(); showFeedback();
+    res.innerHTML = (CIRCLES ? "Homework (circled problems): " : "Score: ") + r.pts + " out of " + r.max + " points." + (r.allPts > r.pts ? "<br>All problems: " + r.allPts + " out of " + r.allMax + " points." : "") +
+      '<br><span style="font-weight:500;font-size:1rem">Scroll up to see each problem: what you got right and wrong, the correct answer, and how to do it. Your teacher grades written answers and proofs.</span>';
+    return r;
+  }
+  function send(r) {
+    var answers = [], correct = [], work = [];
+    Q.forEach(function (q, i) {
+      var gs = gradeQ(q, i), auto = gs.filter(function (g) { return g.ok !== null; }), wk = gs.map(function (g) { return g.work || ""; }).filter(function (x) { return x && !/^[^:]*: ?$/.test(x); }).join("\n");
+      var allBlank = gs.every(function (g) { return g.blank; });
+      if (allBlank) { answers.push("(blank)"); correct.push(false); }
+      else if (gs[0].proof) { answers.push("Proof — auto-check " + gs[0].pts + "/4, needs grading"); correct.push(null); }
+      else if (!auto.length) { answers.push("Written — needs grading"); correct.push(null); }
+      else { answers.push(auto.map(function (g) { return g.ans || "(blank)"; }).join(" · ") + (gs.some(function (g) { return g.text && !g.blank; }) ? " · + explanation" : "")); correct.push(auto.every(function (g) { return g.ok; })); }
+      work.push(wk);
+    });
+    try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work, device: DEV, minutes: Math.round(activeSec / 60), score: r.pts, total: r.max };
+    if (!LIVE) { msg.textContent = "Preview copy: results were not sent."; return; }
+    fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+  }
+
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this homework."; }
+  else {
+    var armed = false;
+    go.addEventListener("click", function () {
+      if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
+      var open = [];
+      Q.forEach(function (q, i) { if (q.as && gradeQ(q, i).some(function (g) { return g.blank; })) open.push(q.n); });
+      if (open.length && !armed) { armed = true; msg.textContent = "Homework not finished yet: " + open.join(", ") + ". Keep working, or click Submit again to turn it in now."; return; }
+      st.done = { name: nm.value.trim() }; save();
+      lockAll(); send(showDone());
+      res.scrollIntoView({ block: "center" });
+    });
+  }
+  window.__Q = Q; window.__grade = gradeQ;
+})();
+</script>
+</body>
+</html>
