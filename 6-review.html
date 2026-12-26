@@ -395,6 +395,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
   // ---------- TEACHER: results go to the Geometry workbook ----------
   var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAqILY05BEt2nrrYYmSDVZyh9djSks2R1VmKLr8l7_R6LUy_pMEgHomexz7Fh_Xqad/exec";
   var TAB_NAME = "12/24 - Topic 6 Review";
+  var EMAIL_URL = "https://script.google.com/macros/s/AKfycbxGZrKq9iwjxFt5f_Ts2vhju4461rer0DJv8l5EZ54XlhbSbD6IMf9SvsweC_Wq5kZMQw/exec";   // separate "Homework Email" Apps Script; leave the placeholder to turn email off
   var KEY = "geo_topic6_review.v1";
   var LIVE = /github\.io$/.test(location.hostname);   // preview copies don't send results
   var ASSIGNED = [];
@@ -787,6 +788,24 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
       '<br><span style="font-weight:500;font-size:1rem">Scroll up to see each problem: what you got right and wrong, the correct answer, and how to do it. Your teacher grades written answers and proofs.</span>';
     return r;
   }
+  function emailHtml(r) {   // the finished page as an email: every answer, right/wrong, the correct answer, and written work
+    var td = 'style="border:1px solid #ccc;padding:6px;vertical-align:top"';
+    var rows = Q.map(function (q, i) {
+      var gs = gradeQ(q, i), auto = gs.filter(function (g) { return g.ok !== null; });
+      var status = gs.every(function (g) { return g.blank; }) ? "— blank" : gs[0].proof ? "✎ proof " + gs[0].pts + "/4" : !auto.length ? "✎ grade" : auto.every(function (g) { return g.ok; }) ? "✓" : "✗";
+      var color = /^✓/.test(status) ? "#1a7f37" : /^✗/.test(status) ? "#c62828" : "#8a6d00";
+      var yours = [], right = [];
+      q.parts.forEach(function (p, j) { var g = gs[j], lb = p.label ? esc(p.label.split(":")[0]) + ": " : "";
+        if (p.k === "text") { if (!g.blank) yours.push(lb + esc(val(idOf(i, j)).trim()).replace(/\n/g, "<br>")); return; }
+        if (p.k === "proof") { yours.push(g.rows && g.rows.length ? g.rows.map(function (rw, k) { return (k + 1) + ". " + esc(rw.s) + " — " + esc(rw.r); }).join("<br>") : "(blank)"); return; }
+        yours.push(lb + esc(g.ans || "(blank)") + (g.work ? "<br><i>Work:</i> " + esc(g.work).replace(/\n/g, "<br>") : ""));
+        var ct = correctText(p); if (ct) right.push(lb + ct); });
+      if (!right.length && q.model) right.push(q.model);
+      return "<tr><td " + td + "><b>" + q.n + "</b>" + (q.as ? "" : "<br><small>extra</small>") + "</td><td style=\"border:1px solid #ccc;padding:6px;vertical-align:top;color:' + color + '\"><b>' + status + "</b></td><td " + td + ">" + yours.join("<br>") + "</td><td " + td + ">" + right.join("<br>") + "</td></tr>";
+    }).join("");
+    return '<div style="font-family:Arial,sans-serif;font-size:14px"><h2 style="margin:0">' + esc(TAB_NAME) + "</h2><p><b>" + esc(st.done.name) + "</b> · Score on homework problems: <b>" + r.pts + " / " + r.max + "</b> · " + Math.round(activeSec / 60) + " min active</p>" +
+      '<table style="border-collapse:collapse;width:100%"><tr><th ' + td + ">#</th><th " + td + ">Result</th><th " + td + ">Student's answer</th><th " + td + ">Correct answer</th></tr>" + rows + "</table></div>";
+  }
   function send(r) {
     var answers = [], correct = [], work = [];
     Q.forEach(function (q, i) {
@@ -801,6 +820,10 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work, device: DEV, minutes: Math.round(activeSec / 60), score: r.pts, total: r.max };
     if (!LIVE) { msg.textContent = "Preview copy: results were not sent."; return; }
+    if (/^https:\/\/script\.google\.com\//.test(EMAIL_URL)) {
+      fetch(EMAIL_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ subject: TAB_NAME + " — " + st.done.name + " (" + r.pts + "/" + r.max + ")", html: emailHtml(r) }) }).catch(function () {});
+    }
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
