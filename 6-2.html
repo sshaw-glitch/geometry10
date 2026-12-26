@@ -78,6 +78,7 @@ textarea:focus{border-color:var(--accent);outline:none}
   <div><button class="btn" id="go">Submit my homework</button> <span class="msg" id="msg"></span></div>
   <div id="result" role="status"></div>
 </div>
+<script src="hw-tools.js"></script>
 <script>
 (function () {
   // ---------- TEACHER: results go to the Geometry workbook ----------
@@ -239,6 +240,7 @@ textarea:focus{border-color:var(--accent);outline:none}
     paint(i);
   });
   nm.addEventListener("input", function () { st.name = nm.value; save(); });
+  HW.saveBox({ key: KEY, tab: TAB_NAME, name: nm, after: nm.closest(".card"), done: function () { return !!st.done; } });
   box.addEventListener("input", function (e) {
     var el = e.target;
     if (el.dataset.p != null) { st.proof[el.dataset.p][+el.dataset.r][el.dataset.c === "s" ? 0 : 1] = el.value; }
@@ -292,6 +294,7 @@ textarea:focus{border-color:var(--accent);outline:none}
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work,
       device: DEV, minutes: Math.round(activeSec / 60), score: r.fin, total: NUMS };
+    HW.email(TAB_NAME + " — " + st.done.name + " (" + r.fin + "/" + NUMS + ")", HW.emailBody(body, Q.map(function (q) { return q.n; })));
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }

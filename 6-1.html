@@ -85,6 +85,7 @@ h1,h2{margin:0}
     <div class="key"><span>Green: every box right</span><span>Yellow: at least one wrong</span><span>Blue: in progress</span></div>
   </section>
 </div>
+<script src="hw-tools.js"></script>
 <script>
 (function () {
   // ---------- teacher setup: paste your Google Form link and field IDs here ----------
@@ -239,12 +240,14 @@ h1,h2{margin:0}
     body.set(F_NAME, name); body.set(F_SCORE, t.right + " right of " + t.steps + " steps (" + t.done + " of " + N + " exercises finished)"); body.set(F_ANS, answersString());
     body.set(F_SCORE, body.get(F_SCORE) + extra());
     sendBtn.disabled = true; setSync("Sending\u2026");
+    HW.email("6-1 17–24 — " + name + " (" + t.right + " of " + t.steps + " steps right)", '<div style="font-family:Arial,sans-serif;font-size:14px"><h2 style="margin:0">6-1 Exercises 17–24</h2><p><b>' + HW.esc(name) + "</b> · " + HW.esc(body.get(F_SCORE)) + "</p><p>Each exercise: step results in order. R = right on the first try, W = needed retries, - = not reached.</p><p>" + HW.esc(answersString()).replace(/ /g, "<br>") + "</p></div>");
     fetch(FORM_URL, { method: "POST", mode: "no-cors", body: body }).then(function () {
       sendBtn.disabled = false; setSync("Sent to your teacher at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
     }, function () { sendBtn.disabled = false; setSync("Could not send. Check your internet and try again."); });
   }
   sendBtn.addEventListener("click", send);
   nameEl.addEventListener("input", function () { state.name = nameEl.value; save(); });
+  HW.saveBox({ key: KEY, tab: "6-1 17–24", name: nameEl, after: nameEl.closest(".card") });
   var _save = save;
   save = function () {
     _save(); var t = totals();

@@ -137,6 +137,7 @@ button.sym{padding:6px 12px;font-size:18px;background:var(--accent-soft);color:v
   <div><button class="btn" id="go">Submit my homework</button> <span class="msg" id="msg"></span></div>
   <div id="result" role="status"></div>
 </div>
+<script src="hw-tools.js"></script>
 <script>
 /* ================= proof tools (same as Mastery Practice) ================= */
 function pnorm(s) {
@@ -395,7 +396,6 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
   // ---------- TEACHER: results go to the Geometry workbook ----------
   var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzAqILY05BEt2nrrYYmSDVZyh9djSks2R1VmKLr8l7_R6LUy_pMEgHomexz7Fh_Xqad/exec";
   var TAB_NAME = "12/24 - Topic 6 Review";
-  var EMAIL_URL = "https://script.google.com/macros/s/AKfycbxGZrKq9iwjxFt5f_Ts2vhju4461rer0DJv8l5EZ54XlhbSbD6IMf9SvsweC_Wq5kZMQw/exec";   // separate "Homework Email" Apps Script; leave the placeholder to turn email off
   var KEY = "geo_topic6_review.v1";
   var LIVE = /github\.io$/.test(location.hostname);   // preview copies don't send results
   var ASSIGNED = [];
@@ -697,6 +697,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
   // ---------- inputs ----------
   nm.value = st.name || "";
   nm.addEventListener("input", function () { st.name = nm.value; save(); });
+
+  // ---------- save / load work on another computer (hw-tools.js) ----------
+  HW.saveBox({ key: KEY, tab: TAB_NAME, name: nm, after: nm.closest(".card"), done: function () { return !!st.done; } });
   function onField(e) {
     var el = e.target;
     if (el.dataset && el.dataset.r != null && el.dataset.c != null) { st.pf[el.dataset.i][+el.dataset.r][+el.dataset.c] = el.value; }
@@ -820,10 +823,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work, device: DEV, minutes: Math.round(activeSec / 60), score: r.pts, total: r.max };
     if (!LIVE) { msg.textContent = "Preview copy: results were not sent."; return; }
-    if (/^https:\/\/script\.google\.com\//.test(EMAIL_URL)) {
-      fetch(EMAIL_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ subject: TAB_NAME + " — " + st.done.name + " (" + r.pts + "/" + r.max + ")", html: emailHtml(r) }) }).catch(function () {});
-    }
+    HW.email(TAB_NAME + " — " + st.done.name + " (" + r.pts + "/" + r.max + ")", emailHtml(r));
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
