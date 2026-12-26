@@ -801,7 +801,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
         yours.push(lb + esc(g.ans || "(blank)") + (g.work ? "<br><i>Work:</i> " + esc(g.work).replace(/\n/g, "<br>") : ""));
         var ct = correctText(p); if (ct) right.push(lb + ct); });
       if (!right.length && q.model) right.push(q.model);
-      return "<tr><td " + td + "><b>" + q.n + "</b>" + (q.as ? "" : "<br><small>extra</small>") + "</td><td style=\"border:1px solid #ccc;padding:6px;vertical-align:top;color:' + color + '\"><b>' + status + "</b></td><td " + td + ">" + yours.join("<br>") + "</td><td " + td + ">" + right.join("<br>") + "</td></tr>";
+      return "<tr><td " + td + "><b>" + q.n + "</b>" + (q.as ? "" : "<br><small>extra</small>") + "</td><td style=\"border:1px solid #ccc;padding:6px;vertical-align:top;color:" + color + "\"><b>" + status + "</b></td><td " + td + ">" + yours.join("<br>") + "</td><td " + td + ">" + right.join("<br>") + "</td></tr>";
     }).join("");
     return '<div style="font-family:Arial,sans-serif;font-size:14px"><h2 style="margin:0">' + esc(TAB_NAME) + "</h2><p><b>" + esc(st.done.name) + "</b> · Score on homework problems: <b>" + r.pts + " / " + r.max + "</b> · " + Math.round(activeSec / 60) + " min active</p>" +
       '<table style="border-collapse:collapse;width:100%"><tr><th ' + td + ">#</th><th " + td + ">Result</th><th " + td + ">Student's answer</th><th " + td + ">Correct answer</th></tr>" + rows + "</table></div>";
