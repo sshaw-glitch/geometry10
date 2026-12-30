@@ -21,16 +21,16 @@ window.HW = (function () {
   }
 
   // b = the body the page sends to the sheet: { tab, name, answers[], correct[], work[], score, total, minutes }
-  function emailBody(b, labels) {
+  function emailBody(b, labels, key) {   // key (optional): the correct answer for each row
     var td = 'style="border:1px solid #ccc;padding:6px;vertical-align:top"';
     var rows = (b.answers || []).map(function (a, i) {
       var c = b.correct ? b.correct[i] : null;
       var mark = c === true ? "✓" : c === false ? "✗" : "✎ grade", color = c === true ? "#1a7f37" : c === false ? "#c62828" : "#8a6d00";
-      return "<tr><td " + td + "><b>" + esc(labels ? labels[i] : i + 1) + "</b></td><td style=\"border:1px solid #ccc;padding:6px;vertical-align:top;color:" + color + "\"><b>" + mark + "</b></td><td " + td + ">" + esc(a) + "</td><td " + td + ">" + esc((b.work || [])[i] || "").replace(/\n/g, "<br>") + "</td></tr>";
+      return "<tr><td " + td + "><b>" + esc(labels ? labels[i] : i + 1) + "</b></td><td style=\"border:1px solid #ccc;padding:6px;vertical-align:top;color:" + color + "\"><b>" + mark + "</b></td><td " + td + ">" + esc(a) + "</td>" + (key ? "<td " + td + ">" + esc(key[i] == null ? "" : key[i]) + "</td>" : "") + "<td " + td + ">" + esc((b.work || [])[i] || "").replace(/\n/g, "<br>") + "</td></tr>";
     }).join("");
     return '<div style="font-family:Arial,sans-serif;font-size:14px"><h2 style="margin:0">' + esc(b.tab) + "</h2><p><b>" + esc(b.name) + "</b>" +
       (b.total != null ? " · Score: <b>" + esc(b.score) + " / " + esc(b.total) + "</b>" : "") + (b.minutes != null ? " · " + esc(b.minutes) + " min active" : "") + "</p>" +
-      '<table style="border-collapse:collapse;width:100%"><tr><th ' + td + ">#</th><th " + td + ">Result</th><th " + td + ">Answer</th><th " + td + ">Work</th></tr>" + rows + "</table></div>";
+      '<table style="border-collapse:collapse;width:100%"><tr><th ' + td + ">#</th><th " + td + ">Result</th><th " + td + ">" + (key ? "Student's answer</th><th " + td + ">Correct answer" : "Answer") + "</th><th " + td + ">Work</th></tr>" + rows + "</table></div>";
   }
 
   // opt: { key: localStorage key of the page's saved state, tab: assignment name, name: the name <input>,
